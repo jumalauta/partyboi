@@ -27,7 +27,7 @@ class VoteKeyTest : PartyboiTester {
 
         // Redirect anonymous user to login
         it.get("/vote/register") {
-            findFirst("input[value=Login]").toBePresent
+            findFirst("h1") { text.toBe("Log in") }
         }
 
         // Show vote key registartion for logged-in user

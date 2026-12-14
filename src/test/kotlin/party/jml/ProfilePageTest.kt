@@ -11,7 +11,7 @@ class ProfilePageTest : PartyboiTester {
     fun testProfilePageRequiresLogin() = test {
         setupServices { either { addTestUser(this@setupServices).bind() } }
         it.get("/profile", HttpStatusCode.OK) {
-            findFirst("article header") { text.toBe("Login") }
+            findFirst("h1") { text.toBe("Log in") }
         }
     }
 

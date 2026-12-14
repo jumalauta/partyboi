@@ -95,8 +95,27 @@ tasks.register("generateBuildInfo") {
     }
 }
 
-tasks.named("processResources") {
+// The design system (the designsystem/ submodule, https://github.com/ilkkahanninen/designsystem): the three folders an
+// app serves, copied into the resources under ds/ with their layout kept, and served at /ds/<build version>/.
+// Never edited here: a change is made in the design system.
+// -PdesignSystem=../designsystem builds against a working copy instead, to try a change there before it's committed.
+val designSystemDir = (findProperty("designSystem") as String?)?.let { file(it) } ?: file("designsystem")
+
+tasks.named<ProcessResources>("processResources") {
     dependsOn("generateBuildInfo")
+    doFirst {
+        // The Dockerfile's first stage builds with only the build files, to cache the dependencies. It has no
+        // sources and needs no design system.
+        if (file("src/main/kotlin").exists()) {
+            require(designSystemDir.resolve("dist/tokens.css").exists()) {
+                "No design system in $designSystemDir: run `git submodule update --init`"
+            }
+        }
+    }
+    from(designSystemDir) {
+        include("dist/**", "fonts/**", "components/*.js")
+        into("ds")
+    }
 }
 
 sourceSets {

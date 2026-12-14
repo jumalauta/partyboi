@@ -1,5 +1,7 @@
 package party.jml.partyboi.auth
 
+import party.jml.partyboi.data.Notice
+
 import arrow.core.Option
 import arrow.core.left
 import arrow.core.raise.either
@@ -251,7 +253,7 @@ data class User(
             )
         }
 
-        val LoginError = ValidationError("name", "Invalid user name or password", "")
+        val LoginError = Notice(LOGIN_FAILED)
     }
 }
 

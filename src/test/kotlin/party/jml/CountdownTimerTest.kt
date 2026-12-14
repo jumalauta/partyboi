@@ -32,7 +32,7 @@ class CountdownTimerTest : PartyboiTester {
         }
         it.login()
         it.get("/admin/screen/timer", HttpStatusCode.OK) {
-            findFirst("article header") { text.toBe("Login") }
+            findFirst("h1") { text.toBe("Log in") }
         }
     }
 

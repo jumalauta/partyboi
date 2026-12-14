@@ -95,6 +95,24 @@ data class RiskAnalysis(
     val reasons: List<String>
 )
 
+/** The submit button of a form on the design system, checked by reCAPTCHA before the form is sent. */
+fun DIV.dsRecaptchaSubmitButton(formId: String, label: String, config: RecaptchaConfig) {
+    val callbackName = "onSubmit_$formId"
+    script(src = "https://www.google.com/recaptcha/api.js") {
+        attributes["async"] = "async"
+        attributes["defer"] = "defer"
+    }
+    script {
+        unsafe { raw("function $callbackName(token) { document.getElementById(\"$formId\").submit(); }") }
+    }
+    button(type = ButtonType.submit, classes = "primary g-recaptcha") {
+        attributes["data-sitekey"] = config.siteKey
+        attributes["data-callback"] = callbackName
+        attributes["data-action"] = formId
+        +label
+    }
+}
+
 fun FlowContent.recaptchaSubmitButton(formId: String, label: String, config: RecaptchaConfig) {
     val callbackName = "onSubmit_$formId"
     script(src = "https://www.google.com/recaptcha/api.js") {

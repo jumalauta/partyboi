@@ -1,5 +1,7 @@
 package party.jml
 
+import party.jml.partyboi.auth.LOGIN_FAILED
+
 import io.ktor.client.request.forms.*
 import io.ktor.http.*
 import it.skrape.core.htmlDocument
@@ -32,13 +34,13 @@ class LoginTest : PartyboiTester {
 
         // User cannot see the entry page before registration
         it.get("/entries") {
-            findFirst("article header") { text.toBe("Login") }
+            findFirst("h1") { text.toBe("Log in") }
         }
 
         // Check that registration page loads and the email hint reflects the current settings
         // (mock email service is configured, automatic vote keys are disabled)
         it.get("/register") {
-            findFirst("small.description") {
+            findFirst("small#email-hint") {
                 text.toBe(
                     "Optional but recommended: with an email address you can reset a forgotten password, " +
                             "and the organizers can contact you about your entries. " +
@@ -57,9 +59,9 @@ class LoginTest : PartyboiTester {
                 append("isUpdate", "")
             }
         ) {
-            findFirst(".error") { text.toBe("Value cannot be empty") }
-            findSecond(".error") { text.toBe("Minimum length is 8 characters") }
-            findThird(".error") { text.toBe("Value is not equal") }
+            findFirst("[data-ds-error-summary] li") { text.toBe("Value cannot be empty") }
+            findSecond("[data-ds-error-summary] li") { text.toBe("Minimum length is 8 characters") }
+            findThird("[data-ds-error-summary] li") { text.toBe("Value is not equal") }
         }
 
         // Register with good data -> redirects to entry page
@@ -90,7 +92,7 @@ class LoginTest : PartyboiTester {
                 append("isUpdate", "")
             }
         ) {
-            findFirst(".error") { text.toBe("That username or email is already registered") }
+            findFirst("[data-ds-error-summary] li") { text.toBe("That username or email is already registered") }
         }
     }
 
@@ -111,7 +113,7 @@ class LoginTest : PartyboiTester {
             append("name", username)
             append("password", "xyzzyfoo")
         }) {
-            findFirst(".error") { text.toBe("Invalid user name or password") }
+            findFirst("[data-ds-error-summary] li") { text.toBe(LOGIN_FAILED) }
         }
 
         // Login with good credentials works and redirects user to front page
@@ -140,7 +142,7 @@ class LoginTest : PartyboiTester {
 
         // The email hint mentions email-based voting rights
         it.get("/register") {
-            findFirst("small.description") {
+            findFirst("small#email-hint") {
                 text.toBe(
                     "Optional but recommended: with an email address you can reset a forgotten password, " +
                             "and the organizers can contact you about your entries. " +

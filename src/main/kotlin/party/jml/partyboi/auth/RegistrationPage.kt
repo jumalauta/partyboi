@@ -1,30 +1,27 @@
 package party.jml.partyboi.auth
 
-import kotlinx.html.article
-import kotlinx.html.fieldSet
+import kotlinx.html.h1
 import party.jml.partyboi.RecaptchaConfig
 import party.jml.partyboi.form.Form
-import party.jml.partyboi.form.dataForm
-import party.jml.partyboi.form.renderFields
-import party.jml.partyboi.form.submitButton
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.cardHeader
+import party.jml.partyboi.form.dsForm
+import party.jml.partyboi.form.hasErrors
+import party.jml.partyboi.templates.DsPage
 
 object RegistrationPage {
     fun render(
         formData: Form<UserCredentials> = Form(UserCredentials::class, UserCredentials.Empty, true),
         recaptcha: RecaptchaConfig?,
     ) =
-        Page("Register") {
-            dataForm("/register") {
-                attributes["id"] = "register"
-                article {
-                    cardHeader("Register a new account")
-                    fieldSet { renderFields(formData) }
-                    recaptcha
-                        ?.let { recaptchaSubmitButton("register", "Register", it) }
-                        ?: submitButton("Register")
-                }
-            }
+        DsPage("Register", error = formData.hasErrors) {
+            h1 { +"Register" }
+            dsForm(
+                url = "/register",
+                form = formData,
+                submitLabel = "Register",
+                errorSummary = "The account wasn’t created",
+                autocomplete = mapOf("name" to "username", "password" to "new-password", "password2" to "new-password", "email" to "email"),
+                formId = "register",
+                submitButton = recaptcha?.let { config -> { dsRecaptchaSubmitButton("register", "Register", config) } },
+            )
         }
 }

@@ -37,7 +37,7 @@ data class Page(
                 }
                 title { +"$titleText - ${Config.get().instanceName}" }
                 faviconLinks()
-                link(rel = "stylesheet", href = BuildInfo.asset("/assets/picocss/${theme.colorScheme.filename}"), type = "text/css")
+                link(rel = "stylesheet", href = BuildInfo.asset("/assets/picocss/${theme.picoFile}"), type = "text/css")
                 link(rel = "stylesheet", href = BuildInfo.asset("/assets/fontawesome.min.css"), type = "text/css")
                 link(rel = "stylesheet", href = BuildInfo.asset("/assets/solid.min.css"), type = "text/css")
                 link(rel = "stylesheet", href = BuildInfo.asset("/assets/partyboi.css"), type = "text/css")

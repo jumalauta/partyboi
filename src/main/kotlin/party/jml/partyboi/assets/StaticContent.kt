@@ -11,6 +11,17 @@ import party.jml.partyboi.templates.respondPage
 fun Application.configureStaticContent() {
     val uploadedAssetsDir = config().assetsDir.toAbsolutePath().normalize()
     routing {
+        // The design system's files (see BuildInfo.ds). The version segment only keys the cache: any build's
+        // URL serves this build's files.
+        get("/ds/{version}/{path...}") {
+            val path = call.parameters.getAll("path")?.joinToString("/")
+            val safe = path?.takeIf { p -> p.split("/").none { it == ".." || it == "." || it.isEmpty() } }
+            val bytes = safe?.let { this::class.java.classLoader.getResourceAsStream("ds/$it")?.use { s -> s.readBytes() } }
+                ?: return@get call.respondPage(NotFound("File not found"))
+            call.applyAggressiveCaching()
+            call.respondBytes(bytes, ContentType.defaultForFilePath(safe))
+        }
+
         get("/assets/{path...}") {
             val path = call.parameters.getAll("path")?.joinToString("/")
                 ?: return@get call.respondPage(NotFound("File not found"))

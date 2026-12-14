@@ -14,7 +14,7 @@ class AdminErrorLogTest : PartyboiTester {
         setupServices { either { addTestUser(this@setupServices).bind() } }
         it.login()
         it.get("/admin/errors", HttpStatusCode.OK) {
-            findFirst("article header") { text.toBe("Login") }
+            findFirst("h1") { text.toBe("Log in") }
         }
     }
 

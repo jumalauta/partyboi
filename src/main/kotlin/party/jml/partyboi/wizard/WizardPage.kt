@@ -13,7 +13,7 @@ import party.jml.partyboi.form.Form
 import party.jml.partyboi.form.Label
 import party.jml.partyboi.form.renderForm
 import party.jml.partyboi.settings.GeneralSettings
-import party.jml.partyboi.templates.ColorScheme
+import party.jml.partyboi.templates.Accents
 import party.jml.partyboi.templates.Page
 import party.jml.partyboi.templates.components.cardHeader
 import party.jml.partyboi.validation.Validateable
@@ -76,7 +76,7 @@ object WizardPage {
             form = settings,
             submitButtonLabel = "Save and finish",
             options = mapOf(
-                "colorScheme" to DropdownOption.fromEnum<ColorScheme> { it.displayName },
+                "colorScheme" to Accents.all.map { DropdownOption(it.name, it.label) },
                 "timeZone" to TimeZone.availableZoneIds
                     .toList()
                     .sorted()

@@ -1,5 +1,7 @@
 package party.jml
 
+import party.jml.partyboi.auth.LOGIN_FAILED
+
 import arrow.core.right
 import io.ktor.client.request.forms.*
 import it.skrape.core.htmlDocument
@@ -60,15 +62,15 @@ class PasswordResetTest : PartyboiTester {
             append("name", userName)
             append("password", "password")
         }) {
-            findFirst(".error") { text.toBe("Invalid user name or password") }
+            findFirst("[data-ds-error-summary] li") { text.toBe(LOGIN_FAILED) }
         }
         it.post("/login", formData {
             append("name", userName)
             append("password", "newpassword")
         }) { it.redirectsTo("/") }
         it.get(resetLink) {
-            findFirst("article.error") {
-                text.toBe("The password reset code is invalid or expired. Try again.")
+            findFirst("[role=note]") {
+                text.toBe("That reset link has expired or was already used. Ask for a new one.")
             }
         }
     }

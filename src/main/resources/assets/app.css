@@ -1,0 +1,4 @@
+/* Partyboi's own stylesheet, for the pages on the design system (DsPage). It places components and lays out
+   pages with --ds-* tokens only: no colour, font, text size or radius of its own, no rule on an element the
+   design system styles, and no class name the design system reserves (designsystem/dist/classes.json).
+   A gap in a component is fixed in the design system, never here. AppCssTest checks this. */

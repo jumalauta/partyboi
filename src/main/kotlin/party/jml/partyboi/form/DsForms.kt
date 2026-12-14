@@ -1,0 +1,166 @@
+package party.jml.partyboi.form
+
+import io.ktor.util.logging.*
+import kotlinx.html.*
+import party.jml.partyboi.data.UserError
+import party.jml.partyboi.data.randomShortId
+import party.jml.partyboi.templates.dsIcon
+import party.jml.partyboi.validation.Validateable
+
+/*
+ * Forms on the design system (its components/README.md, "Form and Field" and "Error message and Error summary"),
+ * for the pages that have moved to DsPage. The Pico versions in FormComponents.kt stay until the last page moves.
+ *
+ * A field is a div whose label names its control with for. Inside it: the label, the hint (small), the error
+ * (strong) and the control. The server validates every submit, and the errors show at once: in a summary at the
+ * top of the form and at each field, in the same words.
+ */
+
+/** Whether the form has anything to report: an error at a field, or one that belongs to no field. */
+val Form<*>.hasErrors: Boolean
+    get() = errors.isNotEmpty() || error != null
+
+/**
+ * A whole form from its data class. [errorSummary] is the summary's heading, saying what didn't happen, such as
+ * "The account wasn’t created". [autocomplete] gives a field's autocomplete value by its name: personal data
+ * takes its real value, and every other field "off".
+ */
+fun <T : Validateable<T>> FlowContent.dsForm(
+    url: String,
+    form: Form<T>,
+    submitLabel: String,
+    errorSummary: String,
+    options: Map<String, List<DropdownOptionSupport>> = emptyMap(),
+    autocomplete: Map<String, String> = emptyMap(),
+    formId: String? = null,
+    submitButton: (DIV.() -> Unit)? = null,
+    actions: (DIV.() -> Unit)? = null,
+) {
+    form(action = url, method = FormMethod.post, encType = FormEncType.multipartFormData) {
+        formId?.let { id = it }
+        attributes["novalidate"] = ""
+        dsErrorSummary(form, errorSummary)
+        form.forEach { data -> dsField(data, options[data.key], autocomplete[data.key] ?: "off") }
+        div {
+            submitButton?.invoke(this) ?: button(type = ButtonType.submit, classes = "primary") { +submitLabel }
+            actions?.invoke(this)
+        }
+    }
+}
+
+/**
+ * The summary of a refused form: the first thing in it. A field's error links to the field. An error that belongs
+ * to no field, such as a wrong name or password, is a line with no link. One the user can't act on is said
+ * plainly, with an id for the error log.
+ */
+fun FlowContent.dsErrorSummary(form: Form<*>, heading: String) {
+    if (!form.hasErrors) return
+    div {
+        attributes["data-ds-error-summary"] = ""
+        attributes["tabindex"] = "-1"
+        attributes["aria-labelledby"] = "errors-title"
+        h2 {
+            id = "errors-title"
+            dsIcon("alert-circle")
+            +heading
+        }
+        ul {
+            form.error?.let { error ->
+                li {
+                    if (error is UserError) {
+                        +error.message
+                    } else {
+                        val id = randomShortId()
+                        KtorSimpleLogger("dsErrorSummary").error(
+                            "Error $id: ${error.javaClass.simpleName} ${error.message}", error.throwable
+                        )
+                        +"Something went wrong on the server. Its error log has it as $id."
+                    }
+                }
+            }
+            form.forEach { data ->
+                data.error?.let { message -> li { a(href = "#${data.key}") { +message } } }
+            }
+        }
+    }
+}
+
+/** One field, in the control its data asks for. */
+fun FlowContent.dsField(data: Form.FieldData, options: List<DropdownOptionSupport>?, autocomplete: String = "off") {
+    when {
+        data.type == InputType.hidden -> hiddenInput(name = data.key) { value = data.value }
+        data.type == InputType.checkBox -> label {
+            input(type = InputType.checkBox, name = data.key) {
+                id = data.key
+                checked = data.value.isNotEmpty()
+                data.error?.let {
+                    attributes["aria-invalid"] = "true"
+                    attributes["aria-describedby"] = "${data.key}-error"
+                }
+            }
+            span { +data.label }
+        }
+        else -> div {
+            label { htmlFor = data.key; +data.label }
+            val describedBy = listOfNotNull(
+                data.description?.let { "${data.key}-hint" },
+                data.error?.let { "${data.key}-error" },
+            ).joinToString(" ")
+            data.description?.let { small { id = "${data.key}-hint"; +it } }
+            data.error?.let { dsFieldError(data.key, it) }
+            fun CommonAttributeGroupFacade.common() {
+                id = data.key
+                if (describedBy.isNotEmpty()) attributes["aria-describedby"] = describedBy
+                if (data.error != null) attributes["aria-invalid"] = "true"
+            }
+            when {
+                options != null -> select {
+                    name = data.key
+                    common()
+                    options.map { it.toDropdownOption() }.forEach { opt ->
+                        option {
+                            value = opt.value
+                            selected = opt.value == data.value
+                            opt.dataFields?.forEach { (key, v) -> if (v != null) attributes["data-$key"] = v }
+                            +opt.label
+                        }
+                    }
+                }
+                data.type == InputType.file -> fileInput(name = data.key) { common() }
+                data.presentation == FieldPresentation.large || data.presentation == FieldPresentation.monospace ->
+                    textArea {
+                        name = data.key
+                        common()
+                        attributes["autocomplete"] = autocomplete
+                        if (data.presentation == FieldPresentation.monospace) attributes["spellcheck"] = "false"
+                        +data.value
+                    }
+                else -> input(name = data.key) {
+                    common()
+                    // A number is a text box with the numeric keypad (the design system's "Numbers")
+                    if (data.type == InputType.number) {
+                        type = InputType.text
+                        attributes["inputmode"] = "numeric"
+                    } else {
+                        type = if (data.presentation == FieldPresentation.secret) InputType.password else data.type
+                    }
+                    value = data.value
+                    attributes["autocomplete"] = autocomplete
+                    data.suggestedValue?.let { attributes["data-suggested-value"] = it }
+                }
+            }
+        }
+    }
+}
+
+/** A field's error: an icon and the words, which a screen reader hears as an error. */
+fun FlowContent.dsFieldError(key: String, message: String) {
+    strong {
+        id = "$key-error"
+        dsIcon("alert-circle")
+        span {
+            span(classes = "visually-hidden") { +"Error: " }
+            +message
+        }
+    }
+}

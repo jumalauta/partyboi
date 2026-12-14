@@ -8,7 +8,7 @@ import party.jml.partyboi.form.DropdownOption
 import party.jml.partyboi.form.Form
 import party.jml.partyboi.form.renderForm
 import party.jml.partyboi.partytemplate.TemplateUpload
-import party.jml.partyboi.templates.ColorScheme
+import party.jml.partyboi.templates.Accents
 import party.jml.partyboi.templates.Page
 import party.jml.partyboi.templates.components.buttonLink
 import party.jml.partyboi.templates.components.cardHeader
@@ -24,7 +24,7 @@ object AdminSettingsPage {
             url = "/admin/settings",
             form = settings,
             options = mapOf(
-                "colorScheme" to DropdownOption.fromEnum<ColorScheme> { it.displayName },
+                "colorScheme" to Accents.all.map { DropdownOption(it.name, it.label) },
                 "timeZone" to TimeZone.availableZoneIds
                     .toList()
                     .sorted()
