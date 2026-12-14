@@ -39,10 +39,8 @@ class Form<T : Validateable<T>>(
             val suggestedValues = data.suggestedValues()
             if (meta.isDefined() && meta.presentation != FieldPresentation.custom) {
                 val value = kclass.memberProperties.find { it.name == prop.name }?.get(data)
-                val error = errors
-                    .filter { it.target == prop.name }
-                    .takeIf { it.isNotEmpty() }
-                    ?.joinToString { it.message }
+                // One message for each field, the first: what to fix first. The rest show once it is fixed.
+                val error = errors.firstOrNull { it.target == prop.name }?.message
 
                 block(
                     FieldData(

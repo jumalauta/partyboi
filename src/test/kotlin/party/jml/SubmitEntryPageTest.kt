@@ -51,8 +51,8 @@ class SubmitEntryPageTest : PartyboiTester {
                 append("Content-Disposition", "form-data; name=\"file\"; filename=\"\"")
             })
         }) {
-            findFirst(".error") { text.toBe("Value cannot be empty") }
-            findSecond(".error") { text.toBe("Value cannot be empty") }
+            findFirst(".error") { text.toBe("Enter title") }
+            findSecond(".error") { text.toBe("Enter author") }
         }
 
         // Submit a good entry

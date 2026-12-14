@@ -270,8 +270,7 @@ data class UserCredentials(
 
     @Label("Password again")
     @Presentation(FieldPresentation.secret)
-    @EmptyOrMinLength(8)
-    val password2: String,
+    val password2: String, // as long as the password: it must equal it
 
     @Label("Email")
     @Presentation(FieldPresentation.email)
@@ -286,7 +285,7 @@ data class UserCredentials(
     val recaptchaResponse: String? = null,
 ) : Validateable<UserCredentials> {
     override fun validationErrors(): List<Option<ValidationError.Message>> = listOf(
-        expectEqual("password2", password2, password),
+        expectEqual("password2", password2, password, "Enter the same password again"),
     )
 
     fun hashedPassword(): String = hashPassword(password)

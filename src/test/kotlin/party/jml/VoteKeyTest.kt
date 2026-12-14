@@ -38,12 +38,12 @@ class VoteKeyTest : PartyboiTester {
 
         // Registration with too short key fails
         it.post("/vote/register", VoteKeyForm("hunter2")) {
-            findFirst(".error") { text.toBe("Minimum length is 8 characters") }
+            findFirst(".error") { text.toBe("Vote key needs at least 8 characters") }
         }
 
         // Registration with too long key fails
         it.post("/vote/register", VoteKeyForm("don't you know who i am")) {
-            findFirst(".error") { text.toBe("Maximum length is 8 characters") }
+            findFirst(".error") { text.toBe("Vote key can have at most 8 characters") }
         }
 
         // Registration with invalid key fails

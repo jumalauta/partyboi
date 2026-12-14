@@ -88,7 +88,7 @@ fun Application.configureLoginRouting(app: AppServices) {
                     RegistrationPage.render(
                         form.mapError {
                             if (it.message.contains("duplicate key value")) {
-                                Notice("That username or email is already registered")
+                                Notice("An account with that user name or email address already exists. Log in, or choose another user name.")
                             } else {
                                 it
                             }

@@ -63,9 +63,9 @@ class LoginTest : PartyboiTester {
                 append("isUpdate", "")
             }
         ) {
-            findFirst("[data-ds-error-summary] li") { text.toBe("Value cannot be empty") }
-            findSecond("[data-ds-error-summary] li") { text.toBe("Minimum length is 8 characters") }
-            findThird("[data-ds-error-summary] li") { text.toBe("Value is not equal") }
+            findFirst("[data-ds-error-summary] li") { text.toBe("Enter user name") }
+            findSecond("[data-ds-error-summary] li") { text.toBe("Password needs at least 8 characters") }
+            findThird("[data-ds-error-summary] li") { text.toBe("Enter the same password again") }
         }
 
         // Register with good data -> redirects to entry page
@@ -96,7 +96,7 @@ class LoginTest : PartyboiTester {
                 append("isUpdate", "")
             }
         ) {
-            findFirst("[data-ds-error-summary] li") { text.toBe("That username or email is already registered") }
+            findFirst("[data-ds-error-summary] li") { text.toBe("An account with that user name or email address already exists. Log in, or choose another user name.") }
         }
     }
 
