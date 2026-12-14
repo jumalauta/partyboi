@@ -20,7 +20,7 @@ object LoginPage {
         emailServiceConfigured: Boolean,
         status: HttpStatusCode = HttpStatusCode.OK,
     ) =
-        DsPage("Log in", error = formData.hasErrors, status = status) {
+        DsPage("Log in", error = formData.hasErrors, status = status, task = true) {
             h1 { +"Log in" }
             dsForm(
                 url = "/login",

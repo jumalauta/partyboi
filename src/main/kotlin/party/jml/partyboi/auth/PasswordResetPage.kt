@@ -13,7 +13,7 @@ import party.jml.partyboi.templates.dsIcon
 object PasswordResetPage {
     /** [expired]: the user came from a reset link that no longer works. */
     fun render(form: Form<PasswordResetForm>, expired: Boolean = false) =
-        DsPage("Reset your password", error = form.hasErrors) {
+        DsPage("Reset your password", error = form.hasErrors, task = true) {
             h1 { +"Reset your password" }
             if (expired) {
                 div {
@@ -33,13 +33,13 @@ object PasswordResetPage {
             )
         }
 
-    fun emailSent() = DsPage("Reset your password") {
+    fun emailSent() = DsPage("Reset your password", task = true) {
         h1 { +"Check your email" }
         p { +"If an account has that address, a link to reset its password is on its way. It works once." }
         p { a(href = "/login") { +"Back to log in" } }
     }
 
-    fun passwordReset(form: Form<NewPasswordForm>) = DsPage("Set a new password", error = form.hasErrors) {
+    fun passwordReset(form: Form<NewPasswordForm>) = DsPage("Set a new password", error = form.hasErrors, task = true) {
         h1 { +"Set a new password" }
         dsForm(
             url = "/reset-password/change",

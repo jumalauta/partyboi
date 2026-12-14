@@ -12,7 +12,7 @@ object RegistrationPage {
         formData: Form<UserCredentials> = Form(UserCredentials::class, UserCredentials.Empty, true),
         recaptcha: RecaptchaConfig?,
     ) =
-        DsPage("Register", error = formData.hasErrors) {
+        DsPage("Register", error = formData.hasErrors, task = true) {
             h1 { +"Register" }
             dsForm(
                 url = "/register",

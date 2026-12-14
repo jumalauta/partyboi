@@ -15,12 +15,14 @@ import party.jml.partyboi.messages.MessageType
  * Pico layout, Page, by returning a DsPage. Nothing of the old stylesheet or script reaches it.
  *
  * [error] starts the document title with "Error: ", for a page that shows a form's errors, so a screen reader
- * says so first. [status] is the HTTP status the page is sent with.
+ * says so first. [status] is the HTTP status the page is sent with. [task] is for a page of one short task, such as
+ * signing in: its column sits in the middle of the window (the design system's main.task).
  */
 data class DsPage(
     val title: String,
     val error: Boolean = false,
     val status: HttpStatusCode = HttpStatusCode.OK,
+    val task: Boolean = false,
     val children: MAIN.() -> Unit,
 ) : Renderable, Themeable, Messaging {
     override fun statusCode(): HttpStatusCode = status
@@ -79,7 +81,7 @@ data class DsPage(
                         }
                     }
                 }
-                main {
+                main(classes = if (task) "task" else null) {
                     id = "main"
                     tabIndex = "-1"
                     children()
