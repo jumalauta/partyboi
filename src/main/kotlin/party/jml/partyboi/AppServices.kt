@@ -41,11 +41,14 @@ import party.jml.partyboi.triggers.TriggerRepository
 import party.jml.partyboi.voting.VoteKeyRepository
 import party.jml.partyboi.voting.VoteService
 import party.jml.partyboi.workqueue.WorkQueueService
+import kotlin.time.Clock
 
 interface AppServices {
     val db: DatabasePool
     val config: ConfigReader
     val devMode: Boolean
+    /** The one clock for "now" on the server: the real one, or a fixed moment in the visual tests. Read it through [TimeService.now]. */
+    val clock: Clock
     val properties: PropertyRepository
     val settings: SettingsService
     val time: TimeService
@@ -85,6 +88,7 @@ class AppServicesImpl(
     override val db: DatabasePool,
     override val config: ConfigReader,
     override val devMode: Boolean = false,
+    override val clock: Clock = Clock.System,
 ) : AppServices {
     override val properties = PropertyRepository(this)
     override val settings = SettingsService(this)

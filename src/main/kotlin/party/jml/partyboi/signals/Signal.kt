@@ -4,7 +4,6 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.take
-import kotlin.time.Clock
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.Service
 import party.jml.partyboi.data.catchError
@@ -42,7 +41,7 @@ data class Signal(
     val type: SignalType,
     val subType: String? = null,
     val target: String? = null,
-    val time: Long = Clock.System.now().toEpochMilliseconds(),
+    val time: Long = TimeService.now().toEpochMilliseconds(),
 ) {
     override fun toString(): String = listOfNotNull(type, subType, target).joinToString(".")
 

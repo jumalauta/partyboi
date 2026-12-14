@@ -9,6 +9,7 @@ import party.jml.partyboi.infoscreen.admin.AdminScreenPage
 import party.jml.partyboi.infoscreen.admin.postButton
 import party.jml.partyboi.infoscreen.slides.TimerSlide
 import party.jml.partyboi.signals.SignalType
+import party.jml.partyboi.system.TimeService
 import party.jml.partyboi.templates.Javascript
 import party.jml.partyboi.templates.Page
 import party.jml.partyboi.templates.components.buttonGroup
@@ -19,7 +20,6 @@ import party.jml.partyboi.triggers.OpenCloseSubmitting
 import party.jml.partyboi.triggers.PendingTriggerRow
 import party.jml.partyboi.triggers.SuccessfulTriggerRow
 import party.jml.partyboi.triggers.TriggerRow
-import kotlin.time.Clock
 
 object AdminTimerPage {
     fun render(
@@ -70,10 +70,10 @@ object AdminTimerPage {
             p(classes = "admin-countdown") {
                 id = "admin-countdown"
                 state.endsAt?.let { attributes["data-ends-at"] = it.toEpochMilliseconds().toString() }
-                attributes["data-server-now"] = Clock.System.now().toEpochMilliseconds().toString()
+                attributes["data-server-now"] = TimeService.now().toEpochMilliseconds().toString()
                 +TimerSlide.formatRemaining(
                     state.remainingMs
-                        ?: state.endsAt?.let { (it - Clock.System.now()).inWholeMilliseconds }
+                        ?: state.endsAt?.let { (it - TimeService.now()).inWholeMilliseconds }
                         ?: 0
                 )
             }

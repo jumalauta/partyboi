@@ -1,10 +1,9 @@
 package party.jml.partyboi.form
 
-import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.html.InputType
 import party.jml.partyboi.data.UUIDv7
 import party.jml.partyboi.system.TimeService
@@ -218,7 +217,7 @@ data class InstantProp(
     override val optional: Boolean,
     override val meta: PropertyMeta,
 ) : Property {
-    override val defaultValue = Clock.System.now()
+    override val defaultValue = TimeService.now()
     override val defaultInputType: InputType = InputType.dateTime
     override fun serialize(value: Any?): String =
         when (value) {
@@ -255,7 +254,7 @@ data class LocalDateProp(
     override val optional: Boolean,
     override val meta: PropertyMeta,
 ) : Property {
-    override val defaultValue: Any get() = Clock.System.todayIn(TimeService.timeZone())
+    override val defaultValue: Any get() = TimeService.now().toLocalDateTime(TimeService.timeZone()).date
     override val defaultInputType: InputType = InputType.date
     override fun serialize(value: Any?): String = (value as? LocalDate)?.toString() ?: ""
     override fun parseFormValue(

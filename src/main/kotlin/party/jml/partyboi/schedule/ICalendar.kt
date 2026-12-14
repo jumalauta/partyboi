@@ -2,9 +2,9 @@ package party.jml.partyboi.schedule
 
 import kotlinx.datetime.*
 import kotlinx.datetime.format.char
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import party.jml.partyboi.system.TimeService
 
 object ICalendar {
     // Events with no end time in the schedule still get a DTEND: many clients (Google Calendar
@@ -12,7 +12,7 @@ object ICalendar {
     private val DEFAULT_EVENT_DURATION = 30.minutes
 
     fun eventsToIcs(hostname: String, instanceName: String, events: List<Event>): String {
-        val now = Clock.System.now()
+        val now = TimeService.now()
         val dsl = ICalendarDsl()
         dsl.calendar {
             prop("VERSION", "2.0")

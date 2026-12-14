@@ -34,8 +34,11 @@ class TimeService(app: AppServices) : Service(app) {
     val timeZone = property("timeZone", TimeZone.currentSystemDefault())
     val timeZoneOverrides = property<Map<LocalDate, TimeZone>>("timeZoneOverrides", emptyMap())
 
+    /** Now, by the app's clock (AppServices.clock): every server-side "now" comes from here. */
+    fun now(): Instant = app.clock.now()
+
     suspend fun localTime(): LocalDateTime =
-        Clock.System.now().toLocalDateTime(timeZone())
+        now().toLocalDateTime(timeZone())
 
     suspend fun isoLocalTime(): String =
         localTime().format(LocalDateTime.Formats.ISO)
@@ -43,7 +46,7 @@ class TimeService(app: AppServices) : Service(app) {
     // Resolved against the base configured timezone (not timeZoneAt, which would
     // need today's date and recurse through timeZone()).
     suspend fun today(): LocalDate =
-        Clock.System.todayIn(timeZone.getOrNull() ?: TimeZone.currentSystemDefault())
+        app.clock.todayIn(timeZone.getOrNull() ?: TimeZone.currentSystemDefault())
 
     suspend fun timeZone(): TimeZone =
         timeZoneAt(today())
@@ -61,6 +64,12 @@ class TimeService(app: AppServices) : Service(app) {
 
 
     companion object {
+        /**
+         * Now, by the app's clock, for code that has no AppServices at hand (form defaults, signals, formatting).
+         * Before the services exist it is the system clock.
+         */
+        fun now(): Instant = AppServicesImpl.globalInstance?.clock?.now() ?: Clock.System.now()
+
         fun timeZoneAt(date: LocalDate): TimeZone =
             runBlocking { AppServicesImpl.globalInstance!!.time.timeZoneAt(date) }
 
@@ -95,7 +104,7 @@ fun Instant.displayDateTime(tz: TimeZone): String {
 }
 
 fun Instant.displayDuration(): String {
-    return Clock.System.now().minus(this).displayDuration()
+    return TimeService.now().minus(this).displayDuration()
 }
 
 fun Instant.toDate(): LocalDate = toLocalDateTime(TimeService.timeZone()).date

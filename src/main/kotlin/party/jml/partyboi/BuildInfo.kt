@@ -17,7 +17,7 @@ object BuildInfo {
 
     val buildYear: Int by lazy {
         timestamp.substringBefore("-").toIntOrNull()
-            ?: kotlin.time.Clock.System.now().toDate().year
+            ?: party.jml.partyboi.system.TimeService.now().toDate().year
     }
 
     private val assetVersion: String by lazy {

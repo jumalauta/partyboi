@@ -22,7 +22,6 @@ import party.jml.partyboi.system.AppResult
 import java.util.*
 import kotlin.concurrent.schedule
 import kotlin.io.path.readText
-import kotlin.time.Clock
 
 
 class InfoScreenService(app: AppServices) : Service(app) {
@@ -121,7 +120,7 @@ class InfoScreenService(app: AppServices) : Service(app) {
     // The party days the schedule slide still has to show, in date order.
     private suspend fun scheduleDays(): AppResult<List<LocalDate>> = either {
         val dates = ScheduleSlide.eventDates(app).bind()
-        ScheduleSlide.relevantDays(dates, Clock.System.now(), app.time.timeZone.get().bind())
+        ScheduleSlide.relevantDays(dates, app.time.now(), app.time.timeZone.get().bind())
     }
 
     suspend fun update(id: UUID, slide: Slide<*>) = either {

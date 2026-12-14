@@ -12,7 +12,6 @@ import party.jml.partyboi.infoscreen.NonEditable
 import party.jml.partyboi.infoscreen.SlideType
 import party.jml.partyboi.templates.components.markdown
 import party.jml.partyboi.validation.Validateable
-import kotlin.time.Clock
 
 @Serializable
 data class TimerSlide(
@@ -23,17 +22,18 @@ data class TimerSlide(
     val finished: Boolean = false,
 ) : Slide<TimerSlide>, Validateable<TimerSlide>, AutoRunHalting, NonEditable {
     override suspend fun render(ctx: FlowContent, app: AppServices) {
+        val nowMs = app.time.now().toEpochMilliseconds()
         with(ctx) {
             div(classes = "countdown") {
                 // The screen client swaps slides with innerHTML, so inline scripts never run;
                 // screen.js drives the ticking and flashing off these data attributes instead.
                 // data-server-now lets the client correct for its own clock skew.
-                attributes["data-server-now"] = Clock.System.now().toEpochMilliseconds().toString()
+                attributes["data-server-now"] = nowMs.toString()
                 endsAtEpochMs?.let { attributes["data-ends-at"] = it.toString() }
                 remainingMs?.let { attributes["data-remaining-ms"] = it.toString() }
                 attributes["data-flash-threshold"] = flashThresholdSecs.toString()
                 if (finished) attributes["data-finished"] = "true"
-                span(classes = "countdown-time") { +initialDisplay() }
+                span(classes = "countdown-time") { +initialDisplay(nowMs) }
                 if (remainingMs != null && !finished) {
                     div(classes = "countdown-paused-label") { +"PAUSED" }
                 }
@@ -51,9 +51,9 @@ data class TimerSlide(
     override fun getType(): SlideType = SlideType("stopwatch", "Countdown timer")
 
     // Server-rendered fallback shown until (and in case) the client script kicks in.
-    private fun initialDisplay(): String {
+    private fun initialDisplay(nowMs: Long): String {
         val remaining = remainingMs
-            ?: endsAtEpochMs?.let { it - Clock.System.now().toEpochMilliseconds() }
+            ?: endsAtEpochMs?.let { it - nowMs }
             ?: 0L
         return if (finished || (remainingMs == null && remaining <= 0)) TIMES_UP
         else formatRemaining(remaining)
