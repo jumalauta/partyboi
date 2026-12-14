@@ -40,8 +40,10 @@ class VisualTest {
     @TestFactory
     fun `every screen passes the design system's audit`(): List<DynamicTest> {
         val only = System.getProperty("screen")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
-        val screens = Screens.all().filter { s -> only == null || only.any { it in s.name } }
-        require(screens.isNotEmpty()) { "No screen's name contains ${only?.joinToString(" or ")}" }
+        // DS_SCREENS=enforced: only the screens that can fail the suite, as the design system's check of every app asks
+        val enforcedOnly = System.getenv("DS_SCREENS") == "enforced"
+        val screens = Screens.all().filter { s -> (only == null || only.any { it in s.name }) && (!enforcedOnly || s.enforced) }
+        require(screens.isNotEmpty()) { "No ${if (enforcedOnly) "enforced " else ""}screen's name contains ${only?.joinToString(" or ")}" }
         Fixture.content
         return screens.map { screen -> dynamicTest(screen.name) { check(screen) } }
     }

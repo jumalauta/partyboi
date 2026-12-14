@@ -125,6 +125,7 @@ tasks.named<ProcessResources>("processResources") {
 //   ./gradlew visualTest
 //   ./gradlew visualTest -Dscreen=login              the screens whose name holds "login" (or -Pscreen=...)
 //   ./gradlew visualTest -Dscreen=vote,admin-timer   several
+//   DS_SCREENS=enforced ./gradlew visualTest          only the enforced screens, the ones that can fail it
 testing {
     suites {
         register<JvmTestSuite>("visualTest") {
