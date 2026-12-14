@@ -98,6 +98,9 @@ class VisualTest {
                 page.addScriptTag(Page.AddScriptTagOptions().setPath(AUDIT).setType("module"))
                 page.waitForFunction("() => globalThis.dsAudit")
                 val result = json.decodeFromString<AuditResult>(page.evaluate("JSON.stringify(dsAudit.audit({ allow: $ALLOW }))") as String)
+                // Once the audit has read the page as it is, what differs on every run is written the same, before the
+                // window takes the page's height; the picture stops animations. Two runs give the same pictures.
+                page.evaluate(STEADY, VisualApp.base.substringAfterLast(":"))
 
                 // The picture shows the whole page in a window as tall as the page, so a bar fixed to the bottom of the
                 // window sits under the content and hides none of it. With a menu, a dialog or the navigation open the
@@ -109,9 +112,6 @@ class VisualTest {
                     page.settle()
                     runCatching { page.waitForFunction("() => [...document.images].every(i => i.complete)", null, Page.WaitForFunctionOptions().setTimeout(5_000.0)) }
                 }
-                // Once the audit has read the page as it is: what differs on every run is drawn the same in the picture,
-                // and animations stand at their start, so two runs give the same pictures
-                page.evaluate(STEADY, VisualApp.base.substringAfterLast(":"))
                 page.screenshot(Page.ScreenshotOptions().setPath(REPORT.resolve(screen.file(width)).toPath()).setAnimations(ScreenshotAnimations.DISABLED))
                 Shot(screen, width, result.copy(findings = notes + result.findings))
             }
@@ -184,7 +184,9 @@ class VisualTest {
         }
 
         private fun Screen.file(width: Int) = "$name-$width.png"
-        private fun Finding.line() = listOf(check, id, rule, element).filter { it.isNotEmpty() }.joinToString(" ") + ": " + message
+        /** A finding as a line of the report. Ids the database makes read "#id", so two runs' reports can be compared. */
+        private fun Finding.line() = (listOf(check, id, rule, element).filter { it.isNotEmpty() }.joinToString(" ") + ": " + message)
+            .replace(Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), "id")
         private fun List<Finding>.lines() = groupBy { it.line() }.map { (line, same) -> if (same.size > 1) "$line (${same.size} times)" else line }
 
         /** Findings by check, most common first, at most [limit] lines a check (as the audit's own report()). */
