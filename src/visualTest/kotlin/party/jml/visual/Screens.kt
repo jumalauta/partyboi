@@ -1,0 +1,411 @@
+package party.jml.visual
+
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.options.LoadState
+import com.microsoft.playwright.options.WaitForSelectorState
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.Serializable
+import party.jml.partyboi.AppServices
+import party.jml.partyboi.db.exec
+import party.jml.partyboi.db.queryOf
+import party.jml.partyboi.infoscreen.SlideSetRow
+import party.jml.partyboi.system.AppResult
+import party.jml.partyboi.timer.TimerPhase
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
+/** One thing the design system's audit (designsystem/audit/audit.js), or the suite itself, found on a page. */
+@Serializable
+data class Finding(
+    val check: String = "", val id: String = "", val rule: String = "", val element: String = "",
+    val message: String = "", val reason: String? = null,
+)
+
+@Serializable
+data class AuditResult(val ok: Boolean = false, val findings: List<Finding> = emptyList(), val allowed: List<Finding> = emptyList())
+
+/**
+ * A screen to audit: a page as one person sees it, in one state.
+ *
+ * [enforced]: a finding fails the suite. A screen is enforced once its page has moved to the design system; until then
+ * it is only reported, so the report shows how far there is to go. [before] puts the server in the state the screen
+ * shows and [after] puts it back, at every width, so no picture depends on the screens that ran before it. [prepare]
+ * brings the page into its state in the browser: a form sent with a mistake, a menu or a dialog open. [path] may be
+ * given as [pathOf] when it is known only after [before]. [errorPage]: the screen shows one of the app's error pages on
+ * purpose, so an error page is no finding there.
+ */
+class Screen(
+    val name: String,
+    val who: Who,
+    val path: String = "",
+    val enforced: Boolean = false,
+    val widths: List<Int> = VisualTest.WIDTHS,
+    val scheme: String = "light",
+    val before: (suspend AppServices.() -> Unit)? = null,
+    val after: (suspend AppServices.() -> Unit)? = null,
+    val pathOf: (() -> String)? = null,
+    val errorPage: Boolean = false,
+    val prepare: Prep.() -> Unit = {},
+) {
+    fun dark(widths: List<Int> = VisualTest.DARK_WIDTHS) =
+        Screen("$name-dark", who, path, enforced, widths, "dark", before, after, pathOf, errorPage, prepare)
+}
+
+/** The page of a screen while it is brought into its state, with what the suite itself notices on the way. */
+class Prep(val page: Page, val touch: Boolean, val notes: MutableList<Finding>) {
+    /** A click, or a tap on a touch screen, on the first element that matches and is shown at this width. */
+    fun press(selector: String) {
+        val target = page.locator(selector).locator("visible=true").first()
+        if (touch) target.tap() else target.click()
+    }
+
+    fun fill(selector: String, value: String) = page.locator(selector).first().fill(value)
+
+    /**
+     * Sends the form (the first that matches [form]) with its own submit button and waits for the next page. The
+     * browser's own checks are off, so the server's answer to a mistake is what shows.
+     */
+    fun send(form: String = "main form") {
+        val f = page.locator(form).first()
+        f.evaluate("f => { f.noValidate = true }")
+        page.waitForNavigation { f.locator(":is(button, input)[type=submit], button:not([type])").first().click() }
+        page.waitForLoadState(LoadState.LOAD)
+    }
+
+    /** Sends a form that answers in place (data-ajax), and waits for [answer] to show. */
+    fun sendInPlace(form: String, answer: String) {
+        val f = page.locator(form).first()
+        f.evaluate("f => { f.noValidate = true }")
+        f.locator(":is(button, input)[type=submit]").first().click()
+        page.waitForSelector(answer)
+    }
+
+    /** Opens the account menu: a popover in the design system's shell, a dropdown in the old one. */
+    fun openAccountMenu() {
+        if (page.locator("button[aria-controls=account-menu]").count() > 0) {
+            press("button[aria-controls=account-menu]")
+            page.waitForSelector("#account-menu:popover-open")
+        } else {
+            press("header details.dropdown > summary")
+            page.waitForSelector("header details.dropdown[open]")
+        }
+    }
+
+    /** Opens the navigation of a narrow window. */
+    fun openNavigation() {
+        val old = page.locator(".mobile-nav-button")
+        if (old.count() > 0 && old.first().isVisible) {
+            press(".mobile-nav-button")
+            page.waitForSelector("#main-nav-drawer.open")
+        } else {
+            notes += Finding("screen", message = "the page has no button that opens its navigation in a narrow window")
+        }
+    }
+
+    /** Opens the preview of the first entry that has one. */
+    fun openPreview() {
+        if (page.locator("[data-preview-url]").locator("visible=true").count() == 0) {
+            notes += Finding("screen", message = "no preview can be opened at this width: every entry's preview is hidden")
+            return
+        }
+        press("[data-preview-url]")
+        page.waitForSelector("dialog[open] :is(img, video)")
+        page.waitForFunction("() => [...document.querySelectorAll('dialog[open] img')].every(i => i.complete)")
+    }
+
+    /**
+     * Presses a delete button and records the question it asks. Today that is the browser's own confirm(), which no
+     * screenshot or audit can see; once the page has moved, the design system's dialog opens instead and stays open.
+     */
+    fun askToDelete(selector: String) {
+        var question: String? = null
+        page.onceDialog { dialog -> question = dialog.message(); dialog.dismiss() }
+        press(selector)
+        if (question != null) {
+            notes += Finding("dialog", message = "the question is the browser's own confirm(), not the design system's dialog: “$question”")
+        } else {
+            page.waitForSelector("dialog[open]", Page.WaitForSelectorOptions().setState(WaitForSelectorState.VISIBLE))
+        }
+    }
+}
+
+/** Every screen of the app a person can reach, in the states that matter. */
+object Screens {
+    private val c get() = Fixture.content
+    private fun <T> AppResult<T>.get(): T = fold({ throw it.throwable ?: RuntimeException(it.message) }, { it })
+    private fun entry(title: String) = "/entries/${c.entry(title).id}"
+    private fun compo(name: String) = "/admin/compos/${c.compo(name).id}"
+
+    fun all(): List<Screen> {
+        val screens = buildList {
+            // ------------------------------------------------------------------ signing in: moved, enforced
+            add(Screen("login", Who.NOBODY, "/login", enforced = true))
+            add(Screen("login-refused", Who.NOBODY, "/login", enforced = true) {
+                fill("input[name=name]", "Pixelmancer"); fill("input[name=password]", "not the password"); send()
+            })
+            add(Screen("register", Who.NOBODY, "/register", enforced = true))
+            add(Screen("register-refused", Who.NOBODY, "/register", enforced = true) {
+                fill("input[name=name]", "Seagull"); fill("input[name=password]", "short"); fill("input[name=password2]", "shorter")
+                fill("input[name=email]", "seagull at the harbour"); send()
+            })
+            add(Screen("register-taken", Who.NOBODY, "/register", enforced = true) {
+                fill("input[name=name]", "Pixelmancer"); fill("input[name=password]", Fixture.PASSWORD); fill("input[name=password2]", Fixture.PASSWORD); send()
+            })
+            add(Screen("reset-password", Who.NOBODY, "/reset-password", enforced = true))
+            add(Screen("reset-password-expired", Who.NOBODY, "/reset-password/not-a-valid-code", enforced = true))
+            add(Screen("reset-password-sent", Who.NOBODY, "/reset-password-sent", enforced = true))
+            var resetCode = ""
+            val newCode: suspend AppServices.() -> Unit = { resetCode = users.generatePasswordResetCode("pixelmancer@example.com").get() }
+            add(Screen("new-password", Who.NOBODY, enforced = true, before = newCode, pathOf = { "/reset-password/$resetCode" }))
+            add(Screen("new-password-refused", Who.NOBODY, enforced = true, before = newCode, pathOf = { "/reset-password/$resetCode" }) {
+                fill("input[name=password]", "short"); fill("input[name=password2]", "different"); send()
+            })
+
+            // ------------------------------------------------------------------ the public pages and the shell
+            add(Screen("home", Who.NOBODY, "/"))
+            add(Screen("home-entrant", Who.ENTRANT, "/"))
+            add(Screen("home-live-vote", Who.ENTRANT, "/", before = { liveVote("Combined intro", 2) }, after = { votes.closeLiveVoting() }))
+            add(Screen("home-empty", Who.NOBODY, "/", before = { publish(false) }, after = { publish(true) }))
+            add(Screen("home-profile-saved", Who.ENTRANT, "/profile") { send("form[action='/profile']") })
+            add(Screen("account-menu", Who.ENTRANT, "/") { openAccountMenu() })
+            add(Screen("account-menu-admin", Who.ADMIN, "/admin/compos") { openAccountMenu() })
+            add(Screen("navigation-open", Who.ENTRANT, "/compos", widths = NARROW) { openNavigation() })
+            add(Screen("navigation-open-admin", Who.ADMIN, "/admin/compos", widths = NARROW) { openNavigation() })
+            add(Screen("compos", Who.NOBODY, "/compos"))
+            add(Screen("results", Who.NOBODY, "/results"))
+            add(Screen("results-admin", Who.ADMIN, "/results"))
+            add(Screen("results-preview", Who.NOBODY, "/results") { openPreview() })
+            add(Screen("schedule", Who.NOBODY, "/schedule"))
+            add(Screen("not-found", Who.ENTRANT, "/entries/0190f000-0000-7000-8000-000000000000", errorPage = true))
+            add(Screen("not-allowed", Who.ENTRANT, "/admin/compos", errorPage = true))
+            add(Screen("server-error", Who.ADMIN, "/admin/test", errorPage = true, after = { forgetNewErrors() }))
+
+            // ------------------------------------------------------------------ an entrant's own pages
+            add(Screen("entries", Who.ENTRANT, "/entries"))
+            add(Screen("entries-empty", Who.NEWCOMER, "/entries"))
+            add(Screen("entries-submit", Who.ENTRANT, pathOf = { "/entries/submit/${c.compo("Wild").id}" }))
+            add(Screen("entries-refused", Who.ENTRANT, "/entries") { send("form[action='/entries']") })
+            add(Screen("entries-refused-file", Who.ENTRANT, pathOf = { "/entries/submit/${c.compo("Wild").id}" }) {
+                fill("form[action='/entries'] input[name=title]", "Harbour Crane Karaoke")
+                fill("form[action='/entries'] input[name=author]", "Pixelmancer")
+                send("form[action='/entries']")
+            })
+            add(Screen("entries-delete", Who.ENTRANT, "/entries") { askToDelete("main button:has(.fa-trash-can), main [data-delete]") })
+            add(Screen("entry-edit", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }))
+            add(Screen("entry-saved", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }) { send("form[action^='/entries/']:not([action$='/preview'])") })
+            add(Screen("entry-refused", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }) {
+                fill("form[action^='/entries/']:not([action$='/preview']) input[name=title]", "")
+                send("form[action^='/entries/']:not([action$='/preview'])")
+            })
+            add(Screen("entry-preview-refused", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }) {
+                page.setInputFiles("form[action$='/preview'] input[type=file]", com.microsoft.playwright.options.FilePayload(
+                    "preview.png", "image/png", "this is not a picture".toByteArray()))
+                send("form[action$='/preview']")
+            })
+            add(Screen("entry-view", Who.ENTRANT, pathOf = { entry("Sunset at Pier 4") }))
+            add(Screen("entry-admin", Who.ADMIN, pathOf = { entry("Beyond the Breakwater") }))
+            add(Screen("entry-regenerate-refused", Who.ADMIN, pathOf = { entry("Sunset at Pier 4") }) {
+                page.waitForNavigation { press("button.regenerate-preview") }
+            })
+
+            // ------------------------------------------------------------------ voting
+            add(Screen("vote", Who.ENTRANT, "/vote"))
+            add(Screen("vote-closed", Who.ENTRANT, "/vote", before = { voting(false) }, after = { voting(true) }))
+            add(Screen("vote-live", Who.ENTRANT, "/vote", before = { liveVote("PC demo", 3) }, after = { votes.closeLiveVoting() }))
+            add(Screen("vote-live-soon", Who.ENTRANT, "/vote", before = { liveVote("PC demo", 0) }, after = { votes.closeLiveVoting() }))
+            add(Screen("vote-preview", Who.ENTRANT, "/vote") { openPreview() })
+            add(Screen("vote-register", Who.NEWCOMER, "/vote/register"))
+            add(Screen("vote-register-refused", Who.NEWCOMER, "/vote/register") { fill("input[name=code]", "HARBOUR1"); send("form[action='/vote/register']") })
+
+            // ------------------------------------------------------------------ profile
+            add(Screen("profile", Who.ENTRANT, "/profile"))
+            add(Screen("profile-newcomer", Who.NEWCOMER, "/profile"))
+            add(Screen("profile-admin", Who.ADMIN, "/profile"))
+            add(Screen("profile-refused", Who.ENTRANT, "/profile") {
+                fill("input[name=password]", "short"); fill("input[name=password2]", "different"); send("form[action='/profile']")
+            })
+
+            // ------------------------------------------------------------------ admin: settings and setup
+            add(Screen("admin-settings", Who.ADMIN, "/admin/settings"))
+            add(Screen("admin-settings-refused", Who.ADMIN, "/admin/settings") {
+                fill("form[action='/admin/settings'] input[name=partyDays]", "0"); send("form[action='/admin/settings']")
+            })
+            add(Screen("admin-template-export", Who.ADMIN, "/admin/settings/export"))
+            add(Screen("admin-template-import", Who.ADMIN, "/admin/settings") {
+                page.setInputFiles("form[action='/admin/settings/import'] input[type=file]", Fixture.templateFile)
+                send("form[action='/admin/settings/import']")
+            })
+            add(Screen("admin-template-import-refused", Who.ADMIN, "/admin/settings") {
+                page.setInputFiles("form[action='/admin/settings/import'] input[type=file]", com.microsoft.playwright.options.FilePayload(
+                    "party.json", "application/json", "{ \"partyboiTemplate\": 99 }".toByteArray()))
+                send("form[action='/admin/settings/import']")
+            })
+            add(Screen("admin-template-imported", Who.ADMIN, "/admin/settings") {
+                page.setInputFiles("form[action='/admin/settings/import'] input[type=file]", Fixture.templateFile)
+                send("form[action='/admin/settings/import']")
+                send("form[action='/admin/settings/import/confirm']")
+            })
+            add(Screen("wizard", Who.ADMIN, "/wizard"))
+            add(Screen("wizard-settings", Who.ADMIN, "/wizard/settings"))
+
+            // ------------------------------------------------------------------ admin: people and vote keys
+            add(Screen("admin-users", Who.ADMIN, "/admin/users"))
+            add(Screen("admin-user", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }))
+            add(Screen("admin-user-self", Who.ADMIN, pathOf = { "/admin/users/${c.user(Who.ADMIN).id}" }))
+            add(Screen("admin-user-refused", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }) {
+                fill("input[name=password]", "short"); fill("input[name=password2]", "different"); send("main form[action^='/admin/users/']")
+            })
+            add(Screen("admin-user-verification-sent", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }) {
+                page.waitForNavigation { press("a[href$='/send-verification']") }
+            })
+            add(Screen("admin-voting", Who.ADMIN, "/admin/voting"))
+            add(Screen("admin-voting-generate", Who.ADMIN, "/admin/voting/generate"))
+            add(Screen("admin-voting-generate-refused", Who.ADMIN, "/admin/voting/generate") {
+                fill("input[name=numberOfKeys]", "0"); send("form[action='/admin/voting/generate']")
+            })
+
+            // ------------------------------------------------------------------ admin: compos
+            add(Screen("admin-compos", Who.ADMIN, "/admin/compos"))
+            add(Screen("admin-compos-refused", Who.ADMIN, "/admin/compos") { send("form[action='/admin/compos']") })
+            add(Screen("admin-compo", Who.ADMIN, pathOf = { compo("PC demo") }))
+            add(Screen("admin-compo-refused", Who.ADMIN, pathOf = { compo("PC demo") }) {
+                fill("form[action^='/admin/compos/'] input[name=name]", ""); send("form[action^='/admin/compos/']")
+            })
+            add(Screen("admin-compo-entries", Who.ADMIN, pathOf = { compo("Tracked music") + "/entries" }))
+            add(Screen("admin-compo-entries-results", Who.ADMIN, pathOf = { compo("Pixel graphics") + "/entries" }))
+            add(Screen("admin-compo-entries-open", Who.ADMIN, pathOf = { compo("PC demo") + "/entries" }))
+            add(Screen("admin-compo-preview", Who.ADMIN, pathOf = { compo("Pixel graphics") + "/entries" }) { openPreview() })
+            add(Screen("admin-compo-delete-entry", Who.ADMIN, pathOf = { compo("PC demo") + "/entries" }) {
+                askToDelete("main button:has(.fa-trash-can)")
+            })
+            add(Screen("admin-compo-empty", Who.ADMIN, pathOf = { compo("Shader showdown") + "/results" }))
+            add(Screen("admin-compo-manual", Who.ADMIN, pathOf = { compo("Fast music") + "/results" }))
+            add(Screen("admin-compo-manual-edit", Who.ADMIN, pathOf = { compo("Fast music") + "/manual-results/${c.manualResults[1]}" }))
+            add(Screen("admin-compo-run", Who.ADMIN, pathOf = { compo("Combined intro") + "/run" }))
+            add(Screen("admin-compo-run-results", Who.ADMIN, pathOf = { compo("Pixel graphics") + "/run-results" }))
+
+            // ------------------------------------------------------------------ admin: schedule
+            add(Screen("admin-schedule", Who.ADMIN, "/admin/schedule"))
+            add(Screen("admin-schedule-refused", Who.ADMIN, "/admin/schedule") {
+                sendInPlace("form[action='/admin/schedule/events']", "form[action='/admin/schedule/events'] .error")
+            })
+            add(Screen("admin-schedule-delete", Who.ADMIN, "/admin/schedule") { askToDelete("main button:has(.fa-trash-can)") })
+            add(Screen("admin-event", Who.ADMIN, pathOf = { "/admin/schedule/events/${c.events.getValue("Pixel graphics compo")}" }))
+            add(Screen("admin-event-failed-trigger", Who.ADMIN, pathOf = { "/admin/schedule/events/${c.events.getValue("Pixel graphics voting closes")}" }))
+            add(Screen("admin-event-pending-trigger", Who.ADMIN, pathOf = { "/admin/schedule/events/${c.events.getValue("Voting closes")}" }))
+
+            // ------------------------------------------------------------------ admin: info screen
+            add(Screen("admin-screen", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}"))
+            add(Screen("admin-screen-running", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}",
+                before = { screen.startSlideSet(SlideSetRow.DEFAULT).get() }, after = { resetScreen() }))
+            add(Screen("admin-screen-add-menu", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}") {
+                press("main details.dropdown > summary"); page.waitForSelector("main details.dropdown[open]")
+            })
+            add(Screen("admin-screen-delete-slide", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}") { askToDelete("#reload-section button:has(.fa-trash-can)") })
+            add(Screen("admin-screen-sponsors", Who.ADMIN, "/admin/screen/sponsors"))
+            add(Screen("admin-screen-adhoc", Who.ADMIN, "/admin/screen/adhoc"))
+            add(Screen("admin-screen-compos", Who.ADMIN, "/admin/screen/compos"))
+            add(Screen("admin-screen-new-set", Who.ADMIN, "/admin/screen/new"))
+            add(Screen("admin-screen-new-set-refused", Who.ADMIN, "/admin/screen/new") { send("form[action='/admin/screen/new']") })
+            add(Screen("admin-slide-text", Who.ADMIN, pathOf = { "/admin/screen/default/${c.slides.getValue("Welcome to Harbour Lights 2026")}" }))
+            add(Screen("admin-slide-qr", Who.ADMIN, pathOf = { "/admin/screen/default/${c.slides.getValue("Vote from your phone")}" }))
+            add(Screen("admin-slide-image", Who.ADMIN, pathOf = {
+                "/admin/screen/sponsors/${c.slides.entries.first { it.key.contains("byte-bakery", ignoreCase = true) || it.key.contains("Byte bakery", ignoreCase = true) }.value}"
+            }))
+            add(Screen("admin-slide-new-text", Who.ADMIN, "/admin/screen/default/new/textslide"))
+            // A slide has no required field, so a new one is never refused: the state after adding one is shown instead
+            var slidesBefore = emptySet<java.util.UUID>()
+            add(Screen("admin-slide-added", Who.ADMIN, "/admin/screen/default/new/textslide",
+                before = { slidesBefore = screen.getAllSlides().get().map { it.id }.toSet() },
+                after = { screen.getAllSlides().get().filter { it.id !in slidesBefore }.forEach { screen.delete(it.id).get() } }) {
+                fill("form[action$='/new/textslide'] input[name=title]", "Lost and found")
+                fill("form[action$='/new/textslide'] textarea[name=content]", "A blue backpack with a Commodore sticker was found by the sauna. Ask at the info desk.")
+                send("form[action$='/new/textslide']")
+            })
+            add(Screen("admin-slide-new-qr", Who.ADMIN, "/admin/screen/default/new/qrcodeslide"))
+            add(Screen("admin-slide-new-images", Who.ADMIN, "/admin/screen/default/new/imageslide"))
+            add(Screen("admin-timer", Who.ADMIN, "/admin/screen/timer"))
+            add(Screen("admin-timer-refused", Who.ADMIN, "/admin/screen/timer") {
+                fill("form[action='/admin/screen/timer'] input[name=minutes]", "0"); send("form[action='/admin/screen/timer']")
+            })
+            add(Screen("admin-timer-running", Who.ADMIN, "/admin/screen/timer",
+                before = { countdown.start(25.minutes, "The PC demo compo starts soon. Find a seat in the hall.", emptyList()).get() },
+                after = { stopTimer() }))
+            add(Screen("admin-timer-paused", Who.ADMIN, "/admin/screen/timer",
+                before = { countdown.start(25.minutes, "The PC demo compo starts soon.", emptyList()).get(); countdown.pause().get() },
+                after = { stopTimer() }))
+            add(Screen("admin-timer-finished", Who.ADMIN, "/admin/screen/timer",
+                before = {
+                    countdown.start(1.seconds, "Voting for the intro compo closes now.", emptyList()).get()
+                    repeat(100) { if (countdown.currentState().phase != TimerPhase.FINISHED) kotlinx.coroutines.delay(100) }
+                },
+                after = { stopTimer() }))
+
+            // ------------------------------------------------------------------ admin: files, logs, sync
+            add(Screen("admin-assets", Who.ADMIN, "/admin/assets"))
+            add(Screen("admin-assets-refused", Who.ADMIN, "/admin/assets") { send("form[action='/admin/assets']") })
+            add(Screen("admin-errors", Who.ADMIN, "/admin/errors", before = { forgetNewErrors() }))
+            add(Screen("admin-error", Who.ADMIN, pathOf = { "/admin/errors/${c.errors.first()}" }))
+            add(Screen("admin-tasks", Who.ADMIN, "/admin/tasks"))
+            add(Screen("admin-task", Who.ADMIN, pathOf = { "/admin/tasks/${c.tasks.first()}" }))
+            add(Screen("sync", Who.ADMIN, "/sync"))
+            add(Screen("sync-refused", Who.ADMIN, "/sync") {
+                fill("form[action='/sync/remote'] input[name=address]", "fallback instance"); send("form[action='/sync/remote']")
+            })
+            add(Screen("sync-new-token", Who.ADMIN, "/sync", after = { Fixture.forgetSyncToken() }) { send("form[action='/sync/new-token']") })
+            add(Screen("sync-reconcile", Who.ADMIN, "/sync/reconcile"))
+        }
+        // The dark device: the screens that show the most of the app
+        val dark = listOf(
+            "login-refused", "register", "home-entrant", "compos", "results", "entries", "entry-edit", "vote", "profile",
+            "admin-compos", "admin-compo-entries", "admin-screen",
+        )
+        return screens + dark.map { name -> screens.first { it.name == name }.dark() }
+    }
+
+    val NARROW = listOf(500)
+
+    // ---------------------------------------------------------------------------------------------- server states
+
+    private suspend fun AppServices.liveVote(compoName: String, entryCount: Int) {
+        val compo = c.compo(compoName)
+        votes.startLiveVoting(compo.id)
+        entries.getEntriesForCompo(compo.id).get().sortedBy { it.runOrder }.take(entryCount).forEach { votes.addEntryToLiveVoting(it) }
+    }
+
+    private suspend fun AppServices.voting(open: Boolean) {
+        listOf("Tracked music", "Combined intro").forEach { compos.allowVoting(c.compo(it).id, open).get() }
+    }
+
+    /** Everything public hidden, as before a party's first announcement, or shown again. */
+    private suspend fun AppServices.publish(shown: Boolean) {
+        val hidden = setOf("Organisers set up the hall and the network", "Pixel graphics voting closes")
+        events.getAll().get().filter { it.name !in hidden }.forEach { events.setVisible(it.id, shown).get() }
+        listOf("Welcome to Harbour Lights 2026", "Wi-Fi and network", "Vote from your phone", "Code of conduct")
+            .forEach { screen.showOnInfo(c.slides.getValue(it), shown).get() }
+    }
+
+    private suspend fun AppServices.resetScreen() {
+        screen.stopSlideSet()
+        screen.showStoredSlide(c.slides.getValue("Welcome to Harbour Lights 2026")).get()
+    }
+
+    private suspend fun AppServices.stopTimer() {
+        when (countdown.currentState().phase) {
+            TimerPhase.FINISHED -> countdown.dismiss().get()
+            TimerPhase.IDLE -> {}
+            else -> countdown.stop().get()
+        }
+        resetScreen()
+    }
+
+    /** The error log as the fixture left it: a screen that failed on the way leaves its error there too. */
+    private suspend fun AppServices.forgetNewErrors() {
+        val keep = c.errors
+        errors.getErrors(1000, 0).get().filter { it.id !in keep }.forEach { row ->
+            db.use { exec(queryOf("DELETE FROM error WHERE id = ?", row.id)) }.get()
+        }
+    }
+
+    fun <T> runOn(block: suspend AppServices.() -> T): T = runBlocking { VisualApp.app.block() }
+}

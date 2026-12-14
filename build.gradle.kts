@@ -118,6 +118,55 @@ tasks.named<ProcessResources>("processResources") {
     }
 }
 
+// Visual tests (src/visualTest, VisualTest.kt): the whole app on a real port with fixed content and a fixed clock,
+// every screen opened in headless Chromium at four widths and run through the design system's audit
+// (designSystemDir/audit/audit.js). Screenshots and findings go to build/reports/visual. Not part of `check` yet.
+// It uses the tests' database (tests.yaml: DB_HOST, DB_PORT, DB_DATABASE) and resets it, so run it alone.
+//   ./gradlew visualTest
+//   ./gradlew visualTest -Dscreen=login              the screens whose name holds "login" (or -Pscreen=...)
+//   ./gradlew visualTest -Dscreen=vote,admin-timer   several
+testing {
+    suites {
+        register<JvmTestSuite>("visualTest") {
+            useJUnitJupiter()
+            dependencies {
+                implementation(project())
+                implementation("com.microsoft.playwright:playwright:1.63.0")
+                implementation("org.jetbrains.kotlin:kotlin-test-junit5")
+            }
+            targets.all {
+                testTask.configure {
+                    description = "Opens every screen in a browser and runs the design system's audit on it."
+                    systemProperty("designSystemDir", designSystemDir.absolutePath)
+                    systemProperty("visualReportDir", layout.buildDirectory.dir("reports/visual").get().asFile.absolutePath)
+                    systemProperty("visualDataDir", layout.buildDirectory.dir("visual-data").get().asFile.absolutePath)
+                    (System.getProperty("screen") ?: findProperty("screen") as String?)?.let { systemProperty("screen", it) }
+                    // The same numbers and times on every machine: the server formats some with the JVM's defaults
+                    // ("52,0 kB" in a Finnish locale). As in the app's container image.
+                    jvmArgs("-Duser.language=en", "-Duser.country=US", "-Duser.timezone=UTC")
+                    inputs.dir(designSystemDir.resolve("audit"))
+                    outputs.dir(layout.buildDirectory.dir("reports/visual"))
+                    // The screens and their content are fixed, but the run is about the browser: never up to date
+                    outputs.upToDateWhen { false }
+                    shouldRunAfter(tasks.test)
+                    dependsOn("installChromium")
+                    testLogging { events("failed"); showStandardStreams = true }
+                }
+            }
+        }
+    }
+}
+// The suite builds its content with the app's own services and libraries
+configurations["visualTestImplementation"].extendsFrom(configurations.implementation.get())
+
+// Chromium for the visual tests, headless shell only; quick when it is already there
+tasks.register<JavaExec>("installChromium") {
+    classpath = sourceSets["visualTest"].runtimeClasspath
+    mainClass.set("com.microsoft.playwright.CLI")
+    args("install", "--only-shell", "chromium")
+    if (System.getenv("CI") != null) args("--with-deps")
+}
+
 sourceSets {
     main {
         resources.srcDir(layout.buildDirectory.dir("generated/resources/build-info"))
