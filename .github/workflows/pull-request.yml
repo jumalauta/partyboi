@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true   # designsystem/
       - name: Run tests
         uses: ./.github/actions/run-tests
   build:
@@ -19,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true   # designsystem/
       - name: Build an image
         uses: ./.github/actions/build-image
   smoke:
@@ -27,6 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true   # designsystem/
       - name: Smoke-test the image
         uses: ./.github/actions/smoke-test
   sync-test:
@@ -35,5 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true   # designsystem/
       - name: Run the two-instance sync harness
         uses: ./.github/actions/sync-test

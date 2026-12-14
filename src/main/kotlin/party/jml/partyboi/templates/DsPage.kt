@@ -1,5 +1,6 @@
 package party.jml.partyboi.templates
 
+import io.ktor.http.*
 import kotlinx.html.*
 import kotlinx.html.stream.createHTML
 import party.jml.partyboi.BuildInfo
@@ -14,13 +15,16 @@ import party.jml.partyboi.messages.MessageType
  * Pico layout, Page, by returning a DsPage. Nothing of the old stylesheet or script reaches it.
  *
  * [error] starts the document title with "Error: ", for a page that shows a form's errors, so a screen reader
- * says so first.
+ * says so first. [status] is the HTTP status the page is sent with.
  */
 data class DsPage(
     val title: String,
     val error: Boolean = false,
+    val status: HttpStatusCode = HttpStatusCode.OK,
     val children: MAIN.() -> Unit,
 ) : Renderable, Themeable, Messaging {
+    override fun statusCode(): HttpStatusCode = status
+
     private var theme = Theme.Default
     private var messages: List<Message> = emptyList()
 
@@ -62,8 +66,14 @@ data class DsPage(
                     }
                     div {
                         if (user == null) {
-                            a(href = "/login") { +"Log in" }
-                            a(href = "/register", classes = "button") { +"Register" }
+                            a(href = "/login") {
+                                if (path == "/login") attributes["aria-current"] = "page"
+                                +"Log in"
+                            }
+                            a(href = "/register", classes = "button") {
+                                if (path == "/register") attributes["aria-current"] = "page"
+                                +"Register"
+                            }
                         } else {
                             accountMenu(user)
                         }

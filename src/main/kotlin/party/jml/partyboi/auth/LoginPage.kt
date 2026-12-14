@@ -1,5 +1,7 @@
 package party.jml.partyboi.auth
 
+import party.jml.partyboi.data.Notice
+import io.ktor.http.*
 import kotlinx.html.a
 import kotlinx.html.h1
 import kotlinx.html.p
@@ -15,9 +17,10 @@ const val LOGIN_FAILED = "The user name and password don’t match an account. C
 object LoginPage {
     fun render(
         formData: Form<UserLogin> = Form(UserLogin::class, UserLogin.Empty, true),
-        emailServiceConfigured: Boolean
+        emailServiceConfigured: Boolean,
+        status: HttpStatusCode = HttpStatusCode.OK,
     ) =
-        DsPage("Log in", error = formData.hasErrors) {
+        DsPage("Log in", error = formData.hasErrors, status = status) {
             h1 { +"Log in" }
             dsForm(
                 url = "/login",
@@ -31,6 +34,22 @@ object LoginPage {
             }
             p { +"No account yet? "; a(href = "/register") { +"Register" } }
         }
+
+    /**
+     * The answer when the login rate limit has stopped this address: the same page, with the wait in its
+     * error summary. [retryAfterSeconds] is the limiter's Retry-After header, when it gave one.
+     */
+    fun tooManyTries(retryAfterSeconds: Long?, emailServiceConfigured: Boolean): DsPage {
+        val minutes = ((retryAfterSeconds ?: 300L) + 59) / 60
+        val wait = if (minutes <= 1) "a minute" else "$minutes minutes"
+        return render(
+            formData = Form(UserLogin::class, UserLogin.Empty, true).with(Notice(tooManyTriesMessage(wait))),
+            emailServiceConfigured = emailServiceConfigured,
+            status = HttpStatusCode.TooManyRequests,
+        )
+    }
+
+    fun tooManyTriesMessage(wait: String) = "Too many tries to log in from this network. Try again in $wait."
 
     data class UserLogin(
         @Label("User name")

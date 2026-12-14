@@ -1,5 +1,7 @@
 package party.jml.partyboi.plugins
 
+import party.jml.partyboi.auth.LoginPage
+import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.plugins.autohead.*
 import io.ktor.server.plugins.statuspages.*
@@ -53,6 +55,17 @@ data class ErrorContext(
 
 fun Application.configureDefaultRouting(app: AppServices) {
     install(StatusPages) {
+        // The login rate limit answers with an empty 429. A person gets the login page, told how long to wait.
+        status(HttpStatusCode.TooManyRequests) { call, _ ->
+            if (call.request.path() == "/login") {
+                call.respondPage(
+                    LoginPage.tooManyTries(
+                        call.response.headers[HttpHeaders.RetryAfter]?.toLongOrNull(),
+                        app.email.isConfigured(),
+                    )
+                )
+            }
+        }
         exception<Throwable> { call, cause ->
             if (cause !is io.ktor.util.cio.ChannelWriteException) {
                 val errorKey = app.errors.saveSafely(cause, ErrorContext.of(call))

@@ -163,3 +163,10 @@ val compileKotlin: KotlinCompile by tasks
 compileKotlin.compilerOptions {
     freeCompilerArgs.set(listOf("-Xannotation-default-target=param-property"))
 }
+
+tasks.test {
+    // AppCssTest reads the design system's stylesheet and its reserved class names (dist/classes.json)
+    systemProperty("designSystemDir", designSystemDir.absolutePath)
+    inputs.file(designSystemDir.resolve("dist/classes.json"))
+    inputs.file(designSystemDir.resolve("dist/components.css"))
+}

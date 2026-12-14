@@ -1,5 +1,9 @@
 package party.jml
 
+import kotlin.test.assertEquals
+import party.jml.partyboi.auth.LoginPage
+import io.ktor.client.statement.*
+import arrow.core.right
 import party.jml.partyboi.auth.LOGIN_FAILED
 
 import io.ktor.client.request.forms.*
@@ -93,6 +97,30 @@ class LoginTest : PartyboiTester {
             }
         ) {
             findFirst("[data-ds-error-summary] li") { text.toBe("That username or email is already registered") }
+        }
+    }
+
+    @Test
+    fun `a rate-limited login gets the login page and how long to wait`() = test {
+        setupServices { Unit.right() }
+        // The limit allows 10 tries in 5 minutes from one address
+        val client = it
+        repeat(10) {
+            client.post("/login", formData {
+                append("name", "zorro")
+                append("password", "xyzzyfoo")
+            }) {}
+        }
+        val response = client.client.submitFormWithBinaryData("/login", formData {
+            append("name", "zorro")
+            append("password", "xyzzyfoo")
+        })
+        assertEquals(HttpStatusCode.TooManyRequests, response.status)
+        htmlDocument(response.bodyAsText()) {
+            findFirst("h1") { text.toBe("Log in") }
+            findFirst("[data-ds-error-summary] li") {
+                text.toBe(LoginPage.tooManyTriesMessage("5 minutes"))
+            }
         }
     }
 
