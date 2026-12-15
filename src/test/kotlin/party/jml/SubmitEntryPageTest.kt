@@ -36,8 +36,8 @@ class SubmitEntryPageTest : PartyboiTester {
         it.login()
 
         // Check that compo selector has correct options and the flag checkboxes exist
-        it.get("/entries") {
-            findFirst("article select") {
+        it.get("/entries/submit") {
+            findFirst("select[name='compoId']") {
                 findAll("option").text.toBe("Demo Music")
             }
             findFirst("input[name='remote']") {}
@@ -51,8 +51,8 @@ class SubmitEntryPageTest : PartyboiTester {
                 append("Content-Disposition", "form-data; name=\"file\"; filename=\"\"")
             })
         }) {
-            findFirst(".error") { text.toBe("Enter title") }
-            findSecond(".error") { text.toBe("Enter author") }
+            findFirst("#title-error") { text.toBe("Error: Enter title") }
+            findFirst("#author-error") { text.toBe("Error: Enter author") }
         }
 
         // Submit a good entry
@@ -71,16 +71,11 @@ class SubmitEntryPageTest : PartyboiTester {
             it.redirectsTo(Regex("/entries/.*"))
         }
 
-        // Check that the uploaded entry is shown on the entries page with its flag chips
+        // Check that the uploaded entry is in the table of the user's entries, with its flags in its byline
         it.get("/entries") {
-            findFirst("article.entry") {
-                findFirst("th") { text.toBe("Title") }
-                findFirst("td") { text.toBe("Per Celer") }
-                findSecond("th") { text.toBe("Author") }
-                findSecond("td") { text.toBe("Matt Current") }
-                findThird("th") { text.toBe("Compo") }
-                findThird("td") { text.toBe("Demo") }
-                findAll(".chip").text.toBe("AI Remote")
+            findFirst("main tbody tr") {
+                findFirst("th") { text.toBe("Per Celer Matt Current, remote, AI generated") }
+                findFirst("td") { text.toBe("Demo") }
             }
         }
     }

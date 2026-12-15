@@ -20,20 +20,23 @@ import party.jml.partyboi.templates.respondPage
 import java.util.*
 
 fun Application.configureEntriesRouting(app: AppServices) {
-    suspend fun renderEntriesPage(
-        userSession: AppResult<User>,
-        newEntryForm: Form<NewEntry>? = null,
-    ) = either {
+    suspend fun renderEntriesPage(userSession: AppResult<User>) = either {
         val user = userSession.bind()
         val userEntries = app.entries.getUserEntries(user.id).bind()
         val previews = app.previews.getEntryPreviews(userEntries)
+        val compos = app.compos.getAllCompos().bind()
 
         EntriesPage.render(
-            newEntryForm = newEntryForm ?: Form(NewEntry::class, NewEntry.Empty, initial = true),
-            compos = app.compos.getAllCompos().bind().filter { it.canSubmit(user) },
+            openCompos = compos.filter { it.canSubmit(user) },
+            compos = compos,
             userEntries = userEntries,
             previews = previews,
         )
+    }
+
+    suspend fun renderSubmitPage(userSession: AppResult<User>, form: Form<NewEntry>) = either {
+        val user = userSession.bind()
+        EntriesPage.renderSubmit(form, app.compos.getAllCompos().bind().filter { it.canSubmit(user) })
     }
 
     suspend fun renderEditEntryPage(
@@ -44,7 +47,7 @@ fun Application.configureEntriesRouting(app: AppServices) {
         regenerateError: AppError? = null,
     ) = either {
         val files = app.files.getAllVersions(entryId.bind()).bind()
-        val previewUrl = app.previews.get(entryId.bind()).map { it.externalUrl() }.getOrNull()
+        val preview = app.previews.get(entryId.bind()).getOrNull()
         val entry = app.entries.getById(entryId.bind(), user.bind().id).bind()
         val compos = app.compos.getAllCompos().bind().filter { it.canSubmit(user.bind()) || it.id == entry.compoId }
 
@@ -63,6 +66,7 @@ fun Application.configureEntriesRouting(app: AppServices) {
 
         EditEntryPage.render(
             user = user.bind(),
+            entry = entry,
             entryUpdateForm = entryUpdateForm ?: Form(
                 EntryUpdate::class,
                 EntryUpdate.fromEntry(entry),
@@ -71,7 +75,7 @@ fun Application.configureEntriesRouting(app: AppServices) {
             previewForm = previewForm ?: Form(NewPreview::class, NewPreview.Empty, true),
             compos = compos,
             files = files,
-            preview = previewUrl,
+            preview = preview,
             allowEdit = allowEdit,
             uploader = uploader,
             tz = tz,
@@ -84,11 +88,39 @@ fun Application.configureEntriesRouting(app: AppServices) {
             call.respondEither { renderEntriesPage(call.userSession(app)).bind() }
         }
 
+        get("/entries/submit") {
+            call.respondEither {
+                renderSubmitPage(call.userSession(app), Form(NewEntry::class, NewEntry.Empty, initial = true)).bind()
+            }
+        }
+
         get("/entries/submit/{compoId}") {
             call.respondEither {
                 val compoId = call.parameterUUID("compoId").bind()
                 val form = Form(NewEntry::class, NewEntry.Empty.copy(compoId = compoId), initial = true)
-                renderEntriesPage(call.userSession(app), form).bind()
+                renderSubmitPage(call.userSession(app), form).bind()
+            }
+        }
+
+        // Deleting without the script: the question as a page, then the form it holds.
+        get("/entries/{id}/delete") {
+            call.respondEither {
+                val user = call.userSession(app).bind()
+                val entry = app.entries.getById(call.parameterUUID("id").bind(), user.id).bind()
+                app.compos.assertCanSubmit(entry.compoId, user.isAdmin).bind()
+                EntriesPage.renderDelete(entry)
+            }
+        }
+
+        post("/entries/{id}/delete") {
+            call.respondEither {
+                val user = call.userSession(app).bind()
+                val entry = app.entries.getById(call.parameterUUID("id").bind(), user.id).bind()
+                // An entry leaves only while its compo takes submissions, as it is changed only then.
+                app.compos.assertCanSubmit(entry.compoId, user.isAdmin).bind()
+                app.entries.delete(entry.id, user.id).bind()
+                app.messages.sendMessage(user.id, MessageType.SUCCESS, "${entry.title} deleted").bind()
+                Redirection("/entries")
             }
         }
 
@@ -99,15 +131,11 @@ fun Application.configureEntriesRouting(app: AppServices) {
                     val entry = newEntry.copy(userId = user.id)
                     app.compos.assertCanSubmit(entry.compoId, user.isAdmin).bind()
                     val savedEntry = app.entries.add(entry).bind()
-                    app.messages.sendMessage(
-                        user.id,
-                        MessageType.SUCCESS,
-                        "${entry.author} - ${entry.title} added successfully."
-                    )
+                    app.messages.sendMessage(user.id, MessageType.SUCCESS, "${entry.title} submitted")
                     Redirection("/entries/${savedEntry.id}")
                 },
                 {
-                    renderEntriesPage(call.userSession(app), newEntryForm = it).bind()
+                    renderSubmitPage(call.userSession(app), it).bind()
                 },
                 maxUploadSize = app.config.maxFileUploadSize,
             )
@@ -140,14 +168,10 @@ fun Application.configureEntriesRouting(app: AppServices) {
                                 log.error("Failed to generate preview for entry {}: {}", entry.id, it.message)
                             }
                         }
-                        app.messages.sendMessage(
-                            user.id,
-                            MessageType.SUCCESS,
-                            "${entry.file.name} uploaded successfully."
-                        )
+                        app.messages.sendMessage(user.id, MessageType.SUCCESS, "${entry.title} saved with the file ${entry.file.name}")
+                    } else {
+                        app.messages.sendMessage(user.id, MessageType.SUCCESS, "${entry.title} saved")
                     }
-
-                    app.messages.sendMessage(user.id, MessageType.INFO, "${entry.author} - ${entry.title} updated.")
                     Redirection("/entries/${entry.id}")
                 },
                 {

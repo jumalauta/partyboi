@@ -11,6 +11,8 @@ import kotlinx.html.a
 import kotlinx.html.body
 import kotlinx.html.pre
 import party.jml.partyboi.AppServices
+import party.jml.partyboi.auth.userSession
+import party.jml.partyboi.messages.MessageType
 import party.jml.partyboi.auth.adminApiRouting
 import party.jml.partyboi.auth.adminRouting
 import party.jml.partyboi.compos.*
@@ -89,6 +91,22 @@ fun Application.configureAdminComposRouting(app: AppServices) {
                 { app.compos.add(it).map { redirectionToCompos }.bind() },
                 { renderAdminComposPage(newCompoForm = it).bind() }
             )
+        }
+
+        // The results page's own button: a form, so it works without the script, and the page says what changed.
+        post("/admin/compos/{id}/publishResults") {
+            call.respondEither {
+                val user = call.userSession(app).bind()
+                val id = call.parameterUUID("id").bind()
+                val publish = call.receiveParameters()["publish"] == "true"
+                setResultsPublic(app, id, publish).bind()
+                val compo = app.compos.getById(id).bind()
+                app.messages.sendMessage(
+                    user.id, MessageType.SUCCESS,
+                    if (publish) "Results of ${compo.name} published" else "Results of ${compo.name} hidden",
+                ).bind()
+                Redirection("/results#$id")
+            }
         }
 
         post("/admin/compos/generalRules") {
@@ -356,16 +374,7 @@ fun Application.configureAdminComposRouting(app: AppServices) {
         }
 
         put("/admin/compos/{id}/publishResults/{state}") {
-            call.switchApiUuid { id, state ->
-                either {
-                    if (state) {
-                        app.compos.allowSubmit(id, false).bind()
-                        app.compos.allowVoting(id, false).bind()
-                        app.compos.setVisible(id, true).bind()
-                    }
-                    app.compos.publishResults(id, state).bind()
-                }
-            }
+            call.switchApiUuid { id, state -> setResultsPublic(app, id, state) }
         }
 
         put("/admin/compos/entries/{id}/setQualified/{state}") {
@@ -455,4 +464,14 @@ suspend fun ApplicationCall.hostFile(hostedEntry: ExtractedEntry, filename: Path
     } else {
         respondFileShow(target.toFile())
     }
+}
+
+/** Publishing a compo's results ends its submissions and voting, and shows the compo. */
+private suspend fun setResultsPublic(app: AppServices, id: UUID, state: Boolean): AppResult<Unit> = either {
+    if (state) {
+        app.compos.allowSubmit(id, false).bind()
+        app.compos.allowVoting(id, false).bind()
+        app.compos.setVisible(id, true).bind()
+    }
+    app.compos.publishResults(id, state).bind()
 }

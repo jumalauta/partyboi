@@ -11,6 +11,10 @@ import party.jml.partyboi.auth.userSession
 import party.jml.partyboi.auth.votingRouting
 import party.jml.partyboi.data.*
 import party.jml.partyboi.form.Form
+import io.ktor.http.*
+import io.ktor.server.request.*
+import arrow.core.raise.either
+import party.jml.partyboi.messages.MessageType
 import party.jml.partyboi.templates.Redirection
 import party.jml.partyboi.templates.respondEither
 import party.jml.partyboi.templates.respondPage
@@ -30,7 +34,38 @@ fun Application.configureVotingRouting(app: AppServices) {
         }
     }
 
+    // A vote from the voting page: sent by the design system's autosave (DS-Autosave), which wants only how
+    // it went, or posted by the Save vote button with scripts off, which wants the page back.
     userRouting {
+        post("/vote/{entry}") {
+            val byScript = call.request.headers["DS-Autosave"] == "true"
+            val entryId = call.parameterUUID("entry")
+            val result = either {
+                val user = call.userSession(app).bind()
+                val points = call.receiveParameters()["points"]?.toIntOrNull()
+                    ?: raise(Notice("Choose the points"))
+                app.votes.castVote(user, entryId.bind(), points).bind()
+                user
+            }
+            val back = entryId.fold({ "/vote" }, { "/vote#entry-$it" })
+            when {
+                byScript -> result.fold(
+                    { call.respondText(it.message, status = it.statusCode) },
+                    { call.respond(HttpStatusCode.NoContent) },
+                )
+
+                else -> {
+                    call.userSession(app).getOrNull()?.let { user ->
+                        result.fold(
+                            { app.messages.sendMessage(user.id, MessageType.ERROR, "Not saved: ${it.message}") },
+                            { app.messages.sendMessage(user.id, MessageType.SUCCESS, "Vote saved") },
+                        )
+                    }
+                    call.respondRedirect(back)
+                }
+            }
+        }
+
         get("/vote/register") {
             // Someone who can vote already has nothing to register: the voting page is where they were going
             if (call.userSession(app).getOrNull()?.votingEnabled == true) {

@@ -110,22 +110,22 @@ class PreviewRepository(val app: AppServices) {
         val screenshotSource = scanForScreenshotSource(file)
         if (screenshotSource != null) {
             store(entryId, screenshotSource).bind()
-            "Preview regenerated from ${file.originalFilename}"
+            "Preview made from ${file.originalFilename}"
         } else {
             val video = FileFormatCategory.video.formats().flatMap { it.extensions }
             val streamingAudio = FileFormatCategory.streamingAudio.formats().flatMap { it.extensions }
             when (file.extension) {
                 in video -> {
                     app.workQueue.addTask(GeneratePreviewForVideo(file))
-                    "Video preview generation queued for ${file.originalFilename}"
+                    "The preview of ${file.originalFilename} is being made"
                 }
 
                 in streamingAudio -> {
                     app.workQueue.addTask(GeneratePreviewForAudio(file))
-                    "Audio preview generation queued for ${file.originalFilename}"
+                    "The preview of ${file.originalFilename} is being made"
                 }
 
-                else -> raise(Notice("A preview cannot be generated from ${file.originalFilename} — upload one manually"))
+                else -> raise(Notice("A preview can’t be made from ${file.originalFilename}. Upload one instead."))
             }
         }
     }
@@ -295,7 +295,7 @@ data class Preview(
 }
 
 data class NewPreview(
-    @Label("Upload a new preview file:")
+    @Label("New preview")
     @NotEmpty
     val file: FileUpload
 ) : Validateable<NewPreview> {

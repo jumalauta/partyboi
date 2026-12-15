@@ -35,12 +35,13 @@ fun <T : Validateable<T>> FlowContent.dsForm(
     formId: String? = null,
     submitButton: (DIV.() -> Unit)? = null,
     actions: (DIV.() -> Unit)? = null,
+    idPrefix: String = "",
 ) {
     form(action = url, method = FormMethod.post, encType = FormEncType.multipartFormData) {
         formId?.let { id = it }
         attributes["novalidate"] = ""
-        dsErrorSummary(form, errorSummary)
-        form.forEach { data -> dsField(data, options[data.key], autocomplete[data.key] ?: "off") }
+        dsErrorSummary(form, errorSummary, idPrefix)
+        form.forEach { data -> dsField(data, options[data.key], autocomplete[data.key] ?: "off", idPrefix) }
         div {
             submitButton?.invoke(this) ?: button(type = ButtonType.submit, classes = "primary") { +submitLabel }
             actions?.invoke(this)
@@ -53,7 +54,7 @@ fun <T : Validateable<T>> FlowContent.dsForm(
  * to no field, such as a wrong name or password, is a line with no link. One the user can't act on is said
  * plainly, with an id for the error log.
  */
-fun FlowContent.dsErrorSummary(form: Form<*>, heading: String) {
+fun FlowContent.dsErrorSummary(form: Form<*>, heading: String, idPrefix: String = "") {
     if (!form.hasErrors) return
     div {
         attributes["data-ds-error-summary"] = ""
@@ -79,37 +80,39 @@ fun FlowContent.dsErrorSummary(form: Form<*>, heading: String) {
                 }
             }
             form.forEach { data ->
-                data.error?.let { message -> li { a(href = "#${data.key}") { +message } } }
+                data.error?.let { message -> li { a(href = "#$idPrefix${data.key}") { +message } } }
             }
         }
     }
 }
 
 /** One field, in the control its data asks for. */
-fun FlowContent.dsField(data: Form.FieldData, options: List<DropdownOptionSupport>?, autocomplete: String = "off") {
+fun FlowContent.dsField(data: Form.FieldData, options: List<DropdownOptionSupport>?, autocomplete: String = "off", idPrefix: String = "") {
+    // A second form on a page gives its fields a prefix, so every id on the page is its own.
+    val key = "$idPrefix${data.key}"
     when {
         data.type == InputType.hidden -> hiddenInput(name = data.key) { value = data.value }
         data.type == InputType.checkBox -> label {
             input(type = InputType.checkBox, name = data.key) {
-                id = data.key
+                id = key
                 checked = data.value.isNotEmpty()
                 data.error?.let {
                     attributes["aria-invalid"] = "true"
-                    attributes["aria-describedby"] = "${data.key}-error"
+                    attributes["aria-describedby"] = "$key-error"
                 }
             }
             span { +data.label }
         }
         else -> div {
-            label { htmlFor = data.key; +data.label }
+            label { htmlFor = key; +data.label }
             val describedBy = listOfNotNull(
-                data.description?.let { "${data.key}-hint" },
-                data.error?.let { "${data.key}-error" },
+                data.description?.let { "$key-hint" },
+                data.error?.let { "$key-error" },
             ).joinToString(" ")
-            data.description?.let { small { id = "${data.key}-hint"; +it } }
-            data.error?.let { dsFieldError(data.key, it) }
+            data.description?.let { small { id = "$key-hint"; +it } }
+            data.error?.let { dsFieldError(key, it) }
             fun CommonAttributeGroupFacade.common() {
-                id = data.key
+                id = key
                 if (describedBy.isNotEmpty()) attributes["aria-describedby"] = describedBy
                 if (data.error != null) attributes["aria-invalid"] = "true"
             }

@@ -93,6 +93,46 @@ class EntryLifecycleTest : PartyboiTester {
         assertTrue(appRef!!.previews.get(entryId).isLeft(), "preview should be cascade-deleted with the entry")
     }
 
+    // The entries page's delete: the owner deletes an entry while its compo takes submissions, and not after.
+    @Test
+    fun testOwnerDeletesOnlyWhileCompoIsOpen() = test {
+        var appRef: AppServices? = null
+        var openEntryId: UUID = UUIDv7.Empty
+        var closedEntryId: UUID = UUIDv7.Empty
+
+        setupServices {
+            val app = this
+            appRef = app
+            either {
+                val user = addTestUser(app, "submitter").bind()
+                val open = compos.add(NewCompo("Open", "")).bind()
+                val closed = compos.add(NewCompo("Closed", "")).bind()
+                listOf(open, closed).forEach { compos.setVisible(it.id, true).bind() }
+                compos.allowSubmit(open.id, true).bind()
+                fun entryIn(compoId: UUID, title: String) = NewEntry(
+                    title = title, author = "Author", file = FileUpload.createTestData("$title.dat", 256),
+                    compoId = compoId, screenComment = "", orgComment = "", userId = user.id,
+                )
+                openEntryId = entries.add(entryIn(open.id, "Leaving")).bind().id
+                closedEntryId = entries.add(entryIn(closed.id, "Staying")).bind().id
+                compos.allowSubmit(closed.id, false).bind()
+            }
+        }
+
+        it.login("submitter")
+
+        it.client.post("/entries/$openEntryId/delete").apply {
+            assertEquals(HttpStatusCode.Found, status)
+            assertEquals("/entries", headers[HttpHeaders.Location])
+        }
+        assertTrue(appRef!!.entries.getById(openEntryId).isLeft(), "the entry in the open compo should be deleted")
+
+        it.client.post("/entries/$closedEntryId/delete").apply {
+            assertTrue(status != HttpStatusCode.Found, "a closed compo's entry must not be deleted, got $status")
+        }
+        assertTrue(appRef!!.entries.getById(closedEntryId).isRight(), "the entry in the closed compo should stay")
+    }
+
     // Regression for the broken owner check in /entries/download/{fileId}: it compared the session
     // user id with the entry's user id using === (reference equality), which is always false for two
     // distinct UUID instances, so authors could not download their own entry before results were

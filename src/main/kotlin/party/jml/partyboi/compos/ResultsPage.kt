@@ -5,11 +5,9 @@ import party.jml.partyboi.auth.User
 import party.jml.partyboi.data.Filesize
 import party.jml.partyboi.entries.FileDesc
 import party.jml.partyboi.entries.Preview
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.IconSet
-import party.jml.partyboi.templates.components.entryChips
-import party.jml.partyboi.templates.components.previewThumbnail
-import party.jml.partyboi.templates.components.toggleButton
+import party.jml.partyboi.templates.DsPage
+import party.jml.partyboi.templates.components.dsPreview
+import party.jml.partyboi.templates.dsIcon
 import party.jml.partyboi.voting.CompoResult
 import java.util.*
 
@@ -20,47 +18,91 @@ data class ResultsPageData(
     val publicCompoIds: Set<UUID>,
 )
 
+/**
+ * The results, one table for each compo (the design system's Data table, class="lead wrap"): the place, the entry
+ * and its points first, so they fit on a phone, then the preview and the download. An admin also sees the
+ * compos whose results aren't published, and publishes or hides them here.
+ */
 object ResultsPage {
-    fun render(user: User?, data: ResultsPageData) = Page("Results") {
-        div(classes = "results") {
+    fun render(user: User?, data: ResultsPageData) = DsPage("Results") {
+        val groupedResults = CompoResult.groupResults(data.results)
+        val isAdmin = user?.isAdmin == true
+
+        header {
             h1 { +"Results" }
-
-            if (data.results.isEmpty()) {
-                article {
-                    +"No results available yet."
-                }
-            }
-
-            val groupedResults = CompoResult.groupResults(data.results)
-
-            if (groupedResults.isNotEmpty()) {
-                nav(classes = "compo-nav") {
-                    ul {
-                        groupedResults.keys.forEach { compo ->
-                            li { a(href = "#${compo.id}") { +compo.name } }
-                        }
-                        li { a(href = "/results.txt", classes = "results-txt") { +"results.txt" } }
+            if (groupedResults.keys.any { it.id in data.publicCompoIds }) {
+                div {
+                    a(href = "/results.txt", classes = "button") {
+                        attributes["download"] = ""
+                        dsIcon("download")
+                        +"Download results"
                     }
                 }
             }
+        }
 
-            groupedResults.forEach { (compo, results) ->
-                val isManual = results.any { it.results.any { r -> r.isManual } }
-                val hasTitles = !isManual || results.any { it.results.any { r -> r.title.isNotBlank() } }
-                val isPublic = compo.id in data.publicCompoIds
-                val isAdmin = user?.isAdmin == true
+        if (groupedResults.isEmpty()) {
+            p {
+                id = "noResults"
+                +"No results are published yet."
+            }
+        }
 
-                article(classes = if (isAdmin && !isPublic) "unpublished" else null) {
-                    id = compo.id.toString()
-                    header {
-                        h3 { +compo.name.withCompoSuffix() }
-                        if (isAdmin) {
-                            toggleButton(isPublic, IconSet.resultsPublic, "/admin/compos/${compo.id}/publishResults")
+        groupedResults.forEach { (compo, results) ->
+            val isManual = results.any { it.results.any { r -> r.isManual } }
+            val hasTitles = !isManual || results.any { it.results.any { r -> r.title.isNotBlank() } }
+            val isPublic = compo.id in data.publicCompoIds
+            val headingId = "results-${compo.id}"
+
+            section {
+                id = compo.id.toString()
+                attributes["aria-labelledby"] = headingId
+                header {
+                    h2 {
+                        id = headingId
+                        attributes["data-user-text"] = ""
+                        +compo.name
+                    }
+                    if (isAdmin) {
+                        form(method = FormMethod.post, action = "/admin/compos/${compo.id}/publishResults") {
+                            input(type = InputType.hidden, name = "publish") { value = (!isPublic).toString() }
+                            button(type = ButtonType.submit) {
+                                if (isPublic) {
+                                    dsIcon("eye-off"); +"Hide results"
+                                } else {
+                                    dsIcon("eye"); +"Publish results"
+                                }
+                            }
                         }
                     }
-                    results.forEach { (place, resultsForPlace) ->
-                        resultsForPlace.forEach { result ->
-                            resultCard(place, result, hasTitles, data)
+                }
+                if (isAdmin && !isPublic) {
+                    div {
+                        attributes["role"] = "note"
+                        dsIcon("eye-off")
+                        div { p { +"Only admins see these results until they’re published." } }
+                    }
+                }
+                div {
+                    attributes["role"] = "region"
+                    attributes["aria-labelledby"] = headingId
+                    attributes["tabindex"] = "0"
+                    table(classes = "lead wrap") {
+                        thead {
+                            tr {
+                                th(classes = "num") { scope = ThScope.col; +"Place" }
+                                th { scope = ThScope.col; +"Entry" }
+                                th(classes = "num") { scope = ThScope.col; +(if (isManual) "Score" else "Points") }
+                                if (!isManual) {
+                                    th { scope = ThScope.col; span(classes = "visually-hidden") { +"Preview" } }
+                                    th { scope = ThScope.col; +"Download" }
+                                }
+                            }
+                        }
+                        tbody {
+                            results.forEach { (place, resultsForPlace) ->
+                                resultsForPlace.forEach { result -> resultRow(place, result, hasTitles, data) }
+                            }
                         }
                     }
                 }
@@ -68,46 +110,39 @@ object ResultsPage {
         }
     }
 
-    private fun FlowContent.resultCard(
-        place: Int,
-        result: CompoResult,
-        hasTitles: Boolean,
-        data: ResultsPageData,
-    ) {
-        val cardClasses = buildString {
-            append("result-card")
-            if (place <= 3) append(" place-$place")
-        }
-        div(classes = cardClasses) {
-            div(classes = "place") { +"$place." }
-            previewThumbnail(if (result.isManual) null else data.previews[result.entryId])
-            div(classes = "result-body") {
-                div(classes = "result-heading") {
-                    span(classes = "result-title") {
-                        if (hasTitles && result.title.isNotBlank()) {
-                            +"${result.author} – ${result.title}"
-                        } else {
-                            +result.author
-                        }
-                        entryChips(result.remote, result.aiGenerated)
-                    }
-                    // Whitespace-only text nodes are ignored by the flex layout but keep
-                    // extracted/copied text readable ("Demo #5 29 pts", not "Demo #529 pts").
+    private fun TBODY.resultRow(place: Int, result: CompoResult, hasTitles: Boolean, data: ResultsPageData) {
+        val name = if (hasTitles && result.title.isNotBlank()) result.title else result.author
+        tr {
+            td(classes = "num") { +"$place" }
+            th {
+                scope = ThScope.row
+                attributes["data-user-text"] = ""
+                +name
+                val byline = listOfNotNull(
+                    result.author.takeIf { name != it },
+                    "remote".takeIf { result.remote },
+                    "AI generated".takeIf { result.aiGenerated },
+                )
+                if (byline.isNotEmpty()) {
                     +" "
-                    if (result.isManual) {
-                        result.scoreText?.let { span(classes = "points") { +it } }
-                    } else {
-                        span(classes = "points") { +"${result.points} pts" }
-                    }
+                    small { +byline.joinToString(", ").replaceFirstChar { it.uppercase() } }
                 }
-                result.info?.let { p(classes = "entry-info") { +it } }
-                if (!result.isManual) {
+                result.info?.let {
+                    +" "
+                    small { +it }
+                }
+            }
+            if (result.isManual) {
+                td(classes = "num") { result.scoreText?.let { +it } }
+            } else {
+                td(classes = "num") { +"${result.points}" }
+                td { data.previews[result.entryId]?.let { dsPreview(it, name) } }
+                td {
                     data.files[result.entryId]?.let { file ->
-                        a(href = "/entries/download/${file.id}", classes = "download-link") {
+                        a(href = "/entries/download/${file.id}") {
                             attributes["download"] = ""
-                            i(classes = "fa-solid fa-download") {}
-                            +" Download "
-                            code { +"${file.extension.uppercase()} · ${Filesize.humanFriendly(file.size)}" }
+                            span(classes = "visually-hidden") { attributes["data-user-text"] = ""; +"Download $name, " }
+                            +"${file.extension.uppercase()}, ${Filesize.humanFriendly(file.size)}"
                         }
                     }
                 }

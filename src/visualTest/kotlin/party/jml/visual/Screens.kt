@@ -124,11 +124,12 @@ class Prep(val page: Page, val touch: Boolean, val notes: MutableList<Finding>) 
 
     /** Opens the preview of the first entry that has one. */
     fun openPreview() {
-        if (page.locator("[data-preview-url]").locator("visible=true").count() == 0) {
+        val preview = "a[data-ds-preview], [data-preview-url]" // the old pages keep their own until they move
+        if (page.locator(preview).locator("visible=true").count() == 0) {
             notes += Finding("screen", message = "no preview can be opened at this width: every entry's preview is hidden")
             return
         }
-        press("[data-preview-url]")
+        press(preview)
         page.waitForSelector("dialog[open] :is(img, video)")
         page.waitForFunction("() => [...document.querySelectorAll('dialog[open] img')].every(i => i.complete)")
     }
@@ -192,9 +193,9 @@ object Screens {
             // An entrant's five destinations fit the bar. An admin's groups open from the header's menu button below 840 px.
             add(Screen("navigation-open-admin", Who.ADMIN, "/profile", enforced = true, widths = listOf(500, 700)) { openNavigation() })
             add(Screen("compos", Who.NOBODY, "/compos", enforced = true))
-            add(Screen("results", Who.NOBODY, "/results"))
-            add(Screen("results-admin", Who.ADMIN, "/results"))
-            add(Screen("results-preview", Who.NOBODY, "/results") { openPreview() })
+            add(Screen("results", Who.NOBODY, "/results", enforced = true))
+            add(Screen("results-admin", Who.ADMIN, "/results", enforced = true))
+            add(Screen("results-preview", Who.NOBODY, "/results", enforced = true) { openPreview() })
             add(Screen("schedule", Who.NOBODY, "/schedule", enforced = true))
             add(Screen("not-found", Who.ENTRANT, "/entries/0190f000-0000-7000-8000-000000000000", enforced = true, errorPage = true))
             add(Screen("no-page", Who.NOBODY, "/no-such-page", enforced = true, errorPage = true))
@@ -202,39 +203,70 @@ object Screens {
             add(Screen("server-error", Who.ADMIN, "/admin/test", enforced = true, errorPage = true, after = { forgetNewErrors() }))
 
             // ------------------------------------------------------------------ an entrant's own pages
-            add(Screen("entries", Who.ENTRANT, "/entries"))
-            add(Screen("entries-empty", Who.NEWCOMER, "/entries"))
-            add(Screen("entries-submit", Who.ENTRANT, pathOf = { "/entries/submit/${c.compo("Wild").id}" }))
-            add(Screen("entries-refused", Who.ENTRANT, "/entries") { send("form[action='/entries']") })
-            add(Screen("entries-refused-file", Who.ENTRANT, pathOf = { "/entries/submit/${c.compo("Wild").id}" }) {
+            add(Screen("entries", Who.ENTRANT, "/entries", enforced = true))
+            add(Screen("entries-empty", Who.NEWCOMER, "/entries", enforced = true))
+            add(Screen("entries-submit", Who.ENTRANT, pathOf = { "/entries/submit/${c.compo("Wild").id}" }, enforced = true))
+            add(Screen("entries-refused", Who.ENTRANT, "/entries/submit", enforced = true) { send("form[action='/entries']") })
+            add(Screen("entries-refused-file", Who.ENTRANT, pathOf = { "/entries/submit/${c.compo("Wild").id}" }, enforced = true) {
                 fill("form[action='/entries'] input[name=title]", "Harbour Crane Karaoke")
                 fill("form[action='/entries'] input[name=author]", "Pixelmancer")
                 send("form[action='/entries']")
             })
-            add(Screen("entries-delete", Who.ENTRANT, "/entries") { askToDelete("main button:has(.fa-trash-can), main [data-delete]") })
-            add(Screen("entry-edit", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }))
-            add(Screen("entry-saved", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }) { send("form[action^='/entries/']:not([action$='/preview'])") })
-            add(Screen("entry-refused", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }) {
+            add(Screen("entries-delete", Who.ENTRANT, "/entries", enforced = true) { askToDelete("main a[data-ds-dialog^='delete-']") })
+            add(Screen("entries-delete-page", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") + "/delete" }, enforced = true))
+            add(Screen("entry-edit", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }, enforced = true))
+            add(Screen("entry-saved", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }, enforced = true) { send("form[action^='/entries/']:not([action$='/preview'])") })
+            add(Screen("entry-refused", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }, enforced = true) {
                 fill("form[action^='/entries/']:not([action$='/preview']) input[name=title]", "")
                 send("form[action^='/entries/']:not([action$='/preview'])")
             })
-            add(Screen("entry-preview-refused", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }) {
+            add(Screen("entry-preview-refused", Who.ENTRANT, pathOf = { entry("Beyond the Breakwater") }, enforced = true) {
                 page.setInputFiles("form[action$='/preview'] input[type=file]", com.microsoft.playwright.options.FilePayload(
                     "preview.png", "image/png", "this is not a picture".toByteArray()))
                 send("form[action$='/preview']")
             })
-            add(Screen("entry-view", Who.ENTRANT, pathOf = { entry("Sunset at Pier 4") }))
-            add(Screen("entry-admin", Who.ADMIN, pathOf = { entry("Beyond the Breakwater") }))
-            add(Screen("entry-regenerate-refused", Who.ADMIN, pathOf = { entry("Sunset at Pier 4") }) {
-                page.waitForNavigation { press("button.regenerate-preview") }
+            add(Screen("entry-view", Who.ENTRANT, pathOf = { entry("Sunset at Pier 4") }, enforced = true))
+            add(Screen("entry-admin", Who.ADMIN, pathOf = { entry("Beyond the Breakwater") }, enforced = true))
+            add(Screen("entry-regenerate-refused", Who.ADMIN, pathOf = { entry("Sunset at Pier 4") }, enforced = true) {
+                page.waitForNavigation { press("button[formaction$='/regenerate-preview']") }
             })
 
             // ------------------------------------------------------------------ voting
-            add(Screen("vote", Who.ENTRANT, "/vote"))
-            add(Screen("vote-closed", Who.ENTRANT, "/vote", before = { voting(false) }, after = { voting(true) }))
-            add(Screen("vote-live", Who.ENTRANT, "/vote", before = { liveVote("PC demo", 3) }, after = { votes.closeLiveVoting() }))
-            add(Screen("vote-live-soon", Who.ENTRANT, "/vote", before = { liveVote("PC demo", 0) }, after = { votes.closeLiveVoting() }))
-            add(Screen("vote-preview", Who.ENTRANT, "/vote") { openPreview() })
+            add(Screen("vote", Who.ENTRANT, "/vote", enforced = true))
+            add(Screen("vote-closed", Who.ENTRANT, "/vote", enforced = true, before = { voting(false) }, after = { voting(true) }))
+            add(Screen("vote-live", Who.ENTRANT, "/vote", enforced = true, before = { liveVote("PC demo", 3) }, after = { votes.closeLiveVoting() }))
+            add(Screen("vote-live-soon", Who.ENTRANT, "/vote", enforced = true, before = { liveVote("PC demo", 0) }, after = { votes.closeLiveVoting() }))
+            add(Screen("vote-preview", Who.ENTRANT, "/vote", enforced = true) { openPreview() })
+            // A vote saved by choosing points: another value, then the one the entrant had, so the fixture stays as it was.
+            add(Screen("vote-saved", Who.ENTRANT, "/vote", enforced = true) {
+                val row = page.locator(".sheet > section:has(input:checked)").first()
+                val had = row.locator("input:checked").getAttribute("value")
+                val other = if (had == "1") "2" else "1"
+                for (points in listOf(other, had)) {
+                    press("#${row.getAttribute("id")} input[value='$points']")
+                    runCatching { page.waitForFunction("() => document.querySelector('[data-ds-status] [role=status]')?.textContent.trim() === 'Vote saved.'", null, Page.WaitForFunctionOptions().setTimeout(5_000.0)) }
+                        .onFailure { notes += Finding("screen", message = "choosing $points points didn’t say “Vote saved.”") }
+                    page.evaluate("() => { const s = document.querySelector('[data-ds-status] [role=status]'); if (s) s.textContent = '' }")
+                }
+            })
+            // A live vote that shows its next entry while the page is open: the page refreshes itself, and focus stays.
+            add(Screen("vote-live-new", Who.ENTRANT, "/vote", enforced = true, before = { liveVote("PC demo", 1) }, after = { votes.closeLiveVoting() }) {
+                // The live compo comes first: its sheet is the page's first.
+                val radio = page.locator(".sheet").first().locator("input[type=radio][value='3']").first()
+                radio.focus()
+                val focused = radio.getAttribute("id")
+                runOn {
+                    val compo = c.compo("PC demo")
+                    votes.addEntryToLiveVoting(entries.getEntriesForCompo(compo.id).get().sortedBy { it.runOrder }[1])
+                }
+                runCatching { page.waitForFunction("() => document.querySelector('.sheet').querySelectorAll('h3').length === 2", null, Page.WaitForFunctionOptions().setTimeout(10_000.0)) }
+                    .onFailure { notes += Finding("screen", message = "the page didn’t show the live vote’s next entry by itself") }
+                val now = page.evaluate("document.activeElement?.id") as String?
+                if (now != focused) notes += Finding("screen", message = "focus moved from $focused to $now when the page refreshed")
+                // The status line clears, then writes a moment later, so a screen reader hears the message again.
+                runCatching { page.waitForFunction("() => document.querySelector('[data-ds-status] [role=status]')?.textContent.trim() === 'The entries to vote on changed.'", null, Page.WaitForFunctionOptions().setTimeout(2_000.0)) }
+                    .onFailure { notes += Finding("screen", message = "the status line didn’t say the entries changed") }
+            })
             add(Screen("vote-register", Who.NEWCOMER, "/vote/register", enforced = true))
             add(Screen("vote-register-refused", Who.NEWCOMER, "/vote/register", enforced = true) { fill("input[name=code]", "HARBOUR1"); send("form[action='/vote/register']") })
 

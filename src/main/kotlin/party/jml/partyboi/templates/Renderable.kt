@@ -79,7 +79,9 @@ suspend fun ApplicationCall.respondPage(answer: Renderable) {
         }
     }
 
-    if (renderable is Messaging) {
+    // A design system region fetching itself again (DS-Refresh) shows only its own part of the page: the
+    // messages waiting for the user stay for the next page they open.
+    if (renderable is Messaging && request.headers["DS-Refresh"] != "true") {
         user?.id?.let { userId ->
             either {
                 val messages = application.services().messages.consumeUnreadMessages(userId).bind()
