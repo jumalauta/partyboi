@@ -175,7 +175,8 @@ data class IntProp(
         values: List<String>,
         files: List<FileUpload>,
     ): Int? =
-        values.firstOrNull()?.toInt()
+        // An optional number left empty is none. Anything else that isn't a number throws, and the form says so.
+        values.firstOrNull()?.trim()?.let { if (it.isEmpty() && optional) null else it.toInt() }
 }
 
 data class UUIDProp(

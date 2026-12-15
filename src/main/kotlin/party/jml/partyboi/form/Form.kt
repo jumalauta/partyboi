@@ -1,7 +1,9 @@
 package party.jml.partyboi.form
 
+import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
+import arrow.core.toNonEmptyListOrNull
 import io.ktor.http.content.*
 import kotlinx.html.InputType
 import party.jml.partyboi.data.*
@@ -17,10 +19,18 @@ class Form<T : Validateable<T>>(
     val accumulatedValidationErrors: List<ValidationError.Message> = emptyList(),
     val error: AppError? = null,
     val descriptionOverrides: Map<String, String> = emptyMap(),
+    /** What the user typed in fields it couldn't be read from, such as letters in a number, to show it back. */
+    val typed: Map<String, String> = emptyMap(),
 ) {
     val schema = Schema(kclass)
 
-    fun validated() = data.validate(kclass)
+    /** The data, or why it can't be used: a value that couldn't be read is refused with the rest. */
+    fun validated(): Either<ValidationError, T> {
+        val unreadable = accumulatedValidationErrors.filter { it.target in typed }
+        return unreadable.toNonEmptyListOrNull()?.let { refused ->
+            data.validate(kclass).fold({ ValidationError((refused + it.errors).toNonEmptyListOrNull()!!) }, { ValidationError(refused) }).left()
+        } ?: data.validate(kclass)
+    }
 
     val errors: List<ValidationError.Message> by lazy {
         if (initial) {
@@ -46,7 +56,7 @@ class Form<T : Validateable<T>>(
                     FieldData(
                         label = meta.label ?: prop.name.toLabel(),
                         key = prop.name,
-                        value = prop.serialize(value),
+                        value = typed[prop.name] ?: prop.serialize(value),
                         error = error,
                         type = prop.getInputType(),
                         presentation = meta.presentation ?: FieldPresentation.normal,
@@ -58,22 +68,40 @@ class Form<T : Validateable<T>>(
         }
     }
 
+    /** One field by its name, a custom one too, for a form that lays out some fields itself. */
+    fun field(key: String, label: String, description: String? = null): FieldData {
+        val prop = schema.properties.first { it.name == key }
+        val value = kclass.memberProperties.find { it.name == key }?.get(data)
+        return FieldData(
+            label = label,
+            key = key,
+            value = typed[key] ?: prop.serialize(value),
+            error = errors.firstOrNull { it.target == key }?.message,
+            type = prop.getInputType(),
+            presentation = FieldPresentation.normal,
+            description = description,
+        )
+    }
+
+    /** The first error of a field, by its name. */
+    fun errorOf(key: String): String? = errors.firstOrNull { it.target == key }?.message
+
     fun with(error: AppError): Form<T> {
         val errors = accumulatedValidationErrors + when (error) {
             is ValidationError -> error.errors
             else -> emptyList()
         }
         val uniqueErrors = errors.distinct()
-        return Form(kclass, data, initial, uniqueErrors, if (error is ValidationError) null else error, descriptionOverrides)
+        return Form(kclass, data, initial, uniqueErrors, if (error is ValidationError) null else error, descriptionOverrides, typed)
     }
 
     fun mapError(f: (AppError) -> AppError) = when (error) {
         null -> this
-        else -> Form(kclass, data, initial, accumulatedValidationErrors, f(error), descriptionOverrides)
+        else -> Form(kclass, data, initial, accumulatedValidationErrors, f(error), descriptionOverrides, typed)
     }
 
     fun withFieldDescription(name: String, description: String): Form<T> =
-        Form(kclass, data, initial, accumulatedValidationErrors, error, descriptionOverrides + (name to description))
+        Form(kclass, data, initial, accumulatedValidationErrors, error, descriptionOverrides + (name to description), typed)
 
     data class FieldData(
         val label: String,
@@ -94,14 +122,22 @@ class Form<T : Validateable<T>>(
                 val schema = Schema(T::class)
                 val (strings, files) = parameters.collect()
 
+                // Letters in a number are said beside the field, as any other mistake, and the form isn't used.
+                val unreadable = mutableListOf<ValidationError.Message>()
+                val typed = mutableMapOf<String, String>()
                 val data = schema.constructWith {
-                    parse(
-                        strings[name] ?: emptyList(),
-                        files[name] ?: emptyList(),
-                    )
+                    val values = strings[name] ?: emptyList()
+                    try {
+                        parse(values, files[name] ?: emptyList())
+                    } catch (e: NumberFormatException) {
+                        val text = values.firstOrNull { it.toIntOrNull() == null }.orEmpty()
+                        unreadable += ValidationError.Message(name, "Write a whole number", text)
+                        typed[name] = text
+                        if (optional) null else defaultValue
+                    }
                 } as T
 
-                of(data).right()
+                Form(T::class, data, accumulatedValidationErrors = unreadable, typed = typed).right()
             } catch (e: Exception) {
                 FormError(e.message ?: e.toString()).left()
             }

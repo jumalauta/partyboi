@@ -325,22 +325,31 @@ object Screens {
             })
 
             // ------------------------------------------------------------------ admin: compos
-            add(Screen("admin-compos", Who.ADMIN, "/admin/compos"))
-            add(Screen("admin-compos-refused", Who.ADMIN, "/admin/compos") { send("form[action='/admin/compos']") })
-            add(Screen("admin-compo", Who.ADMIN, pathOf = { compo("PC demo") }))
-            add(Screen("admin-compo-refused", Who.ADMIN, pathOf = { compo("PC demo") }) {
-                fill("form[action^='/admin/compos/'] input[name=name]", ""); send("form[action^='/admin/compos/']")
+            add(Screen("admin-compos", Who.ADMIN, "/admin/compos", enforced = true))
+            add(Screen("admin-compos-refused", Who.ADMIN, "/admin/compos", enforced = true) { send("form[action='/admin/compos']") })
+            add(Screen("admin-compo", Who.ADMIN, enforced = true, pathOf = { compo("PC demo") }))
+            add(Screen("admin-compo-refused", Who.ADMIN, enforced = true, pathOf = { compo("PC demo") }) {
+                fill("form[action^='/admin/compos/'] input[name=name]", "")
+                fill("form[action^='/admin/compos/'] input[name=changeoverSec]", "2o")
+                send("form[action^='/admin/compos/']")
             })
-            add(Screen("admin-compo-entries", Who.ADMIN, pathOf = { compo("Tracked music") + "/entries" }))
-            add(Screen("admin-compo-entries-results", Who.ADMIN, pathOf = { compo("Pixel graphics") + "/entries" }))
-            add(Screen("admin-compo-entries-open", Who.ADMIN, pathOf = { compo("PC demo") + "/entries" }))
-            add(Screen("admin-compo-preview", Who.ADMIN, pathOf = { compo("Pixel graphics") + "/entries" }) { openPreview() })
-            add(Screen("admin-compo-delete-entry", Who.ADMIN, pathOf = { compo("PC demo") + "/entries" }) {
-                askToDelete("main button:has(.fa-trash-can)")
+            add(Screen("admin-compo-entries", Who.ADMIN, enforced = true, pathOf = { compo("Tracked music") + "/entries" }))
+            add(Screen("admin-compo-entries-results", Who.ADMIN, enforced = true, pathOf = { compo("Pixel graphics") + "/entries" }))
+            add(Screen("admin-compo-entries-open", Who.ADMIN, enforced = true, pathOf = { compo("PC demo") + "/entries" }))
+            add(Screen("admin-compo-move", Who.ADMIN, enforced = true, pathOf = { compo("Tracked music") + "/entries" }) {
+                press("main [data-ds-reorder-handle]")
             })
-            add(Screen("admin-compo-empty", Who.ADMIN, pathOf = { compo("Shader showdown") + "/results" }))
-            add(Screen("admin-compo-manual", Who.ADMIN, pathOf = { compo("Fast music") + "/results" }))
-            add(Screen("admin-compo-manual-edit", Who.ADMIN, pathOf = { compo("Fast music") + "/manual-results/${c.manualResults[1]}" }))
+            add(Screen("admin-compo-preview", Who.ADMIN, enforced = true, pathOf = { compo("Pixel graphics") + "/entries" }) { openPreview() })
+            add(Screen("admin-compo-delete-entry", Who.ADMIN, enforced = true, pathOf = { compo("PC demo") + "/entries" }) {
+                askToDelete("main a[data-ds-dialog^='delete-entry']")
+            })
+            add(Screen("admin-compo-empty", Who.ADMIN, enforced = true, pathOf = { compo("Shader showdown") + "/results" }))
+            add(Screen("admin-compo-manual", Who.ADMIN, enforced = true, pathOf = { compo("Fast music") + "/results" }))
+            add(Screen("admin-compo-manual-edit", Who.ADMIN, enforced = true, pathOf = { compo("Fast music") + "/manual-results/${c.manualResults[1]}" }))
+            add(Screen("admin-compo-delete-result", Who.ADMIN, enforced = true, pathOf = { compo("Fast music") + "/results" }) {
+                askToDelete("main a[data-ds-dialog^='delete-result']")
+            })
+            // The pages that run a compo on the big screen move with the screen's own admin, which shares their preview
             add(Screen("admin-compo-run", Who.ADMIN, pathOf = { compo("Combined intro") + "/run" }))
             add(Screen("admin-compo-run-results", Who.ADMIN, pathOf = { compo("Pixel graphics") + "/run-results" }))
 

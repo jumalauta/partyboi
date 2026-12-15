@@ -36,12 +36,15 @@ fun <T : Validateable<T>> FlowContent.dsForm(
     submitButton: (DIV.() -> Unit)? = null,
     actions: (DIV.() -> Unit)? = null,
     idPrefix: String = "",
+    more: (FORM.() -> Unit)? = null,
 ) {
     form(action = url, method = FormMethod.post, encType = FormEncType.multipartFormData) {
         formId?.let { id = it }
         attributes["novalidate"] = ""
         dsErrorSummary(form, errorSummary, idPrefix)
         form.forEach { data -> dsField(data, options[data.key], autocomplete[data.key] ?: "off", idPrefix) }
+        // Fields the form lays out itself, such as a group of choices, after the ones it describes
+        more?.invoke(this)
         div {
             submitButton?.invoke(this) ?: button(type = ButtonType.submit, classes = "primary") { +submitLabel }
             actions?.invoke(this)
@@ -79,8 +82,14 @@ fun FlowContent.dsErrorSummary(form: Form<*>, heading: String, idPrefix: String 
                     }
                 }
             }
+            val described = mutableSetOf<String>()
             form.forEach { data ->
+                described += data.key
                 data.error?.let { message -> li { a(href = "#$idPrefix${data.key}") { +message } } }
+            }
+            // The fields a form lays out itself, by their names
+            form.errors.filter { it.target != null && it.target !in described }.distinctBy { it.target }.forEach { error ->
+                li { a(href = "#$idPrefix${error.target}") { +error.message } }
             }
         }
     }

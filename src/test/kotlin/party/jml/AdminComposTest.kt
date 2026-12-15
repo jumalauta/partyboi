@@ -2,6 +2,7 @@ package party.jml
 
 import arrow.core.raise.either
 import io.ktor.client.request.*
+import io.ktor.client.request.forms.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import it.skrape.matchers.toBe
@@ -37,7 +38,7 @@ class AdminComposTest : PartyboiTester {
     }
 
     @Test
-    fun testEditCompoPageRendersTabbedRedesign() = test {
+    fun testCompoPageShowsItsEntries() = test {
         setupServices {
             val app = this
             either {
@@ -63,15 +64,16 @@ class AdminComposTest : PartyboiTester {
 
         val editHref = it.get("/admin/compos", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("td a") { attribute("href") }
+            findFirst("tbody th a") { attribute("href") }
         }
 
         it.get(editHref, HttpStatusCode.OK) {
             relaxed = true
-            findFirst(".compo-edit h1") { text.toBe("Combined Demo compo") }
-            assertEquals(2, findAll(".tab-bar .tab") { size })
-            findFirst("tr[data-search] a") { text.toBe("Neon Cathedral") }
-            findFirst(".pb-stat strong") { text.toBe("1") }
+            findFirst("main h1") { text.toBe("Combined Demo compo") }
+            assertEquals(2, findAll("nav[aria-label='Combined Demo'] a") { size })
+            findFirst("nav[aria-label='Combined Demo'] a[aria-current=page]") { text.toBe("Entries") }
+            findFirst("tbody[data-ds-reorder] th a") { text.toBe("Neon Cathedral") }
+            assertTrue(findFirst("main p") { text }.startsWith("1 qualified entry runs for about "))
         }
     }
 
@@ -99,17 +101,17 @@ class AdminComposTest : PartyboiTester {
 
         val compoHref = it.get("/admin/compos", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("td a") { attribute("href") }
+            findFirst("tbody th a") { attribute("href") }
         }
         val editHref = it.get(compoHref, HttpStatusCode.OK) {
             relaxed = true
-            findFirst("a[href*='manual-results']") { attribute("href") }
+            findFirst("tbody th a") { attribute("href") }
         }
 
         it.get(editHref, HttpStatusCode.OK) {
             relaxed = true
-            // Renders inside the Settings | Results tab shell with the result pre-filled.
-            assertEquals(2, findAll(".tab-bar .tab") { size })
+            // The Results view, with the result to edit beside the list
+            findFirst("nav[aria-label='Best Photo'] a[aria-current=page]") { text.toBe("Results") }
             findFirst("input[name=author]") { attribute("value").toBe("Alice") }
         }
     }
@@ -287,10 +289,10 @@ class AdminComposTest : PartyboiTester {
         }
         it.login("admin")
 
-        val response = it.client.post("/admin/compos/$compoId/runOrder") {
-            contentType(ContentType.Application.Json)
-            setBody("[\"${java.util.UUID.randomUUID()}\"]")
-        }
+        val response = it.client.submitForm(
+            "/admin/compos/$compoId/run-order",
+            parameters { append("order", java.util.UUID.randomUUID().toString()) },
+        ) { headers.append("DS-Reorder", "true") }
         assertEquals(HttpStatusCode.NotFound, response.status)
         assertEquals("Not found", response.bodyAsText())
     }

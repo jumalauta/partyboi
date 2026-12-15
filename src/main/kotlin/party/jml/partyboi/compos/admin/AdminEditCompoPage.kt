@@ -1,561 +1,566 @@
 package party.jml.partyboi.compos.admin
 
-import java.util.*
-import kotlin.math.roundToInt
 import kotlinx.html.*
-import party.jml.partyboi.BuildInfo
 import party.jml.partyboi.compos.Compo
+import party.jml.partyboi.compos.CompoPhase
 import party.jml.partyboi.compos.ManualResult
 import party.jml.partyboi.compos.NewManualResult
 import party.jml.partyboi.entries.Entry
 import party.jml.partyboi.entries.FileDesc
 import party.jml.partyboi.entries.FileFormatCategory
 import party.jml.partyboi.entries.Preview
+import party.jml.partyboi.entries.byline
 import party.jml.partyboi.form.*
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.*
+import party.jml.partyboi.signals.SignalType
+import party.jml.partyboi.templates.DsPage
+import party.jml.partyboi.templates.components.dsPreview
+import party.jml.partyboi.templates.dsIcon
+import java.util.*
+import kotlin.math.roundToInt
 
-/** The two tabs of the compo edit page; each is its own route. */
+/** The two views of a compo's page, each at its own address. */
 enum class CompoTab { SETTINGS, ENTRIES }
 
 object AdminEditCompoPage {
+    /**
+     * A compo's page: its settings, and its entries or, for a compo whose results are entered by hand, its results.
+     * [state] is the compo as it is saved, for the title and the views: [compoForm] may hold a refused change.
+     */
     fun render(
         compoForm: Form<Compo>,
+        state: Compo,
         entries: List<Entry>,
-        compos: List<Compo>,
         files: Map<UUID, FileDesc> = emptyMap(),
         previews: Map<UUID, Preview> = emptyMap(),
         manualResults: List<ManualResult> = emptyList(),
         manualResultForm: Form<NewManualResult>? = null,
         editManualResultId: String? = null,
         activeTab: CompoTab = CompoTab.SETTINGS,
-    ) = Page(
-        title = "Edit compo",
-        subLinks = compos.map { it.toNavItem() },
-    ) {
-        val compo = compoForm.data
-        val isManual = compo.manualResults
+    ) = DsPage(state.displayName, error = compoForm.hasErrors || manualResultForm?.hasErrors == true) {
+        nav {
+            attributes["aria-label"] = "Breadcrumb"
+            ol { li { a(href = "/admin/compos") { +"Compos" } } }
+        }
+        h1 { attributes["data-user-text"] = ""; +state.displayName }
+        views(state, activeTab)
+        when {
+            activeTab == CompoTab.SETTINGS -> settings(compoForm, state)
+            state.manualResults -> manualResults(
+                compo = state,
+                results = manualResults,
+                form = manualResultForm ?: Form(NewManualResult::class, NewManualResult.empty(state.id), initial = true),
+                editId = editManualResultId,
+            )
+            else -> entries(state, entries, files, previews)
+        }
+    }
 
-        val qualified = entries.filter { it.qualified }
-        val qualifiedOrder = qualified.mapIndexed { i, e -> e.id to (i + 1) }.toMap()
-
-        // Runtime estimate over qualified entries only (see design_handoff_compo_edit/README.md).
-        val content = qualified.sumOf { effectiveDuration(it, compo.defaultSlotSec) }
-        val buffer = maxOf(0, qualified.size - 1) * compo.changeoverSec
-        val total = content + buffer
-        val needsDur = qualified.count { it.duration == null }
-
-        val secondTabLabel = if (isManual) "Results" else "Entries"
-        val secondTabCount = if (isManual) manualResults.size else qualified.size
-        val secondTabHref =
-            if (isManual) "/admin/compos/${compo.id}/results" else "/admin/compos/${compo.id}/entries"
-
-        div(classes = "compo-edit") {
-            h1 { +compo.displayName }
-
-            reloadSection {
-                tabBar(
-                    listOf(
-                        Tab("Settings", "/admin/compos/${compo.id}", active = activeTab == CompoTab.SETTINGS),
-                        Tab("$secondTabLabel ($secondTabCount)", secondTabHref, active = activeTab == CompoTab.ENTRIES),
-                    )
-                )
-
-                when (activeTab) {
-                    CompoTab.SETTINGS -> renderSettingsTab(compoForm, isManual)
-                    CompoTab.ENTRIES ->
-                        if (isManual) {
-                            renderManualResultsEditor(
-                                compo = compo,
-                                manualResults = manualResults,
-                                form = manualResultForm ?: Form(
-                                    NewManualResult::class,
-                                    NewManualResult.empty(compo.id),
-                                    initial = true
-                                ),
-                                editResultId = editManualResultId,
-                            )
-                        } else {
-                            renderEntriesTab(
-                                compo = compo,
-                                entries = entries,
-                                files = files,
-                                previews = previews,
-                                qualifiedOrder = qualifiedOrder,
-                                qualifiedCount = qualified.size,
-                                content = content,
-                                buffer = buffer,
-                                total = total,
-                                needsDur = needsDur,
-                            )
-                        }
+    /** The page's two views, as links between addresses. */
+    private fun FlowContent.views(compo: Compo, active: CompoTab) {
+        nav {
+            attributes["aria-label"] = compo.name
+            ul {
+                li {
+                    a(href = "/admin/compos/${compo.id}") {
+                        if (active == CompoTab.SETTINGS) attributes["aria-current"] = "page"
+                        +"Settings"
+                    }
+                }
+                li {
+                    val second = if (compo.manualResults) "results" else "entries"
+                    a(href = "/admin/compos/${compo.id}/$second") {
+                        if (active == CompoTab.ENTRIES) attributes["aria-current"] = "page"
+                        +if (compo.manualResults) "Results" else "Entries"
+                    }
                 }
             }
         }
-        script(src = BuildInfo.asset("/assets/draggable.min.js")) {}
     }
 
-    // ---------------------------------------------------------------- Settings tab
+    // ---------------------------------------------------------------- Settings
 
-    private fun FlowContent.renderSettingsTab(compoForm: Form<Compo>, isManual: Boolean) {
-        val compo = compoForm.data
-        columns({
-            dataForm("/admin/compos/${compo.id}") {
-                article {
-                    cardHeader("General")
-                    fieldSet { renderFields(compoForm) }
-                }
-
-                article {
-                    cardHeader("Visibility & results")
-                    p { small { +"How this compo behaves during the party." } }
-                    fieldSet {
-                        picoSwitch(
-                            name = "manualResults",
-                            checked = compo.manualResults,
-                            label = "Manual results",
-                            help = "Admin enters results directly — no submissions or voting.",
-                        )
-                        picoSwitch(
-                            name = "hideAuthor",
-                            checked = compo.hideAuthor,
-                            label = "Hide author",
-                            help = "Author isn't shown on the voting page or info screen during the compo.",
-                        )
-                    }
-                }
-
-                if (!isManual) {
-                    article {
-                        cardHeader("Submissions")
-
-                        fieldSet {
-                            legend { +"File uploads" }
-                            picoRadio("requireFile", "true", "Required", compo.requireFile == true)
-                            picoRadio("requireFile", "none", "Optional", compo.requireFile == null)
-                            picoRadio("requireFile", "false", "Disabled", compo.requireFile == false)
-                        }
-
-                        fieldSet {
-                            legend { +"Accepted file formats" }
-                            p { small { +"Open a category to choose extensions." } }
-                            FileFormatCategory.entries.forEach { cat ->
-                                val formats = cat.formats()
-                                val anySelected = formats.any { f -> compo.fileFormats.any { it.name == f.name } }
-                                details {
-                                    if (anySelected) attributes["open"] = ""
-                                    summary { +cat.description }
-                                    formats.forEach { format ->
-                                        label {
-                                            input(name = "fileFormats") {
-                                                type = InputType.checkBox
-                                                value = format.name
-                                                checked = compo.fileFormats.any { it.name == format.name }
+    private fun FlowContent.settings(form: Form<Compo>, state: Compo) {
+        val compo = form.data
+        div(classes = "split form") {
+            div {
+                dsForm(
+                    url = "/admin/compos/${state.id}",
+                    form = form,
+                    submitLabel = "Save settings",
+                    errorSummary = "The settings weren’t saved",
+                    more = {
+                        choice("manualResults", compo.manualResults, "Results entered by hand", "No entries or voting. The places are entered on the Results view.")
+                        choice("hideAuthor", compo.hideAuthor, "Authors hidden during the compo", "Not shown on the voting page or the big screen until the results are out")
+                        if (state.manualResults) {
+                            // Kept as they are, for when the compo takes entries again
+                            hiddenInput(name = "requireFile") { value = requireFileValue(compo) }
+                            compo.fileFormats.forEach { format -> hiddenInput(name = "fileFormats") { value = format.name } }
+                            hiddenInput(name = "changeoverSec") { value = compo.changeoverSec.toString() }
+                            hiddenInput(name = "defaultSlotSec") { value = compo.defaultSlotSec.toString() }
+                        } else {
+                            fieldSet(classes = "row") {
+                                legend { +"Files" }
+                                listOf("true" to "Required", "none" to "Optional", "false" to "Not taken").forEach { (value, words) ->
+                                    label {
+                                        radioInput(name = "requireFile") {
+                                            if (value == "true") id = "requireFile"
+                                            this.value = value
+                                            checked = requireFileValue(compo) == value
+                                        }
+                                        span { +words }
+                                    }
+                                }
+                            }
+                            fieldSet {
+                                legend { +"Accepted formats" }
+                                FileFormatCategory.entries.forEach { category ->
+                                    fieldSet(classes = "row") {
+                                        legend { +category.description }
+                                        category.formats().forEach { format ->
+                                            label {
+                                                checkBoxInput(name = "fileFormats") {
+                                                    value = format.name
+                                                    checked = compo.fileFormats.any { it.name == format.name }
+                                                }
+                                                span { +format.description }
                                             }
-                                            +(" " + format.description)
                                         }
                                     }
                                 }
                             }
+                            dsField(form.field("changeoverSec", "Changeover between entries", "In seconds, added between entries in the running time"), null)
+                            dsField(form.field("defaultSlotSec", "Time for an entry without a length", "In seconds, counted for pictures and for entries whose length isn’t known"), null)
                         }
-                    }
-
-                    article {
-                        cardHeader("Timing")
-                        p { small { +"Feeds the runtime estimate on the Entries tab." } }
-                        div(classes = "grid") {
-                            label {
-                                +"Changeover between entries (seconds)"
-                                numberInput(name = "changeoverSec") {
-                                    value = compo.changeoverSec.toString()
-                                    min = "0"
-                                }
-                                small { +"Buffer added between each run." }
-                            }
-                            label {
-                                +"Default slot for stills / no media (seconds)"
-                                numberInput(name = "defaultSlotSec") {
-                                    value = compo.defaultSlotSec.toString()
-                                    min = "0"
-                                }
-                                small { +"Used when no media length is detected (intros, graphics)." }
-                            }
-                        }
-                        fieldSet {
-                            legend { +"Duration source" }
-                            label {
-                                radioInput { checked = true }
-                                +" Auto-detect from media"
-                            }
-                            small { +"Override any entry's duration on the Entries tab." }
-                        }
-                    }
-                }
-
-                submitButton("Save changes")
-            }
-        }, {
-
-            // Live state controls live outside the settings form: toggling them PUTs and
-            // reloads immediately, independent of the unsaved form fields above.
-            article {
-                cardHeader("State")
-                table {
-                    tbody {
-                        tr {
-                            td(classes = "narrow center") { icon("eye") }
-                            td {
-                                switchLink(
-                                    compo.visible, "Compo visible", "Compo hidden",
-                                    "/admin/compos/${compo.id}/setVisible"
-                                )
-                            }
-                        }
-                        if (!isManual) {
-                            tr {
-                                td(classes = "narrow center") { icon("file-arrow-up") }
-                                td {
-                                    switchLink(
-                                        compo.allowSubmit, "Submitting open", "Submitting closed",
-                                        "/admin/compos/${compo.id}/setSubmit"
-                                    )
-                                }
-                            }
-                            tr {
-                                td(classes = "narrow center") { icon("check-to-slot") }
-                                td {
-                                    switchLink(
-                                        compo.allowVote, "Voting open", "Voting closed",
-                                        "/admin/compos/${compo.id}/setVoting"
-                                    )
-                                }
-                            }
-                        }
-                        tr {
-                            td(classes = "narrow center") { icon("square-poll-horizontal") }
-                            td {
-                                switchLink(
-                                    compo.publicResults, "Results published", "Results hidden",
-                                    "/admin/compos/${compo.id}/publishResults"
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        })
-    }
-
-    // ---------------------------------------------------------------- Entries tab
-
-    private fun FlowContent.renderEntriesTab(
-        compo: Compo,
-        entries: List<Entry>,
-        files: Map<UUID, FileDesc>,
-        previews: Map<UUID, Preview>,
-        qualifiedOrder: Map<UUID, Int>,
-        qualifiedCount: Int,
-        content: Int,
-        buffer: Int,
-        total: Int,
-        needsDur: Int,
-    ) {
-        // Runtime summary
-        article {
-            div(classes = "grid pb-summary") {
-                pbStat(qualifiedCount.toString(), "Qualified")
-                pbStat(fmtDur(total), "Est. runtime")
-                pbStat(fmtDur(content), "Content")
-                pbStat("+" + fmtDur(buffer), "Changeover")
-            }
-        }
-
-        // Toolbar
-        div(classes = "title-row") {
-            searchInput(classes = "pb-filter") {
-                attributes["placeholder"] = "Filter entries…"
-                attributes["aria-label"] = "Filter entries"
-            }
-            div(classes = "title-row-actions") {
-                a(href = "/entries/submit/${compo.id}", classes = "secondary outline") {
-                    attributes["role"] = "button"
-                    icon("plus")
-                    +" Add entry"
-                }
-                a(href = "/admin/compos/${compo.id}/download", classes = "osSpecific") {
-                    attributes["role"] = "button"
-                    icon("download")
-                    +" Download files"
-                }
-            }
-        }
-
-        // Entries table
-        article {
-            if (entries.isEmpty()) {
-                p { +"No entries yet." }
-            } else {
-                table {
-                    thead {
-                        tr {
-                            th(classes = "narrow") {}
-                            th(classes = "narrow") { +"#" }
-                            th(classes = "narrow pb-col-preview") { +"Prev" }
-                            th { +"Title" }
-                            th(classes = "pb-col-duration") { +"Duration" }
-                            th { +"File" }
-                            th(classes = "narrow center") { +"Q" }
-                            th(classes = "settings") {}
-                        }
-                    }
-                    tbody(classes = "sortable") {
-                        attributes["data-draggable"] = "tr"
-                        attributes["data-handle"] = ".handle"
-                        attributes["data-callback"] = "/admin/compos/${compo.id}/runOrder"
-                        attributes["data-reload-on-sort"] = "true"
-                        entries.forEach { entry ->
-                            renderEntryRow(
-                                entry = entry,
-                                file = files[entry.id],
-                                preview = previews[entry.id],
-                                order = qualifiedOrder[entry.id],
-                            )
-                        }
-                    }
-                }
-                small {
-                    icon("grip-vertical")
-                    +" Drag to set run order · durations auto-detected from uploaded media"
-                }
-            }
-        }
-    }
-
-    private fun TBODY.renderEntryRow(
-        entry: Entry,
-        file: FileDesc?,
-        preview: Preview?,
-        order: Int?,
-    ) {
-        tr(classes = if (entry.qualified) null else "not-qualified") {
-            attributes["data-dragid"] = entry.id.toString()
-            attributes["data-search"] = "${entry.title} ${entry.author}".lowercase()
-
-            td(classes = "handle") { icon("grip-vertical") }
-            td(classes = "narrow") { small { +(order?.toString()?.padStart(2, '0') ?: "–") } }
-            td(classes = "narrow pb-col-preview") { renderThumbnail(entry, preview) }
-            td {
-                a(href = "/entries/${entry.id}") { +entry.title }
-                entryChips(entry)
-                br {}
-                small { +entry.author }
-            }
-            td(classes = "pb-col-duration") {
-                numberInputDuration(entry)
-            }
-            td {
-                if (file != null) {
-                    code { +"${file.extension.uppercase()} · ${humanSize(file.size)}" }
-                } else {
-                    mark { +"missing" }
-                }
-            }
-            td(classes = "narrow center") {
-                toggleButton(
-                    entry.qualified,
-                    IconSet.qualified,
-                    "/admin/compos/entries/${entry.id}/setQualified"
+                    },
                 )
             }
-            td(classes = "settings") {
-                a(href = "/entries/${entry.id}", classes = "flat-button") {
-                    icon("pen-to-square", "Edit entry")
-                }
-                if (file != null) {
-                    a(href = "/entries/download/${file.id}", classes = "flat-button") {
-                        icon("download", "Download file")
-                    }
-                }
-                toggleButton(
-                    entry.allowEdit,
-                    IconSet.allowEdit,
-                    "/admin/compos/entries/${entry.id}/allowEdit"
-                )
-                deleteButton(
-                    url = "/admin/compos/entries/${entry.id}",
-                    tooltipText = "Delete entry",
-                    confirmation = confirmDelete("entry", entry.title),
-                )
+            aside {
+                attributes["aria-labelledby"] = "state-title"
+                h2 { id = "state-title"; +"State" }
+                stateForm(state)
             }
         }
     }
 
-    private fun TD.numberInputDuration(entry: Entry) {
-        textInput(classes = "pb-dur-input") {
-            attributes["data-entry-id"] = entry.id.toString()
-            attributes["aria-label"] = "Duration (m:ss)"
-            attributes["placeholder"] = "m:ss"
-            value = entry.duration?.let { fmtDur(it.roundToInt()) } ?: ""
-        }
+    private fun requireFileValue(compo: Compo) = when (compo.requireFile) {
+        true -> "true"
+        false -> "false"
+        null -> "none"
     }
 
-    private fun FlowContent.renderThumbnail(entry: Entry, preview: Preview?) {
-        if (preview == null) {
-            span(classes = "pb-thumb pb-thumb-empty") { icon("image") }
-        } else {
-            val type = if (preview.previewFileIsVideo) "video" else "image"
-            val hasAudio = preview.previewAudioFilePath != null
-            span(classes = "pb-thumb clickable-preview" + if (hasAudio) " has-audio" else "") {
-                attributes["tabindex"] = "0"
-                attributes["role"] = "button"
-                attributes["data-preview-url"] = preview.externalPreviewFileUrl()
-                attributes["data-preview-type"] = type
-                if (hasAudio) {
-                    attributes["data-preview-audio-url"] = preview.externalPreviewAudioFileUrl()
-                }
-                img(src = preview.externalUrl(), alt = entry.title)
-                if (hasAudio) span(classes = "play-overlay") { icon("play") }
-            }
-        }
-    }
-
-    // ---------------------------------------------------------------- Small helpers
-
-    private fun FlowContent.picoSwitch(name: String, checked: Boolean, label: String, help: String) {
+    /** A setting that is on or off, with a word more under it. */
+    private fun FlowContent.choice(name: String, checked: Boolean, words: String, more: String) {
         label {
-            input(name = name) {
-                type = InputType.checkBox
-                role = "switch"
+            checkBoxInput(name = name) {
+                id = name
                 value = "true"
                 this.checked = checked
             }
-            +(" $label")
-        }
-        small { +help }
-    }
-
-    private fun FlowContent.picoRadio(name: String, value: String, label: String, checked: Boolean) {
-        label {
-            input(name = name) {
-                type = InputType.radio
-                this.value = value
-                this.checked = checked
+            span {
+                +words
+                +" "
+                small { +more }
             }
-            +(" $label")
         }
     }
 
-    private fun FlowContent.pbStat(value: String, label: String) {
-        div(classes = "pb-stat") {
-            strong { +value }
-            small { +label }
+    /**
+     * The compo's phase and whether it is shown, saved as soon as either changes, as in its row of the compo list.
+     * It updates when they change elsewhere: opening a phase also shows the compo.
+     */
+    private fun FlowContent.stateForm(compo: Compo) {
+        div {
+            id = "state"
+            attributes["data-ds-refresh"] = "/signals/${SignalType.compoState}"
+            form(action = "/admin/compos/${compo.id}/state", method = FormMethod.post) {
+                attributes["data-ds-autosave"] = "send"
+                attributes["data-ds-autosave-saved"] = "${compo.name} saved."
+                hiddenInput(name = "from") { value = "page" }
+                fieldSet {
+                    attributes["aria-describedby"] = "phase-hint"
+                    legend { +"Phase" }
+                    small { id = "phase-hint"; +"Opening entries, voting or results also shows the compo." }
+                    CompoPhase.choicesFor(compo).forEach { phase ->
+                        label {
+                            radioInput(name = "phase") {
+                                id = "phase-${phase.value}"
+                                value = phase.value
+                                checked = phase == CompoPhase.of(compo)
+                            }
+                            span { +phase.label }
+                        }
+                    }
+                }
+                label {
+                    checkBoxInput(name = "shown") {
+                        id = "shown"
+                        value = "true"
+                        checked = compo.visible
+                    }
+                    span { +"Shown to visitors" }
+                }
+                div {
+                    button(type = ButtonType.submit) {
+                        attributes["data-ds-autosave-save"] = ""
+                        +"Save"
+                    }
+                }
+            }
         }
     }
 
-    private fun fmtDur(seconds: Int): String {
-        val m = seconds / 60
-        val s = seconds % 60
-        return "$m:${s.toString().padStart(2, '0')}"
+    // ---------------------------------------------------------------- Entries
+
+    private fun FlowContent.entries(compo: Compo, entries: List<Entry>, files: Map<UUID, FileDesc>, previews: Map<UUID, Preview>) {
+        val qualified = entries.filter { it.qualified }
+        p { +runningTime(compo, qualified) }
+        div {
+            a(href = "/entries/submit/${compo.id}", classes = "button") { dsIcon("plus"); +"Add entry" }
+            if (files.isNotEmpty()) {
+                a(href = "/admin/compos/${compo.id}/download", classes = "button") { dsIcon("download"); +"Download files" }
+            }
+        }
+        if (entries.isEmpty()) {
+            p { +"No entries yet." }
+            return
+        }
+        p {
+            id = "length-hint"
+            +"A length is minutes and seconds, such as 3:05. An entry without one counts as ${length(compo.defaultSlotSec)}."
+        }
+        // The table updates when an entry changes elsewhere, such as one more qualifying or arriving
+        div {
+            id = "entries"
+            attributes["data-ds-refresh"] = "/signals/${SignalType.compoContentUpdated}"
+            form(action = "/admin/compos/${compo.id}/run-order", method = FormMethod.post) {
+                id = "run-order"
+                attributes["hidden"] = ""
+            }
+            // Wider than a narrow window: it scrolls sideways, and the keyboard reaches it
+            div {
+                attributes["role"] = "region"
+                attributes["aria-label"] = "Entries"
+                attributes["tabindex"] = "0"
+            // A table of many columns alone on its page: the entry's name takes what the others leave and wraps,
+            // so the table fits a laptop's window and the delete column stays in view
+            table(classes = "wrap") {
+                thead {
+                    tr {
+                        th { scope = ThScope.col; span(classes = "visually-hidden") { +"Order" } }
+                        th(classes = "num") { scope = ThScope.col; +"Place" }
+                        th { scope = ThScope.col; span(classes = "visually-hidden") { +"Preview" } }
+                        th { scope = ThScope.col; +"Entry" }
+                        th { scope = ThScope.col; +"Length" }
+                        th { scope = ThScope.col; +"File" }
+                        th { scope = ThScope.col; +"Qualified" }
+                        th { scope = ThScope.col; +"Entrant can edit" }
+                        th { scope = ThScope.col; span(classes = "visually-hidden") { +"Actions" } }
+                    }
+                }
+                tbody {
+                    attributes["data-ds-reorder"] = "run-order"
+                    var place = 0
+                    entries.forEachIndexed { index, entry ->
+                        val form = "entry-state-${entry.id}"
+                        tr(classes = if (entry.qualified) null else "muted") {
+                            id = "entry-${entry.id}"
+                            td { reorderHandle("run-order", entry.id, entry.title, index, entries.size) }
+                            td(classes = "num") {
+                                // Only a qualified entry runs, so only it has a place
+                                if (entry.qualified) {
+                                    attributes["data-ds-place"] = ""
+                                    +(++place).toString()
+                                }
+                            }
+                            td { previews[entry.id]?.let { dsPreview(it, entry.title) } }
+                            th {
+                                scope = ThScope.row
+                                attributes["data-user-text"] = ""
+                                a(href = "/entries/${entry.id}") { +entry.title }
+                                +" "
+                                small { +byline(entry.author, entry.remote, entry.aiGenerated) }
+                            }
+                            td {
+                                textInput(name = "duration") {
+                                    id = "$form-duration"
+                                    attributes["form"] = form
+                                    attributes["size"] = "5"
+                                    attributes["autocomplete"] = "off"
+                                    attributes["aria-label"] = "Length of ${entry.title}"
+                                    attributes["aria-describedby"] = "length-hint"
+                                    value = entry.duration?.let { length(it.roundToInt()) } ?: ""
+                                }
+                            }
+                            td {
+                                val file = files[entry.id]
+                                if (file != null) {
+                                    a(href = "/entries/download/${file.id}") { +"${file.extension.uppercase()}, ${humanSize(file.size)}" }
+                                } else {
+                                    +"No file"
+                                }
+                            }
+                            td {
+                                label {
+                                    checkBoxInput(name = "qualified") {
+                                        id = "$form-qualified"
+                                        attributes["form"] = form
+                                        value = "true"
+                                        checked = entry.qualified
+                                    }
+                                    span(classes = "visually-hidden") { +"${entry.title} qualified" }
+                                }
+                            }
+                            td {
+                                label {
+                                    checkBoxInput(name = "allowEdit") {
+                                        id = "$form-allowEdit"
+                                        attributes["form"] = form
+                                        value = "true"
+                                        checked = entry.allowEdit
+                                    }
+                                    span(classes = "visually-hidden") { +"The entrant can change ${entry.title}" }
+                                }
+                                +" "
+                                button(type = ButtonType.submit) {
+                                    attributes["form"] = form
+                                    attributes["data-ds-autosave-save"] = ""
+                                    +"Save"
+                                }
+                            }
+                            td {
+                                a(href = "/admin/compos/entries/${entry.id}/delete", classes = "button") {
+                                    attributes["data-ds-dialog"] = "delete-entry-${entry.id}"
+                                    attributes["aria-label"] = "Delete ${entry.title}"
+                                    dsIcon("trash")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            }
+            entries.forEach { entry ->
+                form(action = "/admin/compos/entries/${entry.id}/state", method = FormMethod.post) {
+                    id = "entry-state-${entry.id}"
+                    attributes["data-ds-autosave"] = "send"
+                    attributes["data-ds-autosave-saved"] = "${entry.title} saved."
+                }
+            }
+        }
+        entries.forEach { entry ->
+            dialog {
+                id = "delete-entry-${entry.id}"
+                attributes["aria-labelledby"] = "delete-entry-${entry.id}-title"
+                h2 { id = "delete-entry-${entry.id}-title"; attributes["data-user-text"] = ""; +"Delete ${entry.title}?" }
+                deleteEntryQuestion(entry, inDialog = true)
+            }
+        }
     }
 
-    private fun effectiveDuration(entry: Entry, defaultSlotSec: Int): Int =
-        entry.duration?.roundToInt() ?: defaultSlotSec
+    /** How long the qualified entries run, in a sentence. */
+    private fun runningTime(compo: Compo, qualified: List<Entry>): String {
+        if (qualified.isEmpty()) return "No entry has qualified yet."
+        val content = qualified.sumOf { it.duration?.roundToInt() ?: compo.defaultSlotSec }
+        val changeovers = (qualified.size - 1) * compo.changeoverSec
+        return if (qualified.size == 1) "1 qualified entry runs for about ${length(content)}."
+        else "${qualified.size} qualified entries run for about ${length(content + changeovers)}: " +
+            "${length(content)} of entries and ${length(changeovers)} of changeovers."
+    }
+
+    /** Deleting an entry without the script: the dialog's question as a page of its own. */
+    fun renderDeleteEntry(entry: Entry) = DsPage("Delete ${entry.title}?", task = true) {
+        h1 { attributes["data-user-text"] = ""; +"Delete ${entry.title}?" }
+        deleteEntryQuestion(entry, inDialog = false)
+    }
+
+    private fun FlowContent.deleteEntryQuestion(entry: Entry, inDialog: Boolean) {
+        p { +"Its files and its preview are deleted with it. This can’t be undone." }
+        form(method = FormMethod.post, action = "/admin/compos/entries/${entry.id}/delete") {
+            div {
+                button(type = ButtonType.submit, classes = "destructive") { +"Delete entry" }
+                keepButton("Keep entry", "/admin/compos/${entry.compoId}/entries", inDialog)
+            }
+        }
+    }
+
+    private fun DIV.keepButton(words: String, back: String, inDialog: Boolean) {
+        if (inDialog) {
+            button(type = ButtonType.button) {
+                attributes["data-ds-dialog-close"] = ""
+                attributes["autofocus"] = ""
+                +words
+            }
+        } else {
+            a(href = back, classes = "button") { +words }
+        }
+    }
+
+    // ---------------------------------------------------------------- Results entered by hand
+
+    private fun FlowContent.manualResults(compo: Compo, results: List<ManualResult>, form: Form<NewManualResult>, editId: String?) {
+        div(classes = "split") {
+            div {
+                if (results.isEmpty()) {
+                    p { +"No results yet." }
+                } else {
+                    resultsTable(compo, results)
+                }
+            }
+            aside {
+                attributes["aria-labelledby"] = "result-title"
+                val edited = editId?.let { id -> results.find { it.id.toString() == id } }
+                if (editId != null) {
+                    h2 {
+                        id = "result-title"
+                        attributes["data-user-text"] = ""
+                        +(edited?.let { "Result of ${it.author}" } ?: "Edit result")
+                    }
+                    dsForm(
+                        url = "/admin/compos/${compo.id}/manual-results/$editId",
+                        form = form,
+                        submitLabel = "Save result",
+                        errorSummary = "The result wasn’t saved",
+                        actions = { a(href = "/admin/compos/${compo.id}/results", classes = "button") { +"Cancel" } },
+                    )
+                } else {
+                    h2 { id = "result-title"; +"New result" }
+                    dsForm(
+                        url = "/admin/compos/${compo.id}/manual-results",
+                        form = form,
+                        submitLabel = "Add result",
+                        errorSummary = "The result wasn’t added",
+                    )
+                }
+            }
+        }
+        results.forEach { result ->
+            dialog {
+                id = "delete-result-${result.id}"
+                attributes["aria-labelledby"] = "delete-result-${result.id}-title"
+                h2 { id = "delete-result-${result.id}-title"; attributes["data-user-text"] = ""; +"Delete the result of ${result.author}?" }
+                deleteResultQuestion(result, inDialog = true)
+            }
+        }
+    }
+
+    private fun FlowContent.resultsTable(compo: Compo, results: List<ManualResult>) {
+        val titles = results.any { it.title.isNotBlank() }
+        form(action = "/admin/compos/${compo.id}/manual-results/order", method = FormMethod.post) {
+            id = "result-order"
+            attributes["hidden"] = ""
+        }
+        div {
+            attributes["role"] = "region"
+            attributes["aria-label"] = "Results"
+            attributes["tabindex"] = "0"
+        table(classes = "lead") {
+            thead {
+                tr {
+                    th { scope = ThScope.col; span(classes = "visually-hidden") { +"Order" } }
+                    th(classes = "num") { scope = ThScope.col; +"Place" }
+                    th { scope = ThScope.col; +"Author" }
+                    if (titles) th { scope = ThScope.col; +"Title" }
+                    th { scope = ThScope.col; +"Score" }
+                    th { scope = ThScope.col; span(classes = "visually-hidden") { +"Actions" } }
+                }
+            }
+            tbody {
+                attributes["data-ds-reorder"] = "result-order"
+                results.forEachIndexed { index, result ->
+                    tr {
+                        id = "result-${result.id}"
+                        td { reorderHandle("result-order", result.id, result.author, index, results.size) }
+                        td(classes = "num") { attributes["data-ds-place"] = ""; +(index + 1).toString() }
+                        th {
+                            scope = ThScope.row
+                            attributes["data-user-text"] = ""
+                            a(href = "/admin/compos/${compo.id}/manual-results/${result.id}") { +result.author }
+                        }
+                        if (titles) td { attributes["data-user-text"] = ""; +result.title }
+                        td { attributes["data-user-text"] = ""; +result.scoreText }
+                        td {
+                            a(href = "/admin/compos/${compo.id}/manual-results/${result.id}/delete", classes = "button") {
+                                attributes["data-ds-dialog"] = "delete-result-${result.id}"
+                                attributes["aria-label"] = "Delete the result of ${result.author}"
+                                dsIcon("trash")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        }
+    }
+
+    /** Deleting a result without the script: the dialog's question as a page of its own. */
+    fun renderDeleteResult(result: ManualResult) = DsPage("Delete the result of ${result.author}?", task = true) {
+        h1 { attributes["data-user-text"] = ""; +"Delete the result of ${result.author}?" }
+        deleteResultQuestion(result, inDialog = false)
+    }
+
+    private fun FlowContent.deleteResultQuestion(result: ManualResult, inDialog: Boolean) {
+        p { +"This can’t be undone." }
+        form(method = FormMethod.post, action = "/admin/compos/${result.compoId}/manual-results/${result.id}/delete") {
+            div {
+                button(type = ButtonType.submit, classes = "destructive") { +"Delete result" }
+                keepButton("Keep result", "/admin/compos/${result.compoId}/results", inDialog)
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Shared
+
+    /**
+     * The design system's reorder handle for one item: its id in the order form, the handle, and the menu of moves
+     * the handle opens. The moves are the form's submit buttons, so they work with scripts off.
+     */
+    private fun FlowContent.reorderHandle(form: String, itemId: UUID, name: String, index: Int, count: Int) {
+        hiddenInput(name = "order") {
+            attributes["form"] = form
+            value = itemId.toString()
+        }
+        button(type = ButtonType.button) {
+            id = "handle-$itemId"
+            attributes["aria-label"] = "Move $name"
+            attributes["aria-haspopup"] = "menu"
+            attributes["aria-controls"] = "move-$itemId"
+            attributes["popovertarget"] = "move-$itemId"
+            attributes["data-ds-reorder-handle"] = ""
+            dsIcon("grip-vertical")
+        }
+        div {
+            id = "move-$itemId"
+            attributes["role"] = "menu"
+            attributes["aria-label"] = "Move $name"
+            attributes["popover"] = "manual"
+            listOf("up" to "Move up", "down" to "Move down", "first" to "Move to the top", "last" to "Move to the bottom")
+                .forEach { (move, words) ->
+                    button(type = ButtonType.submit) {
+                        attributes["form"] = form
+                        attributes["role"] = "menuitem"
+                        attributes["name"] = move
+                        attributes["value"] = itemId.toString()
+                        val atEnd = if (move == "up" || move == "first") index == 0 else index == count - 1
+                        if (atEnd) attributes["aria-disabled"] = "true"
+                        +words
+                    }
+                }
+        }
+    }
+
+    /** Minutes and seconds, such as 3:05, as a length is typed. */
+    private fun length(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 
     private fun humanSize(bytes: Long): String {
         if (bytes < 1024) return "$bytes B"
         val units = listOf("KB", "MB", "GB", "TB")
         var value = bytes / 1024.0
-        var idx = 0
-        while (value >= 1024 && idx < units.lastIndex) {
+        var unit = 0
+        while (value >= 1024 && unit < units.lastIndex) {
             value /= 1024
-            idx++
+            unit++
         }
-        val rounded = if (value >= 10) value.roundToInt().toString()
-        else ((value * 10).roundToInt() / 10.0).toString()
-        return "$rounded ${units[idx]}"
-    }
-
-    // ---------------------------------------------------------------- Manual results
-
-    private fun FlowContent.renderManualResultsEditor(
-        compo: Compo,
-        manualResults: List<ManualResult>,
-        form: Form<NewManualResult>,
-        editResultId: String? = null,
-    ) {
-        if (manualResults.isNotEmpty()) {
-            val hasTitles = manualResults.any { it.title.isNotBlank() }
-            article {
-                cardHeader("Results")
-                table {
-                    thead {
-                        tr {
-                            th(classes = "narrow") {}
-                            th(classes = "narrow") { +"Place" }
-                            th { +"Author" }
-                            if (hasTitles) th { +"Title" }
-                            th { +"Score" }
-                            th(classes = "settings") {}
-                        }
-                    }
-                    tbody(classes = "sortable") {
-                        attributes.put("data-draggable", "tr")
-                        attributes.put("data-handle", ".handle")
-                        attributes.put("data-callback", "/admin/compos/${compo.id}/manual-results/order")
-                        manualResults.forEachIndexed { index, result ->
-                            tr {
-                                attributes.put("data-dragid", result.id.toString())
-                                td(classes = "handle") { icon("grip-vertical") }
-                                td(classes = "place-number") { +"${index + 1}." }
-                                td {
-                                    a(href = "/admin/compos/${compo.id}/manual-results/${result.id}") {
-                                        +result.author
-                                    }
-                                }
-                                if (hasTitles) td { +result.title }
-                                td { +result.scoreText }
-                                td(classes = "settings") {
-                                    deleteButton(
-                                        "/admin/compos/${compo.id}/manual-results/${result.id}",
-                                        tooltipText = "Delete result",
-                                        confirmation = confirmDelete("result", result.author)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                small {
-                    +"Set order by dragging results by "
-                    icon("grip-vertical")
-                }
-            }
-        }
-
-        article {
-            if (editResultId != null) {
-                cardHeader("Edit result")
-                dataForm("/admin/compos/${compo.id}/manual-results/$editResultId") {
-                    fieldSet {
-                        renderFields(form)
-                    }
-                    footer {
-                        submitInput { value = "Save changes" }
-                        a(href = "/admin/compos/${compo.id}", classes = "secondary") {
-                            attributes["role"] = "button"
-                            +"Cancel"
-                        }
-                    }
-                }
-            } else {
-                cardHeader("New result")
-                dataForm("/admin/compos/${compo.id}/manual-results") {
-                    fieldSet {
-                        renderFields(form)
-                    }
-                    submitButton("Add result")
-                }
-            }
-        }
+        val rounded = if (value >= 10) value.roundToInt().toString() else ((value * 10).roundToInt() / 10.0).toString()
+        return "$rounded ${units[unit]}"
     }
 }

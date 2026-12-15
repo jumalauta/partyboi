@@ -85,8 +85,8 @@ class EntryLifecycleTest : PartyboiTester {
 
         it.login("admin")
 
-        it.client.delete("/admin/compos/entries/$entryId").apply {
-            assertEquals(HttpStatusCode.OK, status, "admin delete should succeed, got ${status}: ${bodyAsText()}")
+        it.client.post("/admin/compos/entries/$entryId/delete").apply {
+            assertEquals(HttpStatusCode.Found, status, "admin delete should succeed, got ${status}: ${bodyAsText()}")
         }
 
         assertTrue(appRef!!.entries.getById(entryId).isLeft(), "entry should be deleted")
