@@ -174,8 +174,8 @@ class LoginTest : PartyboiTester {
                 text.toBe(
                     "Optional but recommended: with an email address you can reset a forgotten password, " +
                             "and the organizers can contact you about your entries. " +
-                            "It also grants you voting rights automatically — use the same email address you used " +
-                            "when registering to the party, and confirm it via the verification link we send you. " +
+                            "It also gives you voting rights: use the email address you registered to the party with, " +
+                            "and confirm it with the link we send you. " +
                             "Emails given to Partyboi are never used for any other purpose."
                 )
             }
@@ -197,8 +197,9 @@ class LoginTest : PartyboiTester {
 
         // Expect that we cannot vote yet
         it.get("/") {
+            // The navigation's Voting opens the page that registers a vote key until the user can vote
             findFirst("a[href='/vote/register']") {
-                text.toBe("Register vote key")
+                text.toBe("Voting")
             }
         }
 

@@ -17,6 +17,9 @@ import party.jml.partyboi.messages.MessageType
  * [error] starts the document title with "Error: ", for a page that shows a form's errors, so a screen reader
  * says so first. [status] is the HTTP status the page is sent with. [task] is for a page of one short task, such as
  * signing in: its column sits in the middle of the window (the design system's main.task).
+ *
+ * The theme follows the device unless this device keeps another in the design system's ds-theme cookie, which
+ * the profile page's theme switch sets. respondPage passes the cookie in, so the page is sent in its theme.
  */
 data class DsPage(
     val title: String,
@@ -29,6 +32,12 @@ data class DsPage(
 
     private var theme = Theme.Default
     private var messages: List<Message> = emptyList()
+    private var deviceTheme = "device"
+
+    /** The theme this device keeps, from the ds-theme cookie: "light", "dark", or anything else for the device's. */
+    fun setDeviceTheme(value: String?) {
+        deviceTheme = if (value == "light" || value == "dark") value else "device"
+    }
 
     override fun setTheme(theme: Theme) {
         this.theme = theme
@@ -44,8 +53,8 @@ data class DsPage(
         val documentTitle = "${if (error) "Error: " else ""}$title - $instanceName"
         return "<!DOCTYPE html>\n" + createHTML().html {
             lang = "en"
-            // Follows the device's light or dark setting (the owner's decision of 2026-12-14)
-            attributes["data-theme"] = "device"
+            // Follows the device's light or dark setting unless the user fixed one (the owner's decision of 2026-12-14)
+            attributes["data-theme"] = deviceTheme
             attributes["data-density"] = "comfortable"
             head {
                 meta { charset = "utf-8" }
@@ -61,7 +70,16 @@ data class DsPage(
             }
             body(classes = "shell") {
                 a(href = "#main") { +"Skip to content" }
+                val groups = if (user?.isAdmin == true) Navigation.adminGroups else emptyList()
                 header {
+                    if (groups.isNotEmpty()) {
+                        // More than five destinations: below 840 px this opens the whole navigation as a panel
+                        button(type = ButtonType.button) {
+                            attributes["popovertarget"] = "nav"
+                            attributes["aria-label"] = "Menu"
+                            dsIcon("menu-2")
+                        }
+                    }
                     a(href = "/") {
                         img(src = "/logo.svg", alt = "", classes = "icon large")
                         +instanceName
@@ -81,6 +99,7 @@ data class DsPage(
                         }
                     }
                 }
+                navigation(user, path, groups)
                 main(classes = if (task) "task" else null) {
                     id = "main"
                     tabIndex = "-1"
@@ -97,6 +116,47 @@ fun FlowOrPhrasingContent.dsIcon(name: String, vararg classes: String) {
     svg(classes = (listOf("icon") + classes).joinToString(" ")) {
         attributes["aria-hidden"] = "true"
         unsafe { +"""<use href="${BuildInfo.ds("dist/icons.svg")}#$name"/>""" }
+    }
+}
+
+/**
+ * The navigation (the design system's App shell). The party's own destinations come first, up to five. An admin
+ * also has the Admin and Debug groups, each a list named by its heading, and the navigation is then a popover that
+ * the header's menu button opens on a narrow window.
+ */
+private fun FlowContent.navigation(user: User?, path: String, groups: List<Pair<String, List<NavItem>>>) {
+    val items = Navigation.publicItems + (user?.let { Navigation.userItems(it) } ?: emptyList())
+    val current = Navigation.current(path, items + groups.flatMap { it.second })
+    nav {
+        attributes["aria-label"] = "Main"
+        if (groups.isNotEmpty()) {
+            id = "nav"
+            attributes["popover"] = ""
+        }
+        navList(items, current)
+        groups.forEach { (label, groupItems) ->
+            val headingId = "nav-${label.lowercase()}"
+            h2 {
+                id = headingId
+                +label
+            }
+            navList(groupItems, current, labelledBy = headingId)
+        }
+    }
+}
+
+private fun FlowContent.navList(items: List<NavItem>, current: NavItem?, labelledBy: String? = null) {
+    ul {
+        labelledBy?.let { attributes["aria-labelledby"] = it }
+        items.forEach { item ->
+            li {
+                a(href = item.url) {
+                    if (item == current) attributes["aria-current"] = "page"
+                    dsIcon(item.icon)
+                    span { +item.label }
+                }
+            }
+        }
     }
 }
 

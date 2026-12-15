@@ -11,8 +11,8 @@ class AdminAssetsTest : PartyboiTester {
     fun testAssetsPageRequiresAdmin() = test {
         setupServices { either { addTestUser(this@setupServices).bind() } }
         it.login()
-        it.get("/admin/assets", HttpStatusCode.OK) {
-            findFirst("h1") { text.toBe("Log in") }
+        it.get("/admin/assets", HttpStatusCode.Forbidden) {
+            findFirst("h1") { text.toBe("This page isn’t open to you") }
         }
     }
 

@@ -4,12 +4,9 @@ import arrow.core.Either
 import arrow.core.NonEmptyList
 import arrow.core.nonEmptyListOf
 import io.ktor.http.*
-import kotlinx.html.article
-import kotlinx.html.h1
-import kotlinx.html.p
 import party.jml.partyboi.auth.User
 import party.jml.partyboi.system.AppResult
-import party.jml.partyboi.templates.Page
+import party.jml.partyboi.templates.ErrorPage
 import party.jml.partyboi.templates.Renderable
 
 interface AppError : Renderable {
@@ -22,16 +19,9 @@ interface AppError : Renderable {
     // only the API path (apiRespond) used it. Surface the real status to the page path too.
     override fun statusCode(): HttpStatusCode = statusCode
 
-    override fun getContent(user: User?, path: String): String {
-        val className = this::class.simpleName ?: "AppError"
-        val page = Page("Error") {
-            article {
-                h1 { +className }
-                p { +message }
-            }
-        }
-        return page.getContent(user, path)
-    }
+    // respondPage sends an error as ErrorPage.of(error) itself, so the page gets the party's accent and the
+    // device's theme. This is for any other way an error is rendered.
+    override fun getContent(user: User?, path: String): String = ErrorPage.of(this).getContent(user, path)
 
     fun throwError(): Nothing {
         throw throwable ?: RuntimeException(message)

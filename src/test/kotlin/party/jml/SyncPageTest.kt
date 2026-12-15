@@ -10,8 +10,8 @@ class SyncPageTest : PartyboiTester {
     fun testSyncPageRequiresAdmin() = test {
         setupServices { either { addTestUser(this@setupServices).bind() } }
         it.login()
-        it.get("/sync", HttpStatusCode.OK) {
-            findFirst("h1") { text.toBe("Log in") }
+        it.get("/sync", HttpStatusCode.Forbidden) {
+            findFirst("h1") { text.toBe("This page isn’t open to you") }
         }
     }
 

@@ -12,9 +12,11 @@ import io.ktor.server.sessions.*
 import io.ktor.util.*
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.AppServicesImpl
+import party.jml.partyboi.data.Forbidden
 import party.jml.partyboi.data.RedirectInterruption
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.system.isTrue
+import party.jml.partyboi.templates.respondPage
 import kotlin.time.Duration.Companion.days
 
 val UpdatedUser = AttributeKey<User>("UpdatedUser")
@@ -35,7 +37,18 @@ fun Application.configureAuthentication(app: AppServices) {
         }
         session<User>("admin") {
             validate { if (it.isAdmin) it else null }
-            challenge { call.forwardToLogin() }
+            // Signed in without admin rights: the page says it isn't open to them. Logging in again wouldn't help.
+            // (The challenge's argument is the validated principal, so always null here: read the session itself,
+            // and hand it to the page, which would otherwise be drawn for a guest.)
+            challenge {
+                val session = call.sessions.get<User>()
+                if (session != null) {
+                    call.attributes.put(UpdatedUser, session)
+                    call.respondPage(Forbidden())
+                } else {
+                    call.forwardToLogin()
+                }
+            }
         }
         session<User>("adminApi") {
             validate { if (it.isAdmin) it else null }

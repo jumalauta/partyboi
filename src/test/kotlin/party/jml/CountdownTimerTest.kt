@@ -31,8 +31,8 @@ class CountdownTimerTest : PartyboiTester {
             }
         }
         it.login()
-        it.get("/admin/screen/timer", HttpStatusCode.OK) {
-            findFirst("h1") { text.toBe("Log in") }
+        it.get("/admin/screen/timer", HttpStatusCode.Forbidden) {
+            findFirst("h1") { text.toBe("This page isn’t open to you") }
         }
     }
 

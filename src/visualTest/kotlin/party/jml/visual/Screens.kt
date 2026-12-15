@@ -56,7 +56,13 @@ class Prep(val page: Page, val touch: Boolean, val notes: MutableList<Finding>) 
     /** A click, or a tap on a touch screen, on the first element that matches and is shown at this width. */
     fun press(selector: String) {
         val target = page.locator(selector).locator("visible=true").first()
-        if (touch) target.tap() else target.click()
+        if (touch) {
+            target.tap()
+            // After a tap Chrome keeps :active for a moment, so the press shows. The audit reads the page after it.
+            runCatching { page.waitForFunction("() => !document.querySelector(':active')", null, Page.WaitForFunctionOptions().setTimeout(1_500.0)) }
+        } else {
+            target.click()
+        }
     }
 
     fun fill(selector: String, value: String) = page.locator(selector).first().fill(value)
@@ -81,6 +87,16 @@ class Prep(val page: Page, val touch: Boolean, val notes: MutableList<Finding>) 
     }
 
     /** Opens the account menu: a popover in the design system's shell, a dropdown in the old one. */
+    /** Picks a theme in the profile's theme switch, which applies it without a post. */
+    fun pickTheme(theme: String) {
+        press("form[data-ds-theme] input[value=$theme]")
+        val applied = page.evaluate("document.documentElement.dataset.theme") as String?
+        val kept = page.context().cookies().any { it.name == "ds-theme" && it.value == theme }
+        if (applied != theme || !kept) {
+            notes += Finding("screen", message = "picking $theme gave data-theme=$applied, ${if (kept) "and" else "but no"} ds-theme cookie")
+        }
+    }
+
     fun openAccountMenu() {
         if (page.locator("button[aria-controls=account-menu]").count() > 0) {
             press("button[aria-controls=account-menu]")
@@ -93,8 +109,12 @@ class Prep(val page: Page, val touch: Boolean, val notes: MutableList<Finding>) 
 
     /** Opens the navigation of a narrow window. */
     fun openNavigation() {
+        val menu = page.locator("header > button[popovertarget=nav]")
         val old = page.locator(".mobile-nav-button")
-        if (old.count() > 0 && old.first().isVisible) {
+        if (menu.count() > 0 && menu.first().isVisible) {
+            press("header > button[popovertarget=nav]")
+            page.waitForSelector("#nav:popover-open")
+        } else if (old.count() > 0 && old.first().isVisible) {
             press(".mobile-nav-button")
             page.waitForSelector("#main-nav-drawer.open")
         } else {
@@ -166,19 +186,20 @@ object Screens {
             add(Screen("home-entrant", Who.ENTRANT, "/"))
             add(Screen("home-live-vote", Who.ENTRANT, "/", before = { liveVote("Combined intro", 2) }, after = { votes.closeLiveVoting() }))
             add(Screen("home-empty", Who.NOBODY, "/", before = { publish(false) }, after = { publish(true) }))
-            add(Screen("home-profile-saved", Who.ENTRANT, "/profile") { send("form[action='/profile']") })
-            add(Screen("account-menu", Who.ENTRANT, "/") { openAccountMenu() })
-            add(Screen("account-menu-admin", Who.ADMIN, "/admin/compos") { openAccountMenu() })
-            add(Screen("navigation-open", Who.ENTRANT, "/compos", widths = NARROW) { openNavigation() })
-            add(Screen("navigation-open-admin", Who.ADMIN, "/admin/compos", widths = NARROW) { openNavigation() })
+            add(Screen("profile-saved", Who.ENTRANT, "/profile", enforced = true) { send("form[action='/profile']") })
+            add(Screen("account-menu", Who.ENTRANT, "/profile", enforced = true) { openAccountMenu() })
+            add(Screen("account-menu-admin", Who.ADMIN, "/profile", enforced = true) { openAccountMenu() })
+            // An entrant's five destinations fit the bar. An admin's groups open from the header's menu button below 840 px.
+            add(Screen("navigation-open-admin", Who.ADMIN, "/profile", enforced = true, widths = listOf(500, 700)) { openNavigation() })
             add(Screen("compos", Who.NOBODY, "/compos"))
             add(Screen("results", Who.NOBODY, "/results"))
             add(Screen("results-admin", Who.ADMIN, "/results"))
             add(Screen("results-preview", Who.NOBODY, "/results") { openPreview() })
             add(Screen("schedule", Who.NOBODY, "/schedule"))
-            add(Screen("not-found", Who.ENTRANT, "/entries/0190f000-0000-7000-8000-000000000000", errorPage = true))
-            add(Screen("not-allowed", Who.ENTRANT, "/admin/compos", errorPage = true))
-            add(Screen("server-error", Who.ADMIN, "/admin/test", errorPage = true, after = { forgetNewErrors() }))
+            add(Screen("not-found", Who.ENTRANT, "/entries/0190f000-0000-7000-8000-000000000000", enforced = true, errorPage = true))
+            add(Screen("no-page", Who.NOBODY, "/no-such-page", enforced = true, errorPage = true))
+            add(Screen("not-allowed", Who.ENTRANT, "/admin/compos", enforced = true, errorPage = true))
+            add(Screen("server-error", Who.ADMIN, "/admin/test", enforced = true, errorPage = true, after = { forgetNewErrors() }))
 
             // ------------------------------------------------------------------ an entrant's own pages
             add(Screen("entries", Who.ENTRANT, "/entries"))
@@ -218,10 +239,12 @@ object Screens {
             add(Screen("vote-register-refused", Who.NEWCOMER, "/vote/register") { fill("input[name=code]", "HARBOUR1"); send("form[action='/vote/register']") })
 
             // ------------------------------------------------------------------ profile
-            add(Screen("profile", Who.ENTRANT, "/profile"))
-            add(Screen("profile-newcomer", Who.NEWCOMER, "/profile"))
-            add(Screen("profile-admin", Who.ADMIN, "/profile"))
-            add(Screen("profile-refused", Who.ENTRANT, "/profile") {
+            add(Screen("profile", Who.ENTRANT, "/profile", enforced = true))
+            add(Screen("profile-newcomer", Who.NEWCOMER, "/profile", enforced = true))
+            add(Screen("profile-admin", Who.ADMIN, "/profile", enforced = true))
+            // Dark picked on a light device: the theme switch applies it at once and keeps it
+            add(Screen("profile-theme-dark", Who.ENTRANT, "/profile", enforced = true) { pickTheme("dark") })
+            add(Screen("profile-refused", Who.ENTRANT, "/profile", enforced = true) {
                 fill("input[name=password]", "short"); fill("input[name=password2]", "different"); send("form[action='/profile']")
             })
 

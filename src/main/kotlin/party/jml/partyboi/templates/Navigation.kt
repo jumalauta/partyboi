@@ -4,10 +4,12 @@ import kotlinx.html.*
 import party.jml.partyboi.auth.User
 import party.jml.partyboi.templates.components.icon
 
+/** A destination. [icon] names the design system's icon for it, which the new layout shows beside the label. */
 data class NavItem(
     val url: String,
     val label: String,
     val button: Boolean = false,
+    val icon: String = "file",
 )
 
 object Navigation {
@@ -17,36 +19,46 @@ object Navigation {
     )
 
     val publicItems = listOf(
-        NavItem("/", "Info"),
-        NavItem("/compos", "Compos"),
-        NavItem("/results", "Results"),
+        NavItem("/", "Info", icon = "home"),
+        NavItem("/compos", "Compos", icon = "trophy"),
+        NavItem("/results", "Results", icon = "list-numbers"),
     )
 
+    // Voting is one destination: without voting rights it opens the page that registers a vote key. The bar on a
+    // phone has room for a short label only.
     fun userItems(user: User) = listOf(
-        NavItem("/entries", "Entries"),
+        NavItem("/entries", "Entries", icon = "files"),
         if (user.votingEnabled) {
-            NavItem("/vote", "Voting")
+            NavItem("/vote", "Voting", icon = "checkbox")
         } else {
-            NavItem("/vote/register", "Register vote key")
+            NavItem("/vote/register", "Voting", icon = "checkbox")
         },
     )
 
     val adminGroups: List<Pair<String, List<NavItem>>> = listOf(
         "Admin" to listOf(
-            NavItem("/admin/settings", "Settings"),
-            NavItem("/admin/voting", "Vote keys"),
-            NavItem("/admin/users", "Users"),
-            NavItem("/admin/compos", "Compos"),
-            NavItem("/admin/schedule", "Schedule"),
-            NavItem("/admin/screen", "Info screen"),
-            NavItem("/admin/assets", "Assets"),
-            NavItem("/sync", "Synchronization"),
+            NavItem("/admin/settings", "Settings", icon = "settings"),
+            NavItem("/admin/voting", "Vote keys", icon = "key"),
+            NavItem("/admin/users", "Users", icon = "users"),
+            NavItem("/admin/compos", "Compos", icon = "trophy"),
+            NavItem("/admin/schedule", "Schedule", icon = "calendar"),
+            NavItem("/admin/screen", "Info screen", icon = "device-tv"),
+            NavItem("/admin/assets", "Assets", icon = "photo"),
+            NavItem("/sync", "Synchronization", icon = "arrows-exchange"),
         ),
         "Debug" to listOf(
-            NavItem("/admin/tasks", "Tasks"),
-            NavItem("/admin/errors", "Error log"),
+            NavItem("/admin/tasks", "Tasks", icon = "list-check"),
+            NavItem("/admin/errors", "Error log", icon = "bug"),
         ),
     )
+
+    /**
+     * The destination the user is in: the one whose address is the path, or else the longest that starts the
+     * path, so a compo's own page marks Compos. "/" marks only the front page.
+     */
+    fun current(path: String, items: List<NavItem>): NavItem? =
+        items.firstOrNull { it.url == path }
+            ?: items.filter { it.url != "/" && path.startsWith(it.url + "/") }.maxByOrNull { it.url.length }
 
     val accountItems = listOf(
         NavItem("/profile", "Profile"),

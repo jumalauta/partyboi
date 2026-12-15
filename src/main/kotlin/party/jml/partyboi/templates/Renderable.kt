@@ -65,8 +65,12 @@ suspend fun ApplicationCall.respondAndCatchEither(
     respondPage(result.getAny())
 }
 
-suspend fun ApplicationCall.respondPage(renderable: Renderable) {
+suspend fun ApplicationCall.respondPage(answer: Renderable) {
     val user = userSession(null).getOrNull()
+    // An error answers with its page on the design system. A redirect is an error too, and keeps its empty body.
+    val renderable = if (answer is AppError && answer.statusCode.value >= 400) ErrorPage.of(answer) else answer
+
+    if (renderable is DsPage) renderable.setDeviceTheme(request.cookies[party.jml.partyboi.users.THEME_COOKIE])
 
     if (renderable is Themeable) {
         either {

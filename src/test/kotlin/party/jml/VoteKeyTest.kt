@@ -95,8 +95,9 @@ class VoteKeyTest : PartyboiTester {
         // Expect that user does not have voting rights yet
         it.login(user.name)
         it.get("/") {
+            // The navigation's Voting opens the page that registers a vote key until the user can vote
             findFirst("a[href='/vote/register']") {
-                text.toBe("Register vote key")
+                text.toBe("Voting")
             }
         }
 

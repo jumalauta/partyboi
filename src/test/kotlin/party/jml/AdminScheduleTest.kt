@@ -26,8 +26,8 @@ class AdminScheduleTest : PartyboiTester {
     fun testAdminSchedulePageRequiresAdmin() = test {
         setupServices { either { addTestUser(this@setupServices).bind() } }
         it.login()
-        it.get("/admin/schedule", HttpStatusCode.OK) {
-            findFirst("h1") { text.toBe("Log in") }
+        it.get("/admin/schedule", HttpStatusCode.Forbidden) {
+            findFirst("h1") { text.toBe("This page isn’t open to you") }
         }
     }
 

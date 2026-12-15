@@ -19,8 +19,8 @@ class AdminSettingsTest : PartyboiTester {
     fun testSettingsPageRequiresAdmin() = test {
         setupServices { either { addTestUser(this@setupServices).bind() } }
         it.login()
-        it.get("/admin/settings", HttpStatusCode.OK) {
-            findFirst("h1") { text.toBe("Log in") }
+        it.get("/admin/settings", HttpStatusCode.Forbidden) {
+            findFirst("h1") { text.toBe("This page isn’t open to you") }
         }
     }
 

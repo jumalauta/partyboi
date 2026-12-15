@@ -2,8 +2,12 @@ package party.jml.partyboi.users
 
 import arrow.core.getOrElse
 import arrow.core.raise.either
+import io.ktor.http.*
 import io.ktor.server.application.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import io.ktor.util.date.*
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.auth.*
 import party.jml.partyboi.data.parameterString
@@ -19,6 +23,9 @@ import party.jml.partyboi.templates.respondAndCatchEither
 import party.jml.partyboi.templates.respondEither
 import party.jml.partyboi.voting.VoteKey
 import java.util.*
+
+/** The design system's cookie for the theme this device keeps (its components/README.md, "Theme switch"). */
+const val THEME_COOKIE = "ds-theme"
 
 fun Application.configureUserMgmtRouting(app: AppServices) {
     suspend fun renderUsersPage() = either {
@@ -48,11 +55,13 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
         )
     }
 
-    suspend fun renderProfile(user: User, prevForm: Form<UserCredentials>? = null) = either {
+    suspend fun renderProfile(user: User, theme: String?, prevForm: Form<UserCredentials>? = null) = either {
+        // A fresh form: nothing was sent, so nothing is refused. A stored value the form wouldn't take shows its
+        // error when the user saves.
         val form = prevForm ?: Form(
             UserCredentials::class,
             UserCredentials.fromUser(user),
-            initial = false
+            initial = true
         )
         val emailHint = UserCredentials.emailFieldDescription(
             emailServiceConfigured = app.email.isConfigured(),
@@ -61,12 +70,11 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
         )
         val voteKeys = app.voteKeys.getUserVoteKeys(user.id).bind()
 
-        UserEditPage.render(
-            session = user,
+        ProfilePage.render(
             user = user,
             credentials = form.withFieldDescription(UserCredentials::email.name, emailHint),
             voteKeys = voteKeys,
-            showAdminControls = user.isAdmin,
+            theme = ProfilePage.THEMES.map { it.first }.firstOrNull { it == theme } ?: "device",
         )
     }
 
@@ -74,8 +82,25 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
         get("/profile") {
             call.respondEither {
                 val user = call.userSession(app).bind()
-                renderProfile(user).bind()
+                renderProfile(user, call.request.cookies[THEME_COOKIE]).bind()
             }
+        }
+
+        // The theme switch's answer with scripts off. With them on, the design system's theme.js sets the same
+        // cookie when a theme is picked, and nothing is posted.
+        post("/profile/theme") {
+            val theme = call.receiveParameters()["theme"]
+            if (theme == "light" || theme == "dark") {
+                call.response.cookies.append(
+                    Cookie(THEME_COOKIE, theme, maxAge = 365 * 24 * 60 * 60, path = "/", extensions = mapOf("SameSite" to "Lax"))
+                )
+            } else {
+                call.response.cookies.append(Cookie(THEME_COOKIE, "", maxAge = 0, expires = GMTDate.START, path = "/"))
+            }
+            call.userSession(app).onRight { user ->
+                app.messages.sendMessage(user.id, MessageType.SUCCESS, "Theme saved")
+            }
+            call.respondRedirect("/profile")
         }
 
         post("/profile") {
@@ -83,11 +108,11 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                 val user = call.userSession(app).bind()
                 app.users.updateUser(user.id, data).bind()
                 app.users.requestUserSessionReload(user.id)
-                app.messages.sendMessage(user.id, MessageType.SUCCESS, "Profile settings updated").bind()
-                Redirection("/")
+                app.messages.sendMessage(user.id, MessageType.SUCCESS, "Profile saved").bind()
+                Redirection("/profile")
             }, { form ->
                 val user = call.userSession(app).bind()
-                renderProfile(user, form).bind()
+                renderProfile(user, call.request.cookies[THEME_COOKIE], form).bind()
             })
         }
     }
