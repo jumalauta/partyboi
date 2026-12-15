@@ -120,7 +120,7 @@ tasks.named<ProcessResources>("processResources") {
 
 // Visual tests (src/visualTest, VisualTest.kt): the whole app on a real port with fixed content and a fixed clock,
 // every screen opened in headless Chromium at four widths and run through the design system's audit
-// (designSystemDir/audit/audit.js). Screenshots and findings go to build/reports/visual. Not part of `check` yet.
+// (designSystemDir/audit/audit.js). Screenshots and findings go to build/reports/visual. Part of `check`, and run in CI.
 // It uses the tests' database (tests.yaml: DB_HOST, DB_PORT, DB_DATABASE) and resets it, so run it alone.
 //   ./gradlew visualTest
 //   ./gradlew visualTest -Dscreen=login              the screens whose name holds "login" (or -Pscreen=...)
@@ -159,6 +159,9 @@ testing {
 }
 // The suite builds its content with the app's own services and libraries
 configurations["visualTestImplementation"].extendsFrom(configurations.implementation.get())
+
+// Every screen is enforced, so a page that breaks a rule of the design system fails the build
+tasks.named("check") { dependsOn(testing.suites.named("visualTest")) }
 
 // Chromium for the visual tests, headless shell only; quick when it is already there
 tasks.register<JavaExec>("installChromium") {

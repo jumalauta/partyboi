@@ -33,10 +33,6 @@ import party.jml.partyboi.triggers.NewScheduledTrigger
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
 
-// The info screen's admin still sends one value at a time. It goes when that page moves.
-@kotlinx.serialization.Serializable
-data class ValueUpdate(val value: String)
-
 // Validate only the start/end ordering of an event, not its other fields, which a row checks itself.
 private fun Event.assertTimeOrder(): AppResult<Unit> =
     validationErrors().flattenOption().toNonEmptyListOrNull()

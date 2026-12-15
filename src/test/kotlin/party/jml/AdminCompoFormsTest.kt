@@ -107,6 +107,18 @@ class AdminCompoFormsTest : PartyboiTester {
             assertFalse(it.allowEdit)
         }
 
+        // The entrant may edit it after the deadline, and then no longer
+        it.client.submitForm(
+            "/admin/compos/entries/$entryId/state",
+            parameters { append("duration", "3:05"); append("qualified", "true"); append("allowEdit", "true") },
+        ) { byScript() }.apply { assertEquals(HttpStatusCode.NoContent, status, bodyAsText()) }
+        assertTrue(entry().allowEdit)
+        it.client.submitForm(
+            "/admin/compos/entries/$entryId/state",
+            parameters { append("duration", "3:05"); append("qualified", "true") },
+        ) { byScript() }.apply { assertEquals(HttpStatusCode.NoContent, status, bodyAsText()) }
+        assertFalse(entry().allowEdit)
+
         // An empty length is none
         it.client.submitForm("/admin/compos/entries/$entryId/state", parameters { append("duration", "") }) { byScript() }
         assertNull(entry().duration)

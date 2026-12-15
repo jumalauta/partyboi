@@ -6,14 +6,6 @@ data class Theme(
     companion object {
         val Default get() = Theme(accent = Accents.default)
     }
-
-    /** The Pico colour scheme closest to the accent, for the pages not moved to the design system yet. */
-    val picoFile: String
-        get() = mapOf(
-            "azure" to "pico.min.css", "indigo" to "pico.indigo.min.css", "violet" to "pico.violet.min.css",
-            "pink" to "pico.pink.min.css", "teal" to "pico.cyan.min.css", "green" to "pico.green.min.css",
-            "cream" to "pico.sand.min.css", "grey" to "pico.grey.min.css",
-        )[accent.name] ?: "pico.min.css"
 }
 
 /**

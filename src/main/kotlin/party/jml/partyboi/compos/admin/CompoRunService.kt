@@ -283,7 +283,6 @@ data class CompoSteps(
 @Serializable
 sealed interface CompoStep {
     fun title(): String
-    fun icon(): String
     fun notes(): String? = null
     fun getSlide(): Slide<*>
     suspend fun activate(app: AppServices) {}
@@ -295,7 +294,6 @@ sealed interface CompoStep {
         val body: String?
     ) : CompoStep {
         override fun title() = "Message: ${header}"
-        override fun icon() = "comment"
         override fun getSlide() = TextSlide(header, body ?: "", "compo")
     }
 
@@ -306,7 +304,6 @@ sealed interface CompoStep {
         val compoId: UUID,
     ) : CompoStep {
         override fun title() = "${compoName.withCompoSuffix()} starts soon"
-        override fun icon() = "comment"
         override fun getSlide() = TextSlide.compoStartsSoon(compoName)
 
         override suspend fun activate(app: AppServices) {
@@ -325,7 +322,6 @@ sealed interface CompoStep {
         val compoId: UUID,
     ) : CompoStep {
         override fun title() = "${compoName.withCompoSuffix()} starts now"
-        override fun icon() = "circle-play"
         override fun getSlide() = TextSlide.compoStartsNow(compoName)
 
         override suspend fun activate(app: AppServices) {
@@ -346,7 +342,6 @@ sealed interface CompoStep {
         val compoId: UUID,
     ) : CompoStep {
         override fun title() = "${compoName.withCompoSuffix()} has ended!"
-        override fun icon() = "circle-stop"
         override fun getSlide() = TextSlide.compoHasEnded(compoName)
 
         override suspend fun activate(app: AppServices) {
@@ -374,7 +369,6 @@ sealed interface CompoStep {
         val hideAuthor: Boolean = false,
     ) : CompoStep {
         override fun title() = "#${index + 1}: ${entry.author} - ${entry.title}"
-        override fun icon() = "eye"
         override fun getSlide() = TextSlide.compoSlide(index, entry, hideAuthor)
 
         override suspend fun activate(app: AppServices) {

@@ -45,7 +45,6 @@ interface EventRepository {
     suspend fun setVisible(eventId: UUID, visible: Boolean): AppResult<Unit>
     suspend fun setStartTime(eventId: UUID, startTime: Instant): AppResult<Unit>
     suspend fun setEndTime(eventId: UUID, endTime: Instant?): AppResult<Unit>
-    suspend fun nudge(eventId: UUID, delta: Duration): AppResult<Event>
     suspend fun shiftFrom(threshold: Instant, delta: Duration): AppResult<Unit>
     suspend fun delete(eventId: UUID): AppResult<Unit>
     suspend fun deleteAll(): AppResult<Unit>
@@ -152,23 +151,6 @@ class EventRepositoryImpl(app: AppServices) : EventRepository, Service(app) {
     // End time does not affect triggers (they fire on start time), so no reset needed.
     override suspend fun setEndTime(eventId: UUID, endTime: Instant?): AppResult<Unit> = db.use {
         updateOne(queryOf("UPDATE event SET end_time = ? WHERE id = ?", endTime, eventId))
-    }
-
-    // Shift a single event by delta, preserving its duration. Returns the updated event
-    // so the client can refresh the row's time cells in place without a full reload.
-    override suspend fun nudge(eventId: UUID, delta: Duration): AppResult<Event> = db.transaction {
-        either {
-            val event = one(queryOf("SELECT * FROM event WHERE id = ?", eventId).map(Event.fromRow)).bind()
-            app.triggers.reset(event.signal(), this@transaction).bind()
-            one(
-                queryOf(
-                    "UPDATE event SET time = ?, end_time = ? WHERE id = ? RETURNING *",
-                    event.startTime + delta,
-                    event.endTime?.plus(delta),
-                    event.id,
-                ).map(Event.fromRow)
-            ).bind()
-        }
     }
 
     // Shift the threshold event and the run of events that follow it by delta (e.g.

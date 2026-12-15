@@ -34,6 +34,29 @@ The dev server runs on port 8124 (mapped to container port 8123). Default admin 
 **Server-side rendered Kotlin/Ktor app** — no frontend framework. HTML is generated using kotlinx.html DSL. Pages are
 rendered as `Renderable` objects (see `templates/Renderable.kt`).
 
+### Pages and the design system
+
+Every page is built from the design system, a git submodule in `designsystem/`
+([github.com/ilkkahanninen/designsystem](https://github.com/ilkkahanninen/designsystem)). Clone with
+`--recurse-submodules`, or run `git submodule update --init`. Its rules and components are in
+`designsystem/components/README.md`.
+
+- `templates/DsPage.kt` is the page: header, navigation, messages and the status line. `form/DsForms.kt` makes forms
+  from a `Form<T>`, and `dsIcon` draws an icon from the design system's sprite.
+- Write semantic HTML: the element or ARIA role is the component (a `button`, a `table`, `role="menu"`), with a bare
+  class only for a variant (`primary`, `destructive`, `lead`). Scripts are the design system's: forms save
+  themselves with `data-ds-autosave`, regions refresh with `data-ds-refresh`, rows reorder with `data-ds-reorder`.
+- The app has no styles of its own beyond layout in `assets/app.css`, with `--ds-*` tokens only (`AppCssTest`).
+  A gap in a component is fixed in the design system, then the submodule's pin moves.
+- A form answers both the design system's scripts (204 or the refusal's text) and a plain post (a message and a
+  redirect) through `respondToForm` (`templates/FormAnswer.kt`), so every page works without scripts.
+- `-PdesignSystem=../designsystem` on any Gradle task builds against a working copy of the design system.
+- `./gradlew visualTest` opens every screen in Chromium at four widths and runs the design system's audit on it
+  (`src/visualTest`, `Screens.kt`). Every screen is enforced, and it is part of `check` and CI. `-Dscreen=login,vote`
+  runs the screens whose names hold those words. The report is in `build/reports/visual`.
+- Outside the design system, each with its own stylesheet: the info screen at `/screen` (`assets/screen/`), the
+  vote key print sheet (`assets/votekeys.css`) and emails.
+
 ### Service layer (`AppServices`)
 
 Central dependency container in `AppServices.kt`. All services receive `AppServices` (not individual dependencies).
@@ -108,8 +131,8 @@ Image slides are low priority: `slideset.max_image_slides` (NULL = unlimited) ca
 per rotation pass, round-robining through the set's visible image slides so every one eventually airs. The
 selection logic is a pure function in `infoscreen/SlideRotation.kt` (unit-tested in `SlideRotationTest`); the
 per-set round-robin cursor is an `InfoScreenService` persisted property (`imageCursors`, a `Map<String, Int>`).
-The setting is edited inline on `/admin/screen/{slideSet}` (a `data-save-url` number input outside the reload
-section, PUT `/admin/screen/slideset/{id}/maxImageSlides`, empty = unlimited) and travels with party templates.
+The setting is edited on `/admin/screen/{slideSet}` (Images per round, a form that saves itself, POST
+`/admin/screen/slideset/{id}/images`, empty = unlimited) and travels with party templates.
 Manual paths (show-this-slide, presentation stepping) bypass the throttle on purpose. Note: `upsertSlideSet`
 deliberately does not touch `max_image_slides` (it re-runs on every boot for the builtin sets).
 

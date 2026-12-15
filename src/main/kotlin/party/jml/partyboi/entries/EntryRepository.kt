@@ -108,6 +108,7 @@ class EntryRepository(app: AppServices) : Service(app) {
                     ORDER BY uploaded_at DESC
                     LIMIT 1) AS file_info ON true
             WHERE user_id = ?
+            ORDER BY entry.timestamp, entry.title
         """.trimIndent(), userId
             ).map(EntryWithLatestFile.fromRow)
         )
@@ -241,7 +242,7 @@ class EntryRepository(app: AppServices) : Service(app) {
         db.use {
             updateOne(
                 queryOf(
-                    "update entry set allow_edit = ? where id = ? returning compo_id",
+                    "update entry set allow_edit = ? where id = ?",
                     state,
                     entryId
                 )

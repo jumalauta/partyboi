@@ -1,0 +1,67 @@
+/* The vote key print sheet: tickets on paper, cut apart and handed out. It stays outside the design system, as
+   paper has its own typography. On screen the sheet shows as it prints, with a heading and a way back above it. */
+
+html {
+    font-family: system-ui, sans-serif;
+    color: #111;
+    background: #fff;
+}
+
+body {
+    margin: 2rem auto;
+    max-width: 60rem;
+    padding: 0 1rem;
+}
+
+header {
+    margin-block-end: 1.5rem;
+}
+
+header h1 {
+    margin: 0 0 0.25rem;
+    font-size: 1.5rem;
+}
+
+header p {
+    margin: 0 0 0.75rem;
+}
+
+/* Four tickets to a row, each a box with the key in large capitals, so a cut along the lines frees each one. */
+ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #888;
+    border-left: 1px solid #888;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 4ex;
+    border-right: 1px solid #888;
+    border-bottom: 1px solid #888;
+    font-size: 16pt;
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+@media print {
+    body {
+        margin: 0;
+        max-width: none;
+        padding: 0;
+    }
+
+    header {
+        display: none;
+    }
+
+    li {
+        break-inside: avoid;
+    }
+}

@@ -19,6 +19,19 @@ runs:
     - name: Run tests
       shell: bash
       run: gradle test -i
+    # Every screen in Chromium at four widths, run through the design system's audit (VisualTest.kt). After the tests:
+    # both use the tests' database, and the suite resets it.
+    - name: Run the visual tests
+      shell: bash
+      run: gradle visualTest
+    - name: Keep the visual report
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: visual-report
+        path: build/reports/visual
+        if-no-files-found: ignore
+        retention-days: 14
     - name: Dump database logs on failure
       if: failure()
       shell: bash

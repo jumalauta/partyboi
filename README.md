@@ -26,6 +26,8 @@ Big greetings to these parties for helping with testing:
 * [KotliQuery](https://github.com/seratch/kotliquery) (database client)
 * [Flyway Community](https://www.red-gate.com/products/flyway/community/) (database migrations)
 * [Kotlin DSL for HTML](https://github.com/Kotlin/kotlinx.html) (templating)
+* [Design system](https://github.com/ilkkahanninen/designsystem) (components, styles and icons, a git submodule)
+* [Playwright for Java](https://playwright.dev/java/) (visual tests)
 * [Arrow](https://arrow-kt.io/) (functional programming)
 * [Scrimage](https://github.com/sksamuel/scrimage) (image processing)
 * [QRCode-Kotlin](https://github.com/g0dkar/qrcode-kotlin) (QR code creation)
@@ -40,7 +42,7 @@ Big greetings to these parties for helping with testing:
 
 ## Getting started
 
-1. Clone repository: `git clone https://github.com/jumalauta/partyboi.git && cd partyboi`
+1. Clone repository with the design system: `git clone --recurse-submodules https://github.com/jumalauta/partyboi.git && cd partyboi`
 2. Copy configuration `cp .env.example .env`
 3. Edit `.env` file – especially the passwords and host name
 4. Build and run: `docker compose up`

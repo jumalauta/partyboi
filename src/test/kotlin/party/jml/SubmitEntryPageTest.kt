@@ -14,6 +14,7 @@ import party.jml.partyboi.entries.NewEntry
 import party.jml.partyboi.form.FileUpload
 import java.util.*
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class SubmitEntryPageTest : PartyboiTester {
     @Test
@@ -261,4 +262,36 @@ class SubmitEntryPageTest : PartyboiTester {
 //            md5(it).toBeNot(originalScreenshotHash)
 //        }
 //    }
+
+    @Test
+    fun testOnesEntriesListInTheOrderTheyWereMade() = test {
+        setupServices {
+            either {
+                val user = addTestUser(this@setupServices).bind()
+                val compo = compos.add(NewCompo("Demo", "")).bind()
+                compos.allowSubmit(compo.id, true).bind()
+                val made = listOf("Zebra Crossing", "Afterglow", "Midnight Ferry").map { title ->
+                    entries.add(
+                        NewEntry(
+                            title = title,
+                            author = "Matt Current",
+                            file = FileUpload.createTestData("$title.dat", 256),
+                            compoId = compo.id,
+                            screenComment = "",
+                            orgComment = "",
+                            userId = user.id,
+                        )
+                    ).bind()
+                }
+                // An edit writes the first entry's row anew at the end of the table, where a list in no set order
+                // would put it last
+                entries.setQualified(made.first().id, true).bind()
+            }
+        }
+        it.login()
+        it.get("/entries") {
+            val titles = findAll("main tbody tr th a").map { link -> link.text }
+            assertEquals(listOf("Zebra Crossing", "Afterglow", "Midnight Ferry"), titles)
+        }
+    }
 }
