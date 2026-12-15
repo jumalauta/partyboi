@@ -72,6 +72,11 @@ suspend fun ApplicationCall.respondPage(answer: Renderable) {
 
     if (renderable is DsPage) renderable.setDeviceTheme(request.cookies[party.jml.partyboi.users.THEME_COOKIE])
 
+    // An admin's navigation lists the info screen's slide sets
+    if (renderable is DsPage && user?.isAdmin == true) {
+        either { renderable.setScreenViews(Navigation.screenViews(application.services().screen.getSlideSets().bind())) }
+    }
+
     if (renderable is Themeable) {
         either {
             val theme = application.services().settings.getTheme().bind()

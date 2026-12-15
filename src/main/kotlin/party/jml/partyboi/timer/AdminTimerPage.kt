@@ -3,149 +3,162 @@ package party.jml.partyboi.timer
 import kotlinx.html.*
 import party.jml.partyboi.compos.Compo
 import party.jml.partyboi.form.Form
-import party.jml.partyboi.form.renderForm
-import party.jml.partyboi.infoscreen.SlideSetRow
+import party.jml.partyboi.form.dsForm
 import party.jml.partyboi.infoscreen.admin.AdminScreenPage
-import party.jml.partyboi.infoscreen.admin.postButton
 import party.jml.partyboi.infoscreen.slides.TimerSlide
 import party.jml.partyboi.signals.SignalType
 import party.jml.partyboi.system.TimeService
-import party.jml.partyboi.templates.Javascript
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.buttonGroup
-import party.jml.partyboi.templates.components.cardHeader
-import party.jml.partyboi.templates.refreshOnSignal
-import party.jml.partyboi.triggers.FailedTriggerRow
+import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.triggers.OpenCloseSubmitting
-import party.jml.partyboi.triggers.PendingTriggerRow
-import party.jml.partyboi.triggers.SuccessfulTriggerRow
 import party.jml.partyboi.triggers.TriggerRow
+import party.jml.partyboi.triggers.dsTriggers
 
+/**
+ * The countdown timer on the info screen: starting one, running it, and what happened when it ended. The column
+ * refreshes when the timer changes, here or elsewhere.
+ */
 object AdminTimerPage {
     fun render(
         state: TimerState,
         triggers: List<TriggerRow>,
         compos: List<Compo>,
-        slideSets: List<SlideSetRow>,
         startForm: Form<StartTimer>? = null,
         messageForm: Form<TimerMessage>? = null,
-    ) = Page(
-        title = "Timer",
-        subLinks = AdminScreenPage.generateSubLinks(slideSets),
-    ) {
-        h1 { +"Countdown timer" }
-        with(AdminScreenPage) {
-            renderWithScreenMonitoring(false) {
+    ) = DsPage("Timer") {
+        h1 { +"Timer" }
+        div(classes = "split") {
+            div(classes = "page") {
+                id = "timer"
+                attributes["data-ds-refresh"] = "/signals/${SignalType.timer}"
                 when (state.phase) {
-                    TimerPhase.IDLE -> renderStartForm(startForm, compos)
-                    TimerPhase.RUNNING, TimerPhase.PAUSED -> renderRunning(state, triggers, messageForm)
-                    TimerPhase.FINISHED -> renderFinished(state, triggers, compos)
+                    TimerPhase.IDLE -> dsForm(
+                        url = "/admin/screen/timer",
+                        form = startForm ?: Form(StartTimer::class, StartTimer.Empty, initial = true),
+                        submitLabel = "Start timer",
+                        errorSummary = "The timer can’t start yet",
+                        options = mapOf(
+                            "endAction" to StartTimer.ActionOptions,
+                            "compoId" to compos,
+                        ),
+                    )
+                    TimerPhase.RUNNING, TimerPhase.PAUSED -> running(state, triggers, messageForm)
+                    TimerPhase.FINISHED -> finished(state, triggers, compos)
                 }
+            }
+            with(AdminScreenPage) { screenPreview() }
+        }
+        if (state.phase == TimerPhase.RUNNING || state.phase == TimerPhase.PAUSED) {
+            dialog {
+                id = "stop-timer"
+                attributes["aria-labelledby"] = "stop-timer-title"
+                h2 { id = "stop-timer-title"; +"Stop the timer?" }
+                stopQuestion(inDialog = true)
             }
         }
-        refreshOnSignal(SignalType.timer)
     }
 
-    private fun FlowContent.renderStartForm(startForm: Form<StartTimer>?, compos: List<Compo>) {
-        renderForm(
-            url = "/admin/screen/timer",
-            form = startForm ?: Form(StartTimer::class, StartTimer.Empty, initial = true),
-            title = "Start a timer",
-            submitButtonLabel = "Start timer",
-            options = mapOf(
-                "endAction" to StartTimer.ActionOptions,
-                "compoId" to compos,
-            ),
-        )
-    }
-
-    private fun FlowContent.renderRunning(
-        state: TimerState,
-        triggers: List<TriggerRow>,
-        messageForm: Form<TimerMessage>?,
-    ) {
+    private fun FlowContent.running(state: TimerState, triggers: List<TriggerRow>, messageForm: Form<TimerMessage>?) {
         val paused = state.phase == TimerPhase.PAUSED
-        article {
-            cardHeader(if (paused) "Timer paused" else "Timer running")
-            p(classes = "admin-countdown") {
-                id = "admin-countdown"
-                state.endsAt?.let { attributes["data-ends-at"] = it.toEpochMilliseconds().toString() }
-                attributes["data-server-now"] = TimeService.now().toEpochMilliseconds().toString()
-                +TimerSlide.formatRemaining(
-                    state.remainingMs
-                        ?: state.endsAt?.let { (it - TimeService.now()).inWholeMilliseconds }
-                        ?: 0
-                )
+        val now = TimeService.now()
+        val remaining = state.remainingMs ?: state.endsAt?.let { (it - now).inWholeMilliseconds } ?: 0
+        time(classes = "large") {
+            attributes["datetime"] = duration(remaining)
+            if (!paused) {
+                state.endsAt?.let { attributes["data-ds-countdown"] = it.toString() }
+                attributes["data-ds-now"] = now.toString()
+                attributes["data-ds-countdown-said"] = "Time is up."
             }
-            buttonGroup {
-                if (paused) {
-                    postButton("/admin/screen/timer/resume") { +"Resume" }
-                } else {
-                    postButton("/admin/screen/timer/pause") { +"Pause" }
+            +TimerSlide.formatRemaining(remaining)
+        }
+        if (paused) p { +"Paused. The screen shows the time left." }
+        form(action = if (paused) "/admin/screen/timer/resume" else "/admin/screen/timer/pause", method = FormMethod.post) {
+            div {
+                button(type = ButtonType.submit) {
+                    +(if (paused) "Resume" else "Pause")
                 }
-                postButton("/admin/screen/timer/add-time") { +"+1 min" }
-                button {
-                    onClick = Javascript.build {
-                        confirm("Stop the timer? The end actions will not be run.") {
-                            httpPost("/admin/screen/timer/stop")
-                            refresh()
-                        }
-                    }
+                button(type = ButtonType.submit) {
+                    attributes["formaction"] = "/admin/screen/timer/add-time"
+                    +"Add a minute"
+                }
+                a(href = "/admin/screen/timer/stop", classes = "button") {
+                    attributes["data-ds-dialog"] = "stop-timer"
                     +"Stop timer"
                 }
             }
         }
-
-        renderForm(
+        dsForm(
             url = "/admin/screen/timer/message",
             form = messageForm ?: Form(TimerMessage::class, TimerMessage(state.message), initial = true),
-            title = "Message",
-            submitButtonLabel = "Update message",
+            submitLabel = "Save message",
+            errorSummary = "The message can’t be saved yet",
+            idPrefix = "timer-",
+            submitButton = { button(type = ButtonType.submit) { +"Save message" } },
         )
-
-        val pending = triggers.filterIsInstance<PendingTriggerRow>().filter { it.enabled }
-        if (pending.isNotEmpty()) {
-            article {
-                cardHeader("When the timer ends")
-                ul { pending.forEach { li { +it.description } } }
+        if (triggers.isNotEmpty()) {
+            section {
+                attributes["aria-labelledby"] = "ends-title"
+                h2 { id = "ends-title"; +"When it ends" }
+                dsTriggers(triggers, back = "/admin/screen/timer")
             }
         }
-        // The remaining-time ticker is bound by initAdminCountdown() in partyboi.js:
-        // an inline script here would die on the first smooth reload (innerHTML swap).
     }
 
-    private fun FlowContent.renderFinished(state: TimerState, triggers: List<TriggerRow>, compos: List<Compo>) {
-        article {
-            cardHeader("Timer finished")
-            if (state.message.isNotBlank()) {
-                p { +state.message }
+    private fun FlowContent.finished(state: TimerState, triggers: List<TriggerRow>, compos: List<Compo>) {
+        time(classes = "large") {
+            attributes["datetime"] = "PT0S"
+            +"0:00"
+        }
+        p { +"Time is up. The screen shows the timer until the slides come back." }
+        if (state.message.isNotBlank()) {
+            dl {
+                dt { +"Message" }
+                dd { attributes["data-user-text"] = ""; +state.message }
             }
-            if (triggers.isNotEmpty()) {
-                ul {
-                    triggers.forEach { trigger ->
-                        li {
-                            when (trigger) {
-                                is SuccessfulTriggerRow -> +"${trigger.description} — done"
-                                is FailedTriggerRow -> +"${trigger.description} — FAILED: ${trigger.error}"
-                                is PendingTriggerRow ->
-                                    +"${trigger.description} — ${if (trigger.enabled) "pending" else "cancelled"}"
-                            }
-                        }
-                    }
-                }
+        }
+        if (triggers.isNotEmpty()) {
+            section {
+                attributes["aria-labelledby"] = "ended-title"
+                h2 { id = "ended-title"; +"When it ended" }
+                dsTriggers(triggers, back = "/admin/screen/timer")
             }
-            buttonGroup {
-                postButton("/admin/screen/timer/dismiss") { +"Back to slides" }
-                // A close-submitting timer usually means the compo runs next: offer a
-                // shortcut to its slide runner.
+        }
+        form(action = "/admin/screen/timer/dismiss", method = FormMethod.post) {
+            div {
+                button(type = ButtonType.submit, classes = "primary") { +"Back to the slides" }
+                // A timer that closed submitting usually means the compo runs next
                 closedCompos(triggers, compos).forEach { compo ->
-                    a(href = "/admin/compos/${compo.id}/run") {
-                        role = "button"
-                        +"Run ${compo.displayName} slides"
+                    a(href = "/admin/compos/${compo.id}/run", classes = "button") {
+                        attributes["data-user-text"] = ""
+                        +"${compo.displayName} entry slides"
                     }
                 }
             }
         }
+    }
+
+    fun renderStop() = DsPage("Stop the timer?", task = true) {
+        h1 { +"Stop the timer?" }
+        stopQuestion(inDialog = false)
+    }
+
+    private fun FlowContent.stopQuestion(inDialog: Boolean) {
+        p { +"Its end actions won’t run, and the slides come back on the screen." }
+        form(action = "/admin/screen/timer/stop", method = FormMethod.post) {
+            div {
+                button(type = ButtonType.submit, classes = "destructive") { +"Stop timer" }
+                if (inDialog) button(type = ButtonType.button) { attributes["data-ds-dialog-close"] = ""; +"Keep running" }
+                else a(href = "/admin/screen/timer", classes = "button") { +"Keep running" }
+            }
+        }
+    }
+
+    /** A length as HTML writes a duration, such as PT4M30S. */
+    private fun duration(ms: Long): String {
+        val total = (ms.coerceAtLeast(0) + 999) / 1000
+        val hours = total / 3600
+        val minutes = (total % 3600) / 60
+        val seconds = total % 60
+        return "PT" + (if (hours > 0) "${hours}H" else "") + (if (minutes > 0) "${minutes}M" else "") + "${seconds}S"
     }
 
     private fun closedCompos(triggers: List<TriggerRow>, compos: List<Compo>): List<Compo> =

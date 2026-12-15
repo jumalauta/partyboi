@@ -40,9 +40,16 @@ object VisualApp {
     /** Saturday evening, during the panel, between the intro compo and the PC demo deadline. */
     val now: Instant = LocalDateTime(2026, 7, 25, 20, 40).toInstant(zone)
 
+    /**
+     * How far a screen has moved the clock on, to show what only time brings, such as a timer that has ended. The
+     * screen's after puts it back.
+     */
+    @Volatile
+    var ahead: kotlin.time.Duration = kotlin.time.Duration.ZERO
+
     /** The app's clock (AppServices.clock): it never moves, so countdowns and "now" read the same on every run. */
     val clock = object : Clock {
-        override fun now(): Instant = VisualApp.now
+        override fun now(): Instant = VisualApp.now + ahead
     }
 
     /** The app's services. Starts the app on first use. */

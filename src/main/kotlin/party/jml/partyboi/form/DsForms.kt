@@ -1,9 +1,11 @@
 package party.jml.partyboi.form
 
 import io.ktor.util.logging.*
+import kotlinx.datetime.LocalDate
 import kotlinx.html.*
 import party.jml.partyboi.data.UserError
 import party.jml.partyboi.data.randomShortId
+import party.jml.partyboi.system.displayDate
 import party.jml.partyboi.templates.dsIcon
 import party.jml.partyboi.validation.Validateable
 
@@ -32,6 +34,7 @@ fun <T : Validateable<T>> FlowContent.dsForm(
     errorSummary: String,
     options: Map<String, List<DropdownOptionSupport>> = emptyMap(),
     autocomplete: Map<String, String> = emptyMap(),
+    dayOptions: Map<String, List<LocalDate>> = emptyMap(),
     formId: String? = null,
     submitButton: (DIV.() -> Unit)? = null,
     actions: (DIV.() -> Unit)? = null,
@@ -42,7 +45,11 @@ fun <T : Validateable<T>> FlowContent.dsForm(
         formId?.let { id = it }
         attributes["novalidate"] = ""
         dsErrorSummary(form, errorSummary, idPrefix)
-        form.forEach { data -> dsField(data, options[data.key], autocomplete[data.key] ?: "off", idPrefix) }
+        form.forEach { data ->
+            val days = dayOptions[data.key]
+            if (days != null) dsDayTime(data, days, "$idPrefix${data.key}")
+            else dsField(data, options[data.key], autocomplete[data.key] ?: "off", idPrefix)
+        }
         // Fields the form lays out itself, such as a group of choices, after the ones it describes
         more?.invoke(this)
         div {
@@ -163,6 +170,9 @@ fun FlowContent.dsField(data: Form.FieldData, options: List<DropdownOptionSuppor
                         attributes["inputmode"] = "numeric"
                         // Width is an instruction: a number takes a short box.
                         attributes["size"] = "5"
+                    } else if (data.type == InputType.dateTime) {
+                        // A moment with no list of days: the browser's own box for a date and a time
+                        type = InputType.dateTimeLocal
                     } else {
                         type = if (data.presentation == FieldPresentation.secret) InputType.password else data.type
                         // A web address is long: its box fills the row, so the answer shows whole
@@ -172,6 +182,50 @@ fun FlowContent.dsField(data: Form.FieldData, options: List<DropdownOptionSuppor
                     attributes["autocomplete"] = autocomplete
                     data.suggestedValue?.let { attributes["data-suggested-value"] = it }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * A moment on one of a few days, such as when an event starts: one question, in a fieldset whose legend is the
+ * question. The day is a select of the party's days, the time the browser's own time box beside it (the design
+ * system's "Dates and times"). Both share the field's name, and the server joins them. The select carries the
+ * field's id, so the error summary's link lands on the question. An empty value, such as an unset end time,
+ * selects the suggested day.
+ */
+private fun FlowContent.dsDayTime(data: Form.FieldData, days: List<LocalDate>, key: String) {
+    val selectedDay = data.value.substringBefore('T').ifEmpty { data.suggestedValue?.substringBefore('T') ?: "" }
+    val describedBy = listOfNotNull(data.description?.let { "$key-hint" }, data.error?.let { "$key-error" }).joinToString(" ")
+    fun CommonAttributeGroupFacade.common() {
+        if (describedBy.isNotEmpty()) attributes["aria-describedby"] = describedBy
+        if (data.error != null) attributes["aria-invalid"] = "true"
+    }
+    fieldSet(classes = "row") {
+        legend { +data.label }
+        data.description?.let { small { id = "$key-hint"; +it } }
+        data.error?.let { dsFieldError(key, it) }
+        div {
+            label { htmlFor = key; +"Day" }
+            select {
+                id = key
+                name = data.key
+                common()
+                days.forEach { day ->
+                    option {
+                        value = day.toString()
+                        selected = day.toString() == selectedDay
+                        +day.displayDate()
+                    }
+                }
+            }
+        }
+        div {
+            label { htmlFor = "$key-time"; +"Time" }
+            input(type = InputType.time, name = data.key) {
+                id = "$key-time"
+                common()
+                value = if (data.value.contains('T')) data.value.substringAfter('T').take(5) else ""
             }
         }
     }

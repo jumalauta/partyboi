@@ -33,6 +33,12 @@ data class DsPage(
     private var theme = Theme.Default
     private var messages: List<Message> = emptyList()
     private var deviceTheme = "device"
+    private var screenViews: List<NavItem> = emptyList()
+
+    /** The info screen's views for an admin's navigation, from the slide sets there are now. */
+    fun setScreenViews(views: List<NavItem>) {
+        screenViews = views
+    }
 
     /** The theme this device keeps, from the ds-theme cookie: "light", "dark", or anything else for the device's. */
     fun setDeviceTheme(value: String?) {
@@ -70,7 +76,7 @@ data class DsPage(
             }
             body(classes = "shell") {
                 a(href = "#main") { +"Skip to content" }
-                val groups = if (user?.isAdmin == true) Navigation.adminGroups else emptyList()
+                val groups = if (user?.isAdmin == true) Navigation.adminGroups(screenViews) else emptyList()
                 header {
                     if (groups.isNotEmpty()) {
                         // More than five destinations: below 840 px this opens the whole navigation as a panel
@@ -135,7 +141,7 @@ private fun FlowContent.navigation(user: User?, path: String, groups: List<Pair<
         }
         navList(items, current)
         groups.forEach { (label, groupItems) ->
-            val headingId = "nav-${label.lowercase()}"
+            val headingId = "nav-" + label.lowercase().replace(Regex("[^a-z0-9]+"), "-")
             h2 {
                 id = headingId
                 +label

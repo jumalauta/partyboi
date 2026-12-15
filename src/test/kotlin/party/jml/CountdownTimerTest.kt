@@ -50,7 +50,7 @@ class CountdownTimerTest : PartyboiTester {
 
         it.get("/admin/screen/timer", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("h1") { text.toBe("Countdown timer") }
+            findFirst("h1") { text.toBe("Timer") }
         }
         assertEquals(TimerPhase.IDLE, app!!.countdown.currentState().phase)
 

@@ -15,6 +15,7 @@ import party.jml.partyboi.signals.SignalType
 import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.templates.components.dsPreview
 import party.jml.partyboi.templates.dsIcon
+import party.jml.partyboi.templates.reorderHandle
 import java.util.*
 import kotlin.math.roundToInt
 
@@ -516,40 +517,6 @@ object AdminEditCompoPage {
      * The design system's reorder handle for one item: its id in the order form, the handle, and the menu of moves
      * the handle opens. The moves are the form's submit buttons, so they work with scripts off.
      */
-    private fun FlowContent.reorderHandle(form: String, itemId: UUID, name: String, index: Int, count: Int) {
-        hiddenInput(name = "order") {
-            attributes["form"] = form
-            value = itemId.toString()
-        }
-        button(type = ButtonType.button) {
-            id = "handle-$itemId"
-            attributes["aria-label"] = "Move $name"
-            attributes["aria-haspopup"] = "menu"
-            attributes["aria-controls"] = "move-$itemId"
-            attributes["popovertarget"] = "move-$itemId"
-            attributes["data-ds-reorder-handle"] = ""
-            dsIcon("grip-vertical")
-        }
-        div {
-            id = "move-$itemId"
-            attributes["role"] = "menu"
-            attributes["aria-label"] = "Move $name"
-            attributes["popover"] = "manual"
-            listOf("up" to "Move up", "down" to "Move down", "first" to "Move to the top", "last" to "Move to the bottom")
-                .forEach { (move, words) ->
-                    button(type = ButtonType.submit) {
-                        attributes["form"] = form
-                        attributes["role"] = "menuitem"
-                        attributes["name"] = move
-                        attributes["value"] = itemId.toString()
-                        val atEnd = if (move == "up" || move == "first") index == 0 else index == count - 1
-                        if (atEnd) attributes["aria-disabled"] = "true"
-                        +words
-                    }
-                }
-        }
-    }
-
     /** Minutes and seconds, such as 3:05, as a length is typed. */
     private fun length(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 

@@ -10,27 +10,22 @@ import io.ktor.server.request.*
 import io.ktor.server.routing.*
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
-import kotlinx.serialization.Serializable
 import party.jml.partyboi.AppServices
-import party.jml.partyboi.auth.adminApiRouting
 import party.jml.partyboi.auth.adminRouting
 import party.jml.partyboi.auth.userSession
 import party.jml.partyboi.data.ValidationError
-import party.jml.partyboi.data.apiRespond
-import party.jml.partyboi.data.jsonRespond
-import party.jml.partyboi.data.parameterInt
+import party.jml.partyboi.templates.respondToForm
+import party.jml.partyboi.messages.MessageType
+import party.jml.partyboi.data.Notice
 import party.jml.partyboi.data.parameterUUID
 import party.jml.partyboi.data.processForm
-import party.jml.partyboi.data.switchApiUuid
 import party.jml.partyboi.form.Form
 import party.jml.partyboi.schedule.Event
 import party.jml.partyboi.schedule.NewEvent
 import party.jml.partyboi.schedule.ValidateableEvent
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.system.toDate
-import party.jml.partyboi.system.toLocalTimeString
 import party.jml.partyboi.system.withTimeOfDay
 import party.jml.partyboi.templates.Redirection
 import party.jml.partyboi.templates.respondEither
@@ -38,19 +33,11 @@ import party.jml.partyboi.triggers.NewScheduledTrigger
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
 
-@Serializable
+// The info screen's admin still sends one value at a time. It goes when that page moves.
+@kotlinx.serialization.Serializable
 data class ValueUpdate(val value: String)
 
-@Serializable
-data class CreatedEvent(val id: String)
-
-// New times of a nudged event, as local time-of-day strings matching the inline
-// time cells, so the client can update the row in place without a reload.
-@Serializable
-data class NudgedTimes(val startTime: String, val endTime: String?)
-
-// Validate only the start/end ordering of an event (not other field constraints like a
-// required name), so inline time edits work on a not-yet-named scaffold row.
+// Validate only the start/end ordering of an event, not its other fields, which a row checks itself.
 private fun Event.assertTimeOrder(): AppResult<Unit> =
     validationErrors().flattenOption().toNonEmptyListOrNull()
         ?.let { ValidationError(it).left() }
@@ -75,13 +62,12 @@ fun Application.configureAdminScheduleRouting(app: AppServices) {
         return mapOf("startTime" to startDays, "endTime" to endDays)
     }
 
-    suspend fun renderSchedulesPage(newEventForm: Form<NewEvent>? = null, timeZone: TimeZone) = either {
+    suspend fun renderSchedulesPage(newEventForm: Form<NewEvent>? = null) = either {
         val events = app.events.getAll().bind()
         val form = newEventForm ?: Form(NewEvent::class, NewEvent.make(events, app), true)
         AdminSchedulePage.render(
             newEventForm = form,
             events = events,
-            timeZone = timeZone,
             dayOptions = eventFormDayOptions(events, form.data),
         )
     }
@@ -112,7 +98,7 @@ fun Application.configureAdminScheduleRouting(app: AppServices) {
         fun redirectionToEvent(id: UUID) = Redirection("/admin/schedule/events/$id")
 
         get("/admin/schedule") {
-            call.respondEither { renderSchedulesPage(timeZone = app.time.timeZone.get().getOrNull()!!).bind() }
+            call.respondEither { renderSchedulesPage().bind() }
         }
 
         post("/admin/schedule/events") {
@@ -122,12 +108,7 @@ fun Application.configureAdminScheduleRouting(app: AppServices) {
                     app.screen.syncScheduleSlides().bind()
                     redirectionToSchedules
                 },
-                {
-                    renderSchedulesPage(
-                        newEventForm = it,
-                        timeZone = app.time.timeZone.get().getOrNull()!!
-                    ).bind()
-                }
+                { renderSchedulesPage(newEventForm = it).bind() }
             )
         }
 
@@ -146,6 +127,71 @@ fun Application.configureAdminScheduleRouting(app: AppServices) {
             )
         }
 
+        // An event's row in the schedule: its times, its name and whether it is shown. Sent by autosave as soon as
+        // a field changes, or by the row's Save button with scripts off. A time is a time of day on the event's own
+        // date, so a row can't move an event to another day by accident: the event's page does that.
+        post("/admin/schedule/events/{id}/row") {
+            val eventId = call.parameterUUID("id")
+            val params = call.receiveParameters()
+            var back = "/admin/schedule"
+            val result = either {
+                val event = app.events.get(eventId.bind()).bind()
+                back = "/admin/schedule#event-${event.id}"
+                val name = params["name"]?.trim() ?: event.name
+                if (name.isEmpty()) raise(Notice("Give the event a name"))
+                val start = params["startTime"]?.takeIf { it.isNotBlank() }
+                    ?: raise(Notice("Give the event a start time"))
+                val startTime = event.startTime.withTimeOfDay(start.take(5))
+                val endTime = params["endTime"]?.takeIf { it.isNotBlank() }
+                    ?.let { (event.endTime ?: startTime).withTimeOfDay(it.take(5)) }
+                val visible = params["visible"] != null
+                val changed = event.copy(name = name, startTime = startTime, endTime = endTime, visible = visible)
+                changed.assertTimeOrder().mapLeft { Notice("An event can’t end before it starts") }.bind()
+                if (name != event.name) app.events.setName(event.id, name).bind()
+                if (startTime != event.startTime) app.events.setStartTime(event.id, startTime).bind()
+                if (endTime != event.endTime) app.events.setEndTime(event.id, endTime).bind()
+                if (visible != event.visible) app.events.setVisible(event.id, visible).bind()
+                app.screen.syncScheduleSlides().bind()
+                "$name saved"
+            }
+            call.respondToForm(app, result, back)
+        }
+
+        // Running late: the event and every later one move by the same number of minutes
+        get("/admin/schedule/events/{id}/shift") {
+            call.respondEither { AdminSchedulePage.renderShift(app.events.get(call.parameterUUID("id").bind()).bind()) }
+        }
+
+        post("/admin/schedule/events/{id}/shift") {
+            val eventId = call.parameterUUID("id")
+            val params = call.receiveParameters()
+            val result = either {
+                val event = app.events.get(eventId.bind()).bind()
+                val minutes = params["minutes"]?.trim()?.toIntOrNull()?.takeIf { it in 1..1440 }
+                    ?: raise(Notice("Write the minutes as a whole number from 1 to 1440"))
+                val earlier = params["direction"] == "earlier"
+                app.events.shiftFrom(event.startTime, (if (earlier) -minutes else minutes).minutes).bind()
+                app.screen.syncScheduleSlides().bind()
+                "${AdminSchedulePage.rowName(event).replaceFirstChar { it.uppercase() }} and later events moved $minutes minutes ${if (earlier) "earlier" else "later"}"
+            }
+            call.respondToForm(app, result, "/admin/schedule", refused = "Not moved")
+        }
+
+        get("/admin/schedule/events/{id}/delete") {
+            call.respondEither { AdminSchedulePage.renderDelete(app.events.get(call.parameterUUID("id").bind()).bind()) }
+        }
+
+        post("/admin/schedule/events/{id}/delete") {
+            call.respondEither {
+                val user = call.userSession(app).bind()
+                val event = app.events.get(call.parameterUUID("id").bind()).bind()
+                app.events.delete(event.id).bind()
+                app.screen.syncScheduleSlides().bind()
+                app.messages.sendMessage(user.id, MessageType.SUCCESS, "${AdminSchedulePage.rowName(event).replaceFirstChar { it.uppercase() }} deleted").bind()
+                redirectionToSchedules
+            }
+        }
+
         post("/admin/schedule/triggers") {
             call.processForm<NewScheduledTrigger>(
                 { t -> app.triggers.add(t.signal(), t.toAction()).map { redirectionToEvent(t.eventId) }.bind() },
@@ -153,110 +199,18 @@ fun Application.configureAdminScheduleRouting(app: AppServices) {
             )
         }
 
-    }
-
-    adminApiRouting {
-        delete("/admin/schedule/events/{id}") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val eventId = call.parameterUUID("id").bind()
-                app.events.delete(eventId).bind()
-                app.screen.syncScheduleSlides().bind()
+        // A trigger turned on or off, from the triggers table of an event, a slide or the timer. Sent by autosave
+        // as soon as its tick box changes, or by its Save button with scripts off.
+        post("/admin/triggers/{id}/enabled") {
+            val triggerId = call.parameterUUID("id")
+            val params = call.receiveParameters()
+            val back = params["back"]?.takeIf { it.startsWith("/admin/") && !it.startsWith("//") } ?: "/admin"
+            val result = either {
+                val enabled = params["enabled"] != null
+                app.triggers.setEnabled(triggerId.bind(), enabled).bind()
+                if (enabled) "Trigger turned on" else "Trigger turned off"
             }
-        }
-
-        // Scaffold a blank event row (empty name, start time following the last event)
-        // for keyboard-driven entry; returns its id so the client can focus the new row.
-        post("/admin/schedule/events/new") {
-            call.jsonRespond {
-                call.userSession(app).bind()
-                val events = app.events.getAll().bind()
-                val created = app.events.add(NewEvent.make(events, app)).bind()
-                app.screen.syncScheduleSlides().bind()
-                CreatedEvent(created.id.toString())
-            }
-        }
-
-        // Inline editing: each editable cell PUTs its single value.
-        put("/admin/schedule/events/{id}/name") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val id = call.parameterUUID("id").bind()
-                val value = call.receive<ValueUpdate>().value
-                app.events.setName(id, value).bind()
-            }
-        }
-
-        // Inline time edits are time-only: combine the submitted time of day with the
-        // event's existing date so the date can't be changed here by accident. Only the
-        // start/end ordering is validated (not e.g. the name, which may still be blank
-        // on a freshly scaffolded row being filled in).
-        put("/admin/schedule/events/{id}/startTime") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val id = call.parameterUUID("id").bind()
-                val time = call.receive<ValueUpdate>().value
-                val event = app.events.get(id).bind()
-                val startTime = event.startTime.withTimeOfDay(time)
-                event.copy(startTime = startTime).assertTimeOrder().bind()
-                app.events.setStartTime(id, startTime).bind()
-            }
-        }
-
-        put("/admin/schedule/events/{id}/endTime") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val id = call.parameterUUID("id").bind()
-                val raw = call.receive<ValueUpdate>().value
-                val event = app.events.get(id).bind()
-                val endTime = if (raw.isBlank()) null else (event.endTime ?: event.startTime).withTimeOfDay(raw)
-                event.copy(endTime = endTime).assertTimeOrder().bind()
-                app.events.setEndTime(id, endTime).bind()
-            }
-        }
-
-        // Toggling visibility changes which dates have a public event, so re-sync the
-        // schedule slides (hiding the last public event on a date removes its slide).
-        put("/admin/schedule/events/{id}/setVisible/{state}") {
-            call.switchApiUuid { id, state ->
-                either {
-                    app.events.setVisible(id, state).bind()
-                    app.screen.syncScheduleSlides().bind()
-                }
-            }
-        }
-
-        // Bump a single event by N minutes, preserving its duration. Returns the new
-        // times so the client updates the row in place; the list re-sorts only on the
-        // next full reload, keeping rows from jumping under the cursor mid-interaction.
-        put("/admin/schedule/events/{id}/nudge/{minutes}") {
-            call.jsonRespond {
-                call.userSession(app).bind()
-                val id = call.parameterUUID("id").bind()
-                val minutes = call.parameterInt("minutes").bind()
-                val updated = app.events.nudge(id, minutes.minutes).bind()
-                app.screen.syncScheduleSlides().bind()
-                NudgedTimes(
-                    startTime = updated.startTime.toLocalTimeString(),
-                    endTime = updated.endTime?.toLocalTimeString(),
-                )
-            }
-        }
-
-        // "Running late": shift the given event and every later one by N minutes.
-        put("/admin/schedule/shift/{id}/{minutes}") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val id = call.parameterUUID("id").bind()
-                val minutes = call.parameterInt("minutes").bind()
-                val event = app.events.get(id).bind()
-                app.events.shiftFrom(event.startTime, minutes.minutes).bind()
-                app.screen.syncScheduleSlides().bind()
-            }
-        }
-
-        put("/admin/schedule/triggers/{id}/setEnabled/{state}") {
-            call.switchApiUuid { id, state -> app.triggers.setEnabled(id, state) }
+            call.respondToForm(app, result, back)
         }
     }
 }

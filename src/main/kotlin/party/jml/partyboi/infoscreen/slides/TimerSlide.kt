@@ -48,7 +48,7 @@ data class TimerSlide(
     override fun getForm(): Form<TimerSlide> = Form(TimerSlide::class, this, true)
     override fun toJson(): String = Json.encodeToString(this)
     override fun getName(): String = "Countdown timer"
-    override fun getType(): SlideType = SlideType("stopwatch", "Countdown timer")
+    override fun getType(): SlideType = SlideType("hourglass", "Timer slide")
 
     // Server-rendered fallback shown until (and in case) the client script kicks in.
     private fun initialDisplay(nowMs: Long): String {

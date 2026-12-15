@@ -233,12 +233,12 @@ interface ValidateableEvent<T : Validateable<T>> : Validateable<T> {
 }
 
 data class NewEvent(
-    @Label("Event name")
+    @Label("Name")
     @NotEmpty
     val name: String,
-    @Label("Start time and date")
+    @Label("Starts")
     override val startTime: Instant,
-    @Label("End time and date")
+    @Label("Ends")
     override val endTime: Instant? = null,
     @Label("Show in public schedule")
     val visible: Boolean,
@@ -271,12 +271,12 @@ data class Event(
     @Field(presentation = FieldPresentation.hidden)
     @Serializable(with = UUIDSerializer::class)
     val id: UUID,
-    @Label("Event name")
+    @Label("Name")
     @NotEmpty
     val name: String,
-    @Label("Start time and date")
+    @Label("Starts")
     override val startTime: Instant,
-    @Label("End time and date")
+    @Label("Ends")
     override val endTime: Instant?,
     @Label("Show in public schedule")
     val visible: Boolean,

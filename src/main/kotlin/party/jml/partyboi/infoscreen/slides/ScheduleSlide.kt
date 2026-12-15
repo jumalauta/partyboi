@@ -62,7 +62,7 @@ data class ScheduleSlide(
     override fun getForm(): Form<ScheduleSlide> = Form(ScheduleSlide::class, this, true)
     override fun toJson(): String = Json.encodeToString(this)
     override fun getName(): String = date?.let { "Schedule: $it" } ?: "Schedule"
-    override fun getType(): SlideType = SlideType("calendar", "Schedule")
+    override fun getType(): SlideType = SlideType("calendar", "Schedule slide")
 
     companion object {
         val SplitDateAt: LocalTime = LocalTime(6, 0)

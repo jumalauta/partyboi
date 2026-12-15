@@ -350,65 +350,105 @@ object Screens {
                 askToDelete("main a[data-ds-dialog^='delete-result']")
             })
             // The pages that run a compo on the big screen move with the screen's own admin, which shares their preview
-            add(Screen("admin-compo-run", Who.ADMIN, pathOf = { compo("Combined intro") + "/run" }))
-            add(Screen("admin-compo-run-results", Who.ADMIN, pathOf = { compo("Pixel graphics") + "/run-results" }))
+            add(Screen("admin-compo-run", Who.ADMIN, enforced = true, pathOf = { compo("Combined intro") + "/run" }))
+            add(Screen("admin-compo-run-results", Who.ADMIN, enforced = true, pathOf = { compo("Pixel graphics") + "/run-results" }))
 
             // ------------------------------------------------------------------ admin: schedule
-            add(Screen("admin-schedule", Who.ADMIN, "/admin/schedule"))
-            add(Screen("admin-schedule-refused", Who.ADMIN, "/admin/schedule") {
-                sendInPlace("form[action='/admin/schedule/events']", "form[action='/admin/schedule/events'] .error")
+            add(Screen("admin-schedule", Who.ADMIN, "/admin/schedule", enforced = true))
+            add(Screen("admin-schedule-refused", Who.ADMIN, "/admin/schedule", enforced = true) {
+                fill("form[action='/admin/schedule/events'] input[name=name]", "")
+                send("form[action='/admin/schedule/events']")
             })
-            add(Screen("admin-schedule-delete", Who.ADMIN, "/admin/schedule") { askToDelete("main button:has(.fa-trash-can)") })
-            add(Screen("admin-event", Who.ADMIN, pathOf = { "/admin/schedule/events/${c.events.getValue("Pixel graphics compo")}" }))
-            add(Screen("admin-event-failed-trigger", Who.ADMIN, pathOf = { "/admin/schedule/events/${c.events.getValue("Pixel graphics voting closes")}" }))
-            add(Screen("admin-event-pending-trigger", Who.ADMIN, pathOf = { "/admin/schedule/events/${c.events.getValue("Voting closes")}" }))
+            add(Screen("admin-schedule-menu", Who.ADMIN, "/admin/schedule", enforced = true) {
+                press("main button[aria-controls^='event-menu-']")
+            })
+            add(Screen("admin-schedule-shift", Who.ADMIN, "/admin/schedule", enforced = true) {
+                press("main button[aria-controls^='event-menu-']")
+                press("[role=menu]:popover-open a[data-ds-dialog^='shift-event']")
+            })
+            add(Screen("admin-schedule-delete", Who.ADMIN, "/admin/schedule", enforced = true) {
+                press("main button[aria-controls^='event-menu-']")
+                askToDelete("[role=menu]:popover-open a[data-ds-dialog^='delete-event']")
+            })
+            add(Screen("admin-event", Who.ADMIN, enforced = true, pathOf = { "/admin/schedule/events/${c.events.getValue("Pixel graphics compo")}" }))
+            add(Screen("admin-event-failed-trigger", Who.ADMIN, enforced = true, pathOf = { "/admin/schedule/events/${c.events.getValue("Pixel graphics voting closes")}" }))
+            add(Screen("admin-event-pending-trigger", Who.ADMIN, enforced = true, pathOf = { "/admin/schedule/events/${c.events.getValue("Voting closes")}" }))
 
             // ------------------------------------------------------------------ admin: info screen
-            add(Screen("admin-screen", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}"))
-            add(Screen("admin-screen-running", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}",
+            add(Screen("admin-screen", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}", enforced = true))
+            add(Screen("admin-screen-running", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}", enforced = true,
                 before = { screen.startSlideSet(SlideSetRow.DEFAULT).get() }, after = { resetScreen() }))
-            add(Screen("admin-screen-add-menu", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}") {
-                press("main details.dropdown > summary"); page.waitForSelector("main details.dropdown[open]")
+            add(Screen("admin-screen-add-menu", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}", enforced = true) {
+                press("main button[aria-controls='add-slide']")
             })
-            add(Screen("admin-screen-delete-slide", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}") { askToDelete("#reload-section button:has(.fa-trash-can)") })
-            add(Screen("admin-screen-sponsors", Who.ADMIN, "/admin/screen/sponsors"))
-            add(Screen("admin-screen-adhoc", Who.ADMIN, "/admin/screen/adhoc"))
-            add(Screen("admin-screen-compos", Who.ADMIN, "/admin/screen/compos"))
-            add(Screen("admin-screen-new-set", Who.ADMIN, "/admin/screen/new"))
-            add(Screen("admin-screen-new-set-refused", Who.ADMIN, "/admin/screen/new") { send("form[action='/admin/screen/new']") })
-            add(Screen("admin-slide-text", Who.ADMIN, pathOf = { "/admin/screen/default/${c.slides.getValue("Welcome to Harbour Lights 2026")}" }))
-            add(Screen("admin-slide-qr", Who.ADMIN, pathOf = { "/admin/screen/default/${c.slides.getValue("Vote from your phone")}" }))
-            add(Screen("admin-slide-image", Who.ADMIN, pathOf = {
+            add(Screen("admin-screen-move-menu", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}", enforced = true) {
+                press("main [data-ds-reorder-handle]")
+            })
+            add(Screen("admin-screen-slide-menu", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}", enforced = true) {
+                press("main tbody tr:nth-child(2) button[aria-controls^='slide-menu']")
+            })
+            add(Screen("admin-screen-delete-slide", Who.ADMIN, "/admin/screen/${SlideSetRow.DEFAULT}", enforced = true) {
+                press("main tbody tr:nth-child(2) button[aria-controls^='slide-menu']")
+                askToDelete("[role=menu]:popover-open a[data-ds-dialog^='delete-slide']")
+            })
+            add(Screen("admin-screen-sponsors", Who.ADMIN, "/admin/screen/sponsors", enforced = true))
+            add(Screen("admin-screen-set-menu", Who.ADMIN, "/admin/screen/sponsors", enforced = true) {
+                press("main button[aria-controls='set-menu']")
+            })
+            add(Screen("admin-screen-delete-set", Who.ADMIN, "/admin/screen/sponsors", enforced = true) {
+                press("main button[aria-controls='set-menu']")
+                askToDelete("[role=menu]:popover-open a[data-ds-dialog='delete-set']")
+            })
+            add(Screen("admin-screen-adhoc", Who.ADMIN, "/admin/screen/adhoc", enforced = true))
+            add(Screen("admin-screen-compos", Who.ADMIN, "/admin/screen/compos", enforced = true))
+            add(Screen("admin-screen-new-set", Who.ADMIN, "/admin/screen/new", enforced = true))
+            add(Screen("admin-screen-new-set-refused", Who.ADMIN, "/admin/screen/new", enforced = true) { send("form[action='/admin/screen/new']") })
+            add(Screen("admin-slide-text", Who.ADMIN, enforced = true, pathOf = { "/admin/screen/default/${c.slides.getValue("Welcome to Harbour Lights 2026")}" }))
+            add(Screen("admin-slide-qr", Who.ADMIN, enforced = true, pathOf = { "/admin/screen/default/${c.slides.getValue("Vote from your phone")}" }))
+            add(Screen("admin-slide-image", Who.ADMIN, enforced = true, pathOf = {
                 "/admin/screen/sponsors/${c.slides.entries.first { it.key.contains("byte-bakery", ignoreCase = true) || it.key.contains("Byte bakery", ignoreCase = true) }.value}"
             }))
-            add(Screen("admin-slide-new-text", Who.ADMIN, "/admin/screen/default/new/textslide"))
+            add(Screen("admin-slide-new-text", Who.ADMIN, "/admin/screen/default/new/textslide", enforced = true))
             // A slide has no required field, so a new one is never refused: the state after adding one is shown instead
             var slidesBefore = emptySet<java.util.UUID>()
-            add(Screen("admin-slide-added", Who.ADMIN, "/admin/screen/default/new/textslide",
+            add(Screen("admin-slide-added", Who.ADMIN, "/admin/screen/default/new/textslide", enforced = true,
                 before = { slidesBefore = screen.getAllSlides().get().map { it.id }.toSet() },
                 after = { screen.getAllSlides().get().filter { it.id !in slidesBefore }.forEach { screen.delete(it.id).get() } }) {
                 fill("form[action$='/new/textslide'] input[name=title]", "Lost and found")
                 fill("form[action$='/new/textslide'] textarea[name=content]", "A blue backpack with a Commodore sticker was found by the sauna. Ask at the info desk.")
                 send("form[action$='/new/textslide']")
             })
-            add(Screen("admin-slide-new-qr", Who.ADMIN, "/admin/screen/default/new/qrcodeslide"))
-            add(Screen("admin-slide-new-images", Who.ADMIN, "/admin/screen/default/new/imageslide"))
-            add(Screen("admin-timer", Who.ADMIN, "/admin/screen/timer"))
-            add(Screen("admin-timer-refused", Who.ADMIN, "/admin/screen/timer") {
+            add(Screen("admin-slide-new-qr", Who.ADMIN, "/admin/screen/default/new/qrcodeslide", enforced = true))
+            add(Screen("admin-slide-new-qr-refused", Who.ADMIN, "/admin/screen/default/new/qrcodeslide", enforced = true) {
+                send("form[action$='/new/qrcodeslide']")
+            })
+            add(Screen("admin-slide-new-images", Who.ADMIN, "/admin/screen/default/new/imageslide", enforced = true))
+            add(Screen("admin-slide-new-images-picked", Who.ADMIN, "/admin/screen/default/new/imageslide", enforced = true) {
+                press("main tbody input[name=assetImage]")
+            })
+            add(Screen("admin-timer", Who.ADMIN, "/admin/screen/timer", enforced = true))
+            add(Screen("admin-timer-refused", Who.ADMIN, "/admin/screen/timer", enforced = true) {
                 fill("form[action='/admin/screen/timer'] input[name=minutes]", "0"); send("form[action='/admin/screen/timer']")
             })
-            add(Screen("admin-timer-running", Who.ADMIN, "/admin/screen/timer",
+            add(Screen("admin-timer-running", Who.ADMIN, "/admin/screen/timer", enforced = true,
                 before = { countdown.start(25.minutes, "The PC demo compo starts soon. Find a seat in the hall.", emptyList()).get() },
                 after = { stopTimer() }))
-            add(Screen("admin-timer-paused", Who.ADMIN, "/admin/screen/timer",
+            add(Screen("admin-timer-stop", Who.ADMIN, "/admin/screen/timer", enforced = true,
+                before = { countdown.start(25.minutes, "The PC demo compo starts soon.", emptyList()).get() },
+                after = { stopTimer() }) {
+                askToDelete("main a[data-ds-dialog='stop-timer']")
+            })
+            add(Screen("admin-timer-paused", Who.ADMIN, "/admin/screen/timer", enforced = true,
                 before = { countdown.start(25.minutes, "The PC demo compo starts soon.", emptyList()).get(); countdown.pause().get() },
                 after = { stopTimer() }))
-            add(Screen("admin-timer-finished", Who.ADMIN, "/admin/screen/timer",
+            add(Screen("admin-timer-finished", Who.ADMIN, "/admin/screen/timer", enforced = true,
                 before = {
                     countdown.start(1.seconds, "Voting for the intro compo closes now.", emptyList()).get()
+                    // The clock stands still: it moves past the end, and the timer ends when it looks next
+                    VisualApp.ahead = 2.seconds
                     repeat(100) { if (countdown.currentState().phase != TimerPhase.FINISHED) kotlinx.coroutines.delay(100) }
                 },
-                after = { stopTimer() }))
+                after = { VisualApp.ahead = kotlin.time.Duration.ZERO; stopTimer() }))
 
             // ------------------------------------------------------------------ admin: files, logs, sync
             add(Screen("admin-assets", Who.ADMIN, "/admin/assets", enforced = true))

@@ -25,6 +25,8 @@ import party.jml.partyboi.form.Form
 import party.jml.partyboi.signals.Signal
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.templates.Redirection
+import party.jml.partyboi.templates.reorder
+import party.jml.partyboi.templates.reorderedId
 import party.jml.partyboi.templates.respondEither
 import party.jml.partyboi.templates.respondPage
 import party.jml.partyboi.templates.respondToForm
@@ -353,18 +355,13 @@ fun Application.configureAdminComposRouting(app: AppServices) {
             }
         }
 
+        // Stepping through the slides: forms that return to the page. The list says what is on screen.
         post("/admin/compos/{id}/run/next") {
-            call.apiRespond {
-                // TODO: Verify that the compo id matches the current compo
-                app.compoRun.nextCompoStep().bind()
-            }
+            call.respondToStep(app, app.compoRun.nextCompoStep(), "/admin/compos/${call.parameters["id"]}/run")
         }
 
         post("/admin/compos/{id}/run/prev") {
-            call.apiRespond {
-                // TODO: Verify that the compo id matches the current compo
-                app.compoRun.prevCompoStep().bind()
-            }
+            call.respondToStep(app, app.compoRun.prevCompoStep(), "/admin/compos/${call.parameters["id"]}/run")
         }
 
         get("/admin/compos/{id}/run-results") {
@@ -381,15 +378,11 @@ fun Application.configureAdminComposRouting(app: AppServices) {
         }
 
         post("/admin/compos/{id}/run-results/next") {
-            call.apiRespond {
-                app.resultsRun.nextResultsStep().bind()
-            }
+            call.respondToStep(app, app.resultsRun.nextResultsStep(), "/admin/compos/${call.parameters["id"]}/run-results")
         }
 
         post("/admin/compos/{id}/run-results/prev") {
-            call.apiRespond {
-                app.resultsRun.prevResultsStep().bind()
-            }
+            call.respondToStep(app, app.resultsRun.prevResultsStep(), "/admin/compos/${call.parameters["id"]}/run-results")
         }
 
         get("/admin/compos/{id}/download") {
@@ -580,39 +573,8 @@ fun parseLength(text: String?): AppResult<Int?> {
     return ((minutes.toIntOrNull() ?: 0) * 60 + seconds.toInt()).right()
 }
 
-private val MOVES = listOf("up", "down", "first", "last")
-
-private fun uuidOrNull(text: String?): UUID? = text?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-
-/** The item a reorder form's move names, such as up=<id>, sent by its menu with scripts off. */
-private fun reorderedId(params: Parameters): UUID? = MOVES.firstNotNullOfOrNull { uuidOrNull(params[it]) }
-
-/**
- * The order a reorder form asks for: the items' ids as the form lists them, then the move it names, if any, with
- * the words that say where the item went. The form lists every item once. An item added or removed meanwhile
- * means the user moved an old list, so nothing is changed.
- */
-private fun reorder(params: Parameters, current: List<UUID>): AppResult<Pair<List<UUID>, Pair<UUID, String>?>> = either {
-    val order = params.getAll("order").orEmpty().map { uuidOrNull(it) ?: raise(NotFound()) }.toMutableList()
-    if (order.any { it !in current }) raise(NotFound())
-    if (order.size != current.size || order.toSet() != current.toSet()) raise(Notice("Someone changed the list meanwhile"))
-    val move = MOVES.firstNotNullOfOrNull { name -> params[name]?.let { name to (uuidOrNull(it) ?: raise(NotFound())) } }
-    val moved = move?.let { (name, id) ->
-        val at = order.indexOf(id).takeIf { it >= 0 } ?: raise(NotFound())
-        val to = when (name) {
-            "up" -> at - 1
-            "down" -> at + 1
-            "first" -> 0
-            else -> order.lastIndex
-        }.coerceIn(0, order.lastIndex)
-        order.removeAt(at)
-        order.add(to, id)
-        id to when (name) {
-            "up" -> "up"
-            "down" -> "down"
-            "first" -> "to the top"
-            else -> "to the bottom"
-        }
-    }
-    order to moved
+/** A step on the screen: back to the page, which shows it, or the reason it didn't move. */
+private suspend fun ApplicationCall.respondToStep(app: AppServices, result: AppResult<*>, back: String) {
+    if (result.isRight()) respondRedirect(back)
+    else respondToForm(app, result.map { "" }, back, refused = "Not moved")
 }

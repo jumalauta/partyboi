@@ -10,254 +10,401 @@ import party.jml.partyboi.data.nonEmptyString
 import party.jml.partyboi.form.*
 import party.jml.partyboi.infoscreen.*
 import party.jml.partyboi.infoscreen.slides.Slide
-import party.jml.partyboi.templates.Javascript
-import party.jml.partyboi.templates.NavItem
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.*
+import party.jml.partyboi.infoscreen.slides.TextSlide
+import party.jml.partyboi.signals.SignalType
+import party.jml.partyboi.templates.DsPage
+import party.jml.partyboi.templates.dsIcon
+import party.jml.partyboi.templates.reorderHandle
 import party.jml.partyboi.triggers.TriggerRow
+import party.jml.partyboi.triggers.dsTriggers
 
+/**
+ * The info screen's admin: its slide sets, the message shown at once (ad hoc), and the compos' slides. Each view
+ * shows the screen beside it. The views are the navigation's Info screen group.
+ */
 object AdminScreenPage {
-    fun renderAdHocForm(
-        form: Form<*>,
-        slideSets: List<SlideSetRow>,
-    ) = Page(
-        title = "Screen admin",
-        subLinks = generateSubLinks(slideSets),
-    ) {
-        renderWithScreenMonitoring(false) {
-            renderForm(
-                url = "/admin/screen/adhoc",
-                form = form,
-                title = "Ad hoc screen",
-                submitButtonLabel = "Show now"
-            )
+    fun renderAdHocForm(form: Form<*>) = DsPage("Ad hoc") {
+        h1 { +"Ad hoc" }
+        div(classes = "split") {
+            div {
+                p { +"A message shown on the screen at once, in place of the slides." }
+                @Suppress("UNCHECKED_CAST")
+                dsForm(
+                    url = "/admin/screen/adhoc",
+                    form = form as Form<TextSlide>,
+                    submitLabel = "Show now",
+                    errorSummary = "The message can’t be shown yet",
+                )
+            }
+            screenPreview()
         }
     }
 
-    fun renderSlideSetForms(
-        slideSet: String,
+    fun renderSlideSet(
+        set: SlideSetRow,
         screenState: InfoScreenState,
         isRunning: Boolean,
         slides: List<SlideEditData>,
-        slideSets: List<SlideSetRow>,
-    ) = Page(
-        title = "Screen admin",
-        subLinks = generateSubLinks(slideSets)
-    ) {
-        val willHaltAutoRun = slides.find {
-            it.slide is AutoRunHalting && it.slide.haltAutoRun()
-        } != null
-
-        div(classes = "title-row") {
-            val slideSetName = slideSets.find { it.id == slideSet }?.name ?: "Slide set $slideSet"
-            h1 { +slideSetName }
-            div(classes = "title-row-actions") {
-                // Lives outside the reload section on purpose: the section is replaced on
-                // every slide change, which would wipe an in-progress edit of this field.
-                label {
-                    tooltip("How many image slides are shown per rotation round. Empty = all.")
-                    +"Images / round "
-                    input(type = InputType.number) {
-                        min = "0"
-                        style = "width: 5rem; display: inline-block"
-                        value = slideSets.find { it.id == slideSet }?.maxImageSlides?.toString() ?: ""
-                        placeholder = "all"
-                        attributes["data-save-url"] = "/admin/screen/slideset/$slideSet/maxImageSlides"
-                        attributes["aria-label"] = "Image slides per rotation round"
-                    }
-                }
-                a(href = "/admin/screen/new") {
-                    attributes["role"] = "button"
-                    icon("plus")
-                    +" New slide set"
-                }
-                if (slideSet != SlideSetRow.ADHOC && slideSet != SlideSetRow.DEFAULT) {
-                    deleteButton(
-                        url = "/admin/screen/slideset/$slideSet",
-                        confirmation = confirmDelete("slide set", slideSetName, cascade = "all its slides"),
-                        label = "Delete",
-                        redirectUrl = "/admin/screen",
-                        classes = "primary",
-                    )
-                }
+    ) = DsPage(set.name) {
+        val deletable = set.id != SlideSetRow.ADHOC && set.id != SlideSetRow.DEFAULT
+        header {
+            h1 { attributes["data-user-text"] = ""; +set.name }
+            div {
+                addSlideMenu(set)
+                setMenu(set, deletable)
             }
         }
-
-        renderWithScreenMonitoring(true) {
-            reloadSection {
-                nav(classes = "slide-set-toolbar") {
-                    ul {
-                        if (!willHaltAutoRun) {
-                            if (screenState.slideSet != slideSet || !isRunning) {
-                                li {
-                                    val isDisabled = slides.all { !it.visible }
-                                    if (isDisabled) {
-                                        tooltip("Need at least one slide set visible to activate auto run")
-                                    }
-                                    postButton("/admin/screen/${slideSet}/start") {
-                                        disabled = isDisabled
-                                        icon(Icon("play"))
-                                        +" Auto run"
-                                    }
-                                }
-                            }
-                            if (screenState.slideSet == slideSet && isRunning) {
-                                li {
-                                    postButton("/admin/screen/${slideSet}/stop") {
-                                        icon(Icon("pause"))
-                                        +" Pause auto run"
-                                    }
-                                }
-                            }
-                        } else {
-                            li {
-                                postButton("/admin/screen/${slideSet}/next") {
-                                    icon(Icon.next)
-                                    +" Show next slide"
-                                }
-                            }
-                        }
-                    }
-                    ul {
-                        li {
-                            details(classes = "dropdown") {
-                                summary { +"Add slide" }
-                                ul {
-                                    li {
-                                        a(href = "/admin/screen/${slideSet}/new/textslide", classes = "flat-button") {
-                                            icon(Icon("list-ul"))
-                                            +" Text slide"
-                                        }
-                                    }
-                                    li {
-                                        a(href = "/admin/screen/${slideSet}/new/qrcodeslide", classes = "flat-button") {
-                                            icon(Icon("qrcode"))
-                                            +" QR code slide"
-                                        }
-                                    }
-                                    li {
-                                        a(href = "/admin/screen/${slideSet}/new/imageslide", classes = "flat-button") {
-                                            icon(Icon("image"))
-                                            +" Image slides"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                article {
-                    id = "slide-list"
-                    table {
-                        tbody(classes = "sortable") {
-                            attributes.put("data-draggable", "tr")
-                            attributes.put("data-handle", ".handle")
-                            attributes.put("data-callback", "/admin/screen/${slideSet}/runOrder")
-                            slides.forEach { slide ->
-                                tr {
-                                    attributes.put("data-dragid", slide.id.toString())
-                                    if (!slide.readOnly) {
-                                        td(classes = "handle tight") { icon("grip-vertical") }
-                                    } else {
-                                        td(classes = "tight") {}
-                                    }
-                                    td(classes = "tight") {
-                                        if (screenState.id == slide.id) {
-                                            if (isRunning) {
-                                                span { attributes["aria-busy"] = "true" }
-                                            } else {
-                                                icon("tv")
-                                            }
-                                        } else {
-                                            postButton("/admin/screen/${slideSet}/${slide.id}/show") {
-                                                attributes.put("class", "flat-button")
-                                                tooltip("Show on screen")
-                                                icon("play")
-                                            }
-                                        }
-                                    }
-                                    td(classes = "wide") {
-                                        if (slide.slide is NonEditable) {
-                                            tooltip("This slide cannot be edited")
-                                            span(classes = "slide-name") {
-                                                title = slide.getName()
-                                                val type = slide.slide.getType()
-                                                icon(type.icon, type.description)
-                                                +" "
-                                                +slide.getName()
-                                            }
-                                        } else {
-                                            a(href = "/admin/screen/${slideSet}/${slide.id}", classes = "slide-name") {
-                                                title = slide.getName()
-                                                val type = slide.slide.getType()
-                                                icon(type.icon, type.description)
-                                                +" "
-                                                +slide.getName()
-                                            }
-                                        }
-                                    }
-                                    td(classes = "settings") {
-                                        if (!slide.readOnly) {
-                                            toggleButton(
-                                                slide.visible,
-                                                IconSet.visibility,
-                                                "/admin/screen/${slide.id}/setVisible"
-                                            )
-                                            toggleButton(
-                                                slide.showOnInfoPage,
-                                                IconSet.showOnInfoPage,
-                                                "/admin/screen/${slide.id}/showOnInfo"
-                                            )
-                                            deleteButton(
-                                                url = "/admin/screen/${slide.id}",
-                                                tooltipText = "Delete ${slide.getName()}",
-                                                confirmation = confirmDelete("slide", slide.getName())
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+        div(classes = "split") {
+            div {
+                slideList(set, screenState, isRunning, slides)
+                imagesPerRound(set)
+            }
+            screenPreview()
+        }
+        slides.filter { !it.readOnly }.forEach { slide ->
+            dialog {
+                id = "delete-slide-${slide.id}"
+                attributes["aria-labelledby"] = "delete-slide-${slide.id}-title"
+                h2 { id = "delete-slide-${slide.id}-title"; attributes["data-user-text"] = ""; +"Delete ${slide.getName()}?" }
+                deleteSlideQuestion(slide, inDialog = true)
             }
         }
-
-        script(src = BuildInfo.asset("/assets/draggable.min.js")) {}
+        if (deletable) {
+            dialog {
+                id = "delete-set"
+                attributes["aria-labelledby"] = "delete-set-title"
+                h2 { id = "delete-set-title"; attributes["data-user-text"] = ""; +"Delete ${set.name}?" }
+                deleteSetQuestion(set, slides.size, inDialog = true)
+            }
+        }
     }
 
-    fun renderCompoRunnerPage(
-        compos: List<Compo>,
-        slideSets: List<SlideSetRow>,
-    ) = Page(
-        title = "Compo screens",
-        subLinks = generateSubLinks(slideSets)
+    private fun FlowContent.addSlideMenu(set: SlideSetRow) {
+        button(type = ButtonType.button) {
+            attributes["aria-haspopup"] = "menu"
+            attributes["aria-controls"] = "add-slide"
+            attributes["popovertarget"] = "add-slide"
+            dsIcon("plus")
+            +"Add slide"
+        }
+        div {
+            id = "add-slide"
+            attributes["role"] = "menu"
+            attributes["aria-label"] = "Add slide"
+            attributes["popover"] = "manual"
+            a(href = "/admin/screen/${set.id}/new/textslide") { attributes["role"] = "menuitem"; +"Text slide" }
+            a(href = "/admin/screen/${set.id}/new/qrcodeslide") { attributes["role"] = "menuitem"; +"QR code slide" }
+            a(href = "/admin/screen/${set.id}/new/imageslide") { attributes["role"] = "menuitem"; +"Image slides" }
+        }
+    }
+
+    private fun FlowContent.setMenu(set: SlideSetRow, deletable: Boolean) {
+        button(type = ButtonType.button) {
+            attributes["aria-label"] = "More for ${set.name}"
+            attributes["aria-haspopup"] = "menu"
+            attributes["aria-controls"] = "set-menu"
+            attributes["popovertarget"] = "set-menu"
+            dsIcon("dots")
+        }
+        div {
+            id = "set-menu"
+            attributes["role"] = "menu"
+            attributes["aria-label"] = "More for ${set.name}"
+            attributes["popover"] = "manual"
+            a(href = "/admin/screen/new") { attributes["role"] = "menuitem"; +"New slide set" }
+            if (deletable) {
+                a(href = "/admin/screen/slideset/${set.id}/delete") {
+                    attributes["role"] = "menuitem"
+                    attributes["data-ds-dialog"] = "delete-set"
+                    +"Delete slide set"
+                }
+            }
+        }
+    }
+
+    /**
+     * The set's slides in their running order, with what is on the screen now. It refreshes as the screen changes,
+     * quietly: during auto run that is every few seconds.
+     */
+    private fun FlowContent.slideList(
+        set: SlideSetRow,
+        screenState: InfoScreenState,
+        isRunning: Boolean,
+        slides: List<SlideEditData>,
     ) {
-        h1 { +"Compo screens" }
-        article {
-            table {
-                thead {
-                    tr {
-                        th { +"Compo" }
-                        th {}
-                        th {}
+        div(classes = "page") {
+            id = "slides"
+            attributes["data-ds-refresh"] = "/signals/${SignalType.slideShown}"
+            autoRun(set, screenState, isRunning, slides)
+            if (slides.isEmpty()) {
+                p { +"No slides yet. Add one with Add slide." }
+            } else {
+                form(action = "/admin/screen/${set.id}/run-order", method = FormMethod.post) {
+                    id = "run-order"
+                    attributes["hidden"] = ""
+                }
+                div {
+                    attributes["role"] = "region"
+                    attributes["aria-label"] = "Slides"
+                    attributes["tabindex"] = "0"
+                    table(classes = "lead wrap") {
+                        thead {
+                            tr {
+                                th { scope = ThScope.col; span(classes = "visually-hidden") { +"Order" } }
+                                th { scope = ThScope.col; +"Slide" }
+                                th { scope = ThScope.col; +"Shown" }
+                                th { scope = ThScope.col; +"On info page" }
+                                th { scope = ThScope.col; span(classes = "visually-hidden") { +"Actions" } }
+                            }
+                        }
+                        tbody {
+                            attributes["data-ds-reorder"] = "run-order"
+                            slides.forEachIndexed { index, slide ->
+                                slideRow(set, slide, screenState.id == slide.id, index, slides.size)
+                            }
+                        }
                     }
                 }
-                tbody {
-                    compos.forEach { compo ->
+                slides.filter { !it.readOnly }.forEach { slide ->
+                    form(action = "/admin/screen/slides/${slide.id}/state", method = FormMethod.post) {
+                        id = "slide-state-${slide.id}"
+                        attributes["data-ds-autosave"] = "send"
+                        attributes["data-ds-autosave-saved"] = "${slide.getName()} saved."
+                    }
+                }
+                slides.forEach { slide ->
+                    form(action = "/admin/screen/${set.id}/${slide.id}/show", method = FormMethod.post) {
+                        id = "show-${slide.id}"
+                    }
+                }
+            }
+        }
+    }
+
+    private fun TBODY.slideRow(set: SlideSetRow, slide: SlideEditData, onScreen: Boolean, index: Int, count: Int) {
+        val name = slide.getName()
+        val state = "slide-state-${slide.id}"
+        tr {
+            id = "slide-${slide.id}"
+            if (onScreen) attributes["aria-current"] = "true"
+            td { reorderHandle("run-order", slide.id, name, index, count) }
+            th {
+                scope = ThScope.row
+                kindIcon(slide.slide.getType())
+                +" "
+                if (slide.slide is NonEditable) {
+                    span { attributes["data-user-text"] = ""; +name }
+                } else {
+                    a(href = "/admin/screen/${set.id}/${slide.id}") { attributes["data-user-text"] = ""; +name }
+                }
+                if (onScreen) {
+                    +" "
+                    small { +"On screen" }
+                }
+            }
+            if (slide.readOnly) {
+                td { +"–" }
+                td { +"–" }
+            } else {
+                td {
+                    label {
+                        input(type = InputType.checkBox, name = "visible") {
+                            attributes["form"] = state
+                            checked = slide.visible
+                        }
+                        span(classes = "visually-hidden") { +"Show “$name” in auto run" }
+                    }
+                }
+                td {
+                    label {
+                        input(type = InputType.checkBox, name = "showOnInfo") {
+                            attributes["form"] = state
+                            checked = slide.showOnInfoPage
+                        }
+                        span(classes = "visually-hidden") { +"Show “$name” on the info page" }
+                    }
+                }
+            }
+            // Save, for a page without scripts, and the row's menu: one column, so a phone keeps it in view
+            td {
+                if (!slide.readOnly) {
+                    // Sends the tick boxes when scripts are off
+                    button(type = ButtonType.submit) {
+                        attributes["form"] = state
+                        attributes["data-ds-autosave-save"] = ""
+                        +"Save"
+                    }
+                    +" "
+                }
+                if (!onScreen || !slide.readOnly) {
+                    val menu = "slide-menu-${slide.id}"
+                    button(type = ButtonType.button) {
+                        attributes["aria-label"] = "More for $name"
+                        attributes["aria-haspopup"] = "menu"
+                        attributes["aria-controls"] = menu
+                        attributes["popovertarget"] = menu
+                        dsIcon("dots")
+                    }
+                    div {
+                        id = menu
+                        attributes["role"] = "menu"
+                        attributes["aria-label"] = "More for $name"
+                        attributes["popover"] = "manual"
+                        if (!onScreen) {
+                            button(type = ButtonType.submit) {
+                                attributes["role"] = "menuitem"
+                                attributes["form"] = "show-${slide.id}"
+                                +"Show on screen"
+                            }
+                        }
+                        if (!slide.readOnly) {
+                            a(href = "/admin/screen/slides/${slide.id}/delete") {
+                                attributes["role"] = "menuitem"
+                                attributes["data-ds-dialog"] = "delete-slide-${slide.id}"
+                                +"Delete"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** The icon of a kind of slide, named by the kind: a kind icon of the design system's. */
+    private fun FlowOrPhrasingContent.kindIcon(type: SlideType) {
+        svg(classes = "icon kind") {
+            attributes["role"] = "img"
+            attributes["aria-label"] = type.description
+            unsafe { +"""<title>${type.description}</title><use href="${BuildInfo.ds("dist/icons.svg")}#${type.icon}"/>""" }
+        }
+    }
+
+    /**
+     * Auto run shows the set's shown slides in turn. A set of slides that wait for the organiser, such as a compo's
+     * entries, is stepped through by hand instead.
+     */
+    private fun FlowContent.autoRun(set: SlideSetRow, screenState: InfoScreenState, isRunning: Boolean, slides: List<SlideEditData>) {
+        val byHand = slides.any { it.slide is AutoRunHalting && it.slide.haltAutoRun() }
+        val runningHere = isRunning && screenState.slideSet == set.id
+        when {
+            byHand -> {
+                p { +"These slides stay on the screen until the next one is shown." }
+                form(action = "/admin/screen/${set.id}/next", method = FormMethod.post) {
+                    div { button(type = ButtonType.submit, classes = "primary") { dsIcon("player-play"); +"Show next slide" } }
+                }
+            }
+            runningHere -> {
+                p { +"Auto run is on: the shown slides take turns on the screen." }
+                form(action = "/admin/screen/${set.id}/stop", method = FormMethod.post) {
+                    div { button(type = ButtonType.submit) { +"Pause auto run" } }
+                }
+            }
+            slides.isNotEmpty() -> form(action = "/admin/screen/${set.id}/start", method = FormMethod.post) {
+                div { button(type = ButtonType.submit, classes = "primary") { dsIcon("player-play"); +"Start auto run" } }
+            }
+        }
+    }
+
+    private fun FlowContent.imagesPerRound(set: SlideSetRow) {
+        form(action = "/admin/screen/slideset/${set.id}/images", method = FormMethod.post) {
+            attributes["data-ds-autosave"] = "send"
+            attributes["data-ds-autosave-saved"] = "Images per round saved."
+            div {
+                label { htmlFor = "max-images"; +"Images per round" }
+                small { id = "max-images-hint"; +"How many image slides each round of auto run shows. Leave it empty to show them all." }
+                input(type = InputType.text, name = "maxImageSlides") {
+                    id = "max-images"
+                    attributes["inputmode"] = "numeric"
+                    attributes["size"] = "3"
+                    attributes["autocomplete"] = "off"
+                    attributes["aria-describedby"] = "max-images-hint"
+                    value = set.maxImageSlides?.toString() ?: ""
+                }
+            }
+            div { button(type = ButtonType.submit) { attributes["data-ds-autosave-save"] = ""; +"Save" } }
+        }
+    }
+
+    /** The screen as the hall sees it, scaled to the column. Outside any region that refreshes, so it never reloads. */
+    fun FlowContent.screenPreview() {
+        aside {
+            attributes["aria-labelledby"] = "screen-title"
+            h2 { id = "screen-title"; +"On screen" }
+            iframe {
+                src = "/screen"
+                title = "The info screen"
+                attributes["width"] = "1920"
+                attributes["height"] = "1080"
+                attributes["data-ds-scale"] = ""
+            }
+            p { a(href = "/screen", target = "_blank") { +"Open the screen in a new tab" } }
+        }
+    }
+
+    fun renderDeleteSlide(slide: SlideEditData) = DsPage("Delete ${slide.getName()}?", task = true) {
+        h1 { attributes["data-user-text"] = ""; +"Delete ${slide.getName()}?" }
+        deleteSlideQuestion(slide, inDialog = false)
+    }
+
+    private fun FlowContent.deleteSlideQuestion(slide: SlideEditData, inDialog: Boolean) {
+        p { +"This can’t be undone." }
+        form(action = "/admin/screen/slides/${slide.id}/delete", method = FormMethod.post) {
+            div {
+                button(type = ButtonType.submit, classes = "destructive") { +"Delete slide" }
+                keep(inDialog, "Keep slide", "/admin/screen/${slide.slideSet}")
+            }
+        }
+    }
+
+    fun renderDeleteSet(set: SlideSetRow, count: Int) = DsPage("Delete ${set.name}?", task = true) {
+        h1 { attributes["data-user-text"] = ""; +"Delete ${set.name}?" }
+        deleteSetQuestion(set, count, inDialog = false)
+    }
+
+    private fun FlowContent.deleteSetQuestion(set: SlideSetRow, count: Int, inDialog: Boolean) {
+        p {
+            +when (count) {
+                0 -> "This can’t be undone."
+                1 -> "Its slide is deleted with it. This can’t be undone."
+                else -> "Its $count slides are deleted with it. This can’t be undone."
+            }
+        }
+        form(action = "/admin/screen/slideset/${set.id}/delete", method = FormMethod.post) {
+            div {
+                button(type = ButtonType.submit, classes = "destructive") { +"Delete slide set" }
+                keep(inDialog, "Keep slide set", "/admin/screen/${set.id}")
+            }
+        }
+    }
+
+    private fun DIV.keep(inDialog: Boolean, words: String, back: String) {
+        if (inDialog) button(type = ButtonType.button) { attributes["data-ds-dialog-close"] = ""; +words }
+        else a(href = back, classes = "button") { +words }
+    }
+
+    fun renderCompoRunnerPage(compos: List<Compo>) = DsPage("Compo slides") {
+        h1 { +"Compo slides" }
+        if (compos.isEmpty()) {
+            p { +"No compos yet." }
+        } else {
+            div {
+                attributes["role"] = "region"
+                attributes["aria-label"] = "Compos"
+                attributes["tabindex"] = "0"
+                table(classes = "lead") {
+                    thead {
                         tr {
-                            td { +compo.displayName }
-                            td {
-                                a(href = "/admin/compos/${compo.id}/run") {
-                                    icon("image")
-                                    +" Compo slides"
-                                }
-                            }
-                            td {
-                                a(href = "/admin/compos/${compo.id}/run-results") {
-                                    icon("square-poll-horizontal")
-                                    +" Result slides"
-                                }
+                            th { scope = ThScope.col; +"Compo" }
+                            th { scope = ThScope.col; span(classes = "visually-hidden") { +"Entries" } }
+                            th { scope = ThScope.col; span(classes = "visually-hidden") { +"Results" } }
+                        }
+                    }
+                    tbody {
+                        compos.forEach { compo ->
+                            tr {
+                                th { scope = ThScope.row; attributes["data-user-text"] = ""; +compo.displayName }
+                                td { a(href = "/admin/compos/${compo.id}/run") { +"Entry slides" } }
+                                td { a(href = "/admin/compos/${compo.id}/run-results") { +"Result slides" } }
                             }
                         }
                     }
@@ -266,208 +413,209 @@ object AdminScreenPage {
         }
     }
 
-    fun FlowContent.renderWithScreenMonitoring(refreshOnSlideChange: Boolean, block: FlowContent.() -> Unit) {
-        columns({
-            block()
-        }, {
-            div(classes = "screen-preview-container") {
-                iframe(classes = "screen-preview") {
-                    attributes.put("src", "/screen")
-                    attributes.put("width", "1920")
-                    attributes.put("height", "1080")
-                }
-            }
-            a(href = "/screen", target = "_blank") {
-                +"Open in new tab"
-            }
-        })
-        if (refreshOnSlideChange) {
-            script(src = BuildInfo.asset("/assets/refreshOnSlideChange.js")) {}
+    /** "New text slide", "New QR code slide": an initialism keeps its capitals. */
+    private fun newTitle(slide: Slide<*>): String {
+        val kind = slide.getType().description
+        return "New " + if (kind.getOrNull(1)?.isUpperCase() == true) kind else kind.replaceFirstChar { it.lowercase() }
+    }
+
+    fun renderNewSlideForm(set: SlideSetRow, slide: Slide<*>, errors: AppError? = null) =
+        DsPage(newTitle(slide)) {
+            breadcrumb(set)
+            h1 { +newTitle(slide) }
+            val form = slide.getForm()
+            @Suppress("UNCHECKED_CAST")
+            dsForm(
+                url = "/admin/screen/${set.id}/new/${slide.javaClass.simpleName.lowercase()}",
+                form = (if (errors == null) form else form.with(errors)) as Form<TextSlide>,
+                submitLabel = "Add slide",
+                errorSummary = "The slide can’t be added yet",
+            )
         }
-    }
 
-    fun renderNewSlideForm(
-        slideSet: String,
-        slide: Slide<*>,
-        errors: AppError? = null,
-        slideSets: List<SlideSetRow>,
-    ) = Page(
-        title = "New slide",
-        subLinks = generateSubLinks(slideSets),
-    ) {
-        h1 { +"New slide / ${slideSets.find { it.id == slideSet }?.name ?: "Slide set $slideSet"}" }
-        val form = slide.getForm()
-        renderForm(
-            url = "/admin/screen/${slideSet}/new/${slide.javaClass.simpleName.lowercase()}",
-            form = if (errors == null) form else form.with(errors),
-            submitButtonLabel = "Create slide",
-        )
-    }
-
-    fun renderNewSlideSetForm(
-        form: Form<NewSlideSet>,
-        slideSets: List<SlideSetRow>,
-    ) = Page(
-        title = "New slide set",
-        subLinks = generateSubLinks(slideSets),
-    ) {
+    fun renderNewSlideSetForm(form: Form<NewSlideSet>) = DsPage("New slide set", task = true) {
         h1 { +"New slide set" }
-        renderForm(
+        dsForm(
             url = "/admin/screen/new",
             form = form,
-            submitButtonLabel = "Create slide set",
+            submitLabel = "Add slide set",
+            errorSummary = "The slide set can’t be added yet",
         )
     }
 
-    // Picker for creating many image slides at once. Lists image assets that aren't
-    // yet referenced by an ImageSlide in this slide set, plus an embedded asset
-    // upload form so new images can be added without leaving the picker.
-    fun renderImageSlidesPicker(
-        slideSet: String,
-        availableImages: List<Asset>,
-        uploadError: String? = null,
-        slideSets: List<SlideSetRow>,
-    ) = Page(
-        title = "Add image slides",
-        subLinks = generateSubLinks(slideSets),
-    ) {
-        h1 { +"Add image slides / ${slideSets.find { it.id == slideSet }?.name ?: "Slide set $slideSet"}" }
-
-        form(
-            action = "/admin/screen/${slideSet}/new/imageslide/upload",
-            method = FormMethod.post,
-            encType = FormEncType.multipartFormData,
-        ) {
-            article {
-                cardHeader("Upload images")
-                fieldSet {
-                    if (uploadError != null) {
-                        section(classes = "error") { +uploadError }
-                    }
-                    label {
-                        span { +"Upload files" }
-                        fileInput(name = "files") {
-                            multiple = true
-                        }
+    /** Many image slides at once: the images the set doesn't show yet, and a way to upload more. */
+    fun renderImageSlidesPicker(set: SlideSetRow, availableImages: List<Asset>, uploadError: String? = null) =
+        DsPage("New image slides") {
+            breadcrumb(set)
+            h1 { +"New image slides" }
+            div(classes = "split") {
+                div {
+                    if (availableImages.isEmpty()) {
+                        p { +"Every image is on a slide of this set already. Upload more beside this." }
+                    } else {
+                        imagePicker(set, availableImages)
                     }
                 }
-                submitButton("Upload")
+                aside {
+                    attributes["aria-labelledby"] = "upload-title"
+                    h2 { id = "upload-title"; +"Upload images" }
+                    form(
+                        action = "/admin/screen/${set.id}/new/imageslide/upload",
+                        method = FormMethod.post,
+                        encType = FormEncType.multipartFormData,
+                    ) {
+                        div {
+                            label { htmlFor = "files"; +"Images" }
+                            uploadError?.let { dsFieldError("files", it) }
+                            fileInput(name = "files") {
+                                id = "files"
+                                multiple = true
+                                attributes["accept"] = "image/*"
+                                if (uploadError != null) {
+                                    attributes["aria-invalid"] = "true"
+                                    attributes["aria-describedby"] = "files-error"
+                                }
+                            }
+                        }
+                        div { button(type = ButtonType.submit) { +"Upload" } }
+                    }
+                }
             }
         }
 
-        form(
-            action = "/admin/screen/${slideSet}/new/imageslide",
-            method = FormMethod.post,
-        ) {
-            article {
-                cardHeader("Pick images to add as slides")
-                if (availableImages.isEmpty()) {
-                    p { +"No unused images — upload some above." }
-                } else {
-                    button(type = ButtonType.button, classes = "secondary outline") {
-                        id = "select-all-images"
-                        +"Select all"
-                    }
-                    div(classes = "image-picker-grid") {
-                        availableImages.forEach { asset ->
-                            label(classes = "image-picker-item") {
-                                checkBoxInput(name = "assetImage") {
-                                    value = asset.fullName
+    private fun FlowContent.imagePicker(set: SlideSetRow, availableImages: List<Asset>) {
+        // A form of no fields but the table's tick boxes: laid out as a page
+        form(action = "/admin/screen/${set.id}/new/imageslide", method = FormMethod.post, classes = "page") {
+            p {
+                attributes["data-ds-selection-summary"] = "images"
+                attributes["data-ds-one"] = "{n} image selected"
+                attributes["data-ds-many"] = "{n} images selected"
+            }
+            div {
+                attributes["role"] = "region"
+                attributes["aria-label"] = "Images"
+                attributes["tabindex"] = "0"
+                table(classes = "lead") {
+                    attributes["data-ds-table"] = ""
+                    attributes["data-ds-key"] = "images"
+                    attributes["data-ds-row-click"] = "select"
+                    thead {
+                        tr {
+                            th {
+                                label {
+                                    input(type = InputType.checkBox) {
+                                        attributes["aria-label"] = "Select all images"
+                                        attributes["data-ds-select-all"] = ""
+                                    }
                                 }
-                                img(src = "/assets/${asset.fullName}", alt = asset.displayName)
-                                span { +asset.displayName }
+                            }
+                            th { scope = ThScope.col; span(classes = "visually-hidden") { +"Preview" } }
+                            th { scope = ThScope.col; +"Image" }
+                        }
+                    }
+                    tbody {
+                        availableImages.forEach { asset ->
+                            tr {
+                                td {
+                                    label {
+                                        input(type = InputType.checkBox, name = "assetImage") {
+                                            value = asset.fullName
+                                            attributes["aria-label"] = "Select ${asset.displayName}"
+                                        }
+                                    }
+                                }
+                                td {
+                                    a(href = "/assets/${asset.fullName}") {
+                                        attributes["data-ds-preview"] = ""
+                                        attributes["data-user-text"] = ""
+                                        img(src = "/assets/${asset.fullName}", alt = "Preview of ${asset.displayName}") {
+                                            attributes["loading"] = "lazy"
+                                        }
+                                    }
+                                }
+                                th { scope = ThScope.row; attributes["data-user-text"] = ""; +asset.displayName }
                             }
                         }
                     }
-                    submitButton("Create slides")
                 }
             }
-        }
-
-        // Toggle all checkboxes from a single button: clicking when any is unchecked
-        // selects all; clicking again (when all are checked) clears the selection.
-        script {
-            unsafe {
-                +"""
-                document.getElementById('select-all-images')?.addEventListener('click', () => {
-                    const boxes = document.querySelectorAll('input[name="assetImage"]');
-                    const allChecked = [...boxes].every(b => b.checked);
-                    boxes.forEach(b => { b.checked = !allChecked; });
-                });
-                """.trimIndent()
+            div {
+                button(type = ButtonType.submit, classes = "primary") {
+                    attributes["data-ds-needs-selection"] = "images"
+                    +"Add slides"
+                }
             }
         }
     }
 
     fun renderSlideForm(
-        slideSet: String,
+        set: SlideSetRow,
         slide: SlideEditData,
         triggers: List<TriggerRow>,
         assetImages: List<Asset>,
         errors: AppError? = null,
-        slideSets: List<SlideSetRow>,
-    ) = Page(
-        title = "Edit slide",
-        subLinks = generateSubLinks(slideSets),
-    ) {
-        h1 { +"${slide.getName()} / ${slideSets.find { it.id == slideSet }?.name ?: "Slide set $slideSet"}" }
-        val form = slide.slide.getForm()
-        if (slide.readOnly) {
-            article { renderReadonlyFields(form) }
-        } else {
-            renderForm(
-                url = "/admin/screen/${slideSet}/${slide.id}/${slide.slide.javaClass.simpleName.lowercase()}",
-                form = if (errors == null) form else form.with(errors),
-                submitButtonLabel = "Save changes",
-                options = mapOf("assetImage" to assetImages.map(DropdownOption.fromAsset))
-            )
-        }
-
-        if (triggers.isNotEmpty()) {
-            article {
-                cardHeader("When this slide is shown the following actions are executed automatically")
-                ul { triggers.forEach { li { +it.description } } }
+    ) = DsPage(slide.getName()) {
+        breadcrumb(set)
+        h1 { attributes["data-user-text"] = ""; +slide.getName() }
+        div(classes = "split") {
+            div {
+                val form = slide.slide.getForm()
+                if (slide.readOnly) {
+                    p { +"This slide is made from the party’s own data and changes with it, so it can’t be edited here." }
+                    dl {
+                        form.forEach { data ->
+                            if (data.type != InputType.hidden) {
+                                dt { +data.label }
+                                dd { attributes["data-user-text"] = ""; +data.value.ifBlank { "–" } }
+                            }
+                        }
+                    }
+                } else {
+                    @Suppress("UNCHECKED_CAST")
+                    dsForm(
+                        url = "/admin/screen/${set.id}/${slide.id}/${slide.slide.javaClass.simpleName.lowercase()}",
+                        form = (if (errors == null) form else form.with(errors)) as Form<TextSlide>,
+                        submitLabel = "Save slide",
+                        errorSummary = "The slide can’t be saved yet",
+                        options = mapOf("assetImage" to assetImages.map(DropdownOption.fromAsset)),
+                    )
+                }
+            }
+            if (triggers.isNotEmpty()) {
+                aside {
+                    attributes["aria-labelledby"] = "triggers-title"
+                    h2 { id = "triggers-title"; +"Triggers" }
+                    p { +"Run when the slide is shown." }
+                    dsTriggers(triggers, back = "/admin/screen/${set.id}/${slide.id}")
+                }
             }
         }
     }
 
-    fun generateSubLinks(slideSets: List<SlideSetRow>): List<NavItem> =
-        slideSets.map { it.toNavItem() } + listOf(
-            NavItem(
-                url = "/admin/screen/compos",
-                label = "Compos",
-            ),
-            NavItem(
-                url = "/admin/screen/timer",
-                label = "Timer",
-            ),
-        )
-}
-
-fun FlowContent.postButton(url: String, block: BUTTON.() -> Unit) {
-    button {
-        onClick = Javascript.build {
-            httpPost(url)
-            refresh()
+    private fun FlowContent.breadcrumb(set: SlideSetRow) {
+        nav {
+            attributes["aria-label"] = "Breadcrumb"
+            ol { li { a(href = "/admin/screen/${set.id}") { attributes["data-user-text"] = ""; +set.name } } }
         }
-        block()
     }
 }
 
 data class SlideEditData(
     val id: UUID,
+    val slideSet: String,
     val visible: Boolean,
     val showOnInfoPage: Boolean,
     val slide: Slide<*>,
     val readOnly: Boolean,
 ) {
     fun getName(): String =
-        slide.getName().nonEmptyString() ?: "New slide"
+        slide.getName().nonEmptyString() ?: "Untitled slide"
 
     companion object {
         val fromRow: (SlideRow) -> SlideEditData = { row ->
             SlideEditData(
                 id = row.id,
+                slideSet = row.slideSet,
                 visible = row.visible,
                 showOnInfoPage = row.showOnInfoPage,
                 slide = row.getSlide(),

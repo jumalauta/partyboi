@@ -267,7 +267,7 @@ class InfoScreenService(app: AppServices) : Service(app) {
 
 // Slide set ids that look like URLs handled by other routes under /admin/screen/.
 // Generated slugs must avoid these to keep redirects working.
-private val reservedSlideSetIds = setOf("new", "adhoc", "default", "slideset", "timer")
+private val reservedSlideSetIds = setOf("new", "adhoc", "default", "slideset", "slides", "timer", "compos")
 
 private fun String.slugify(): String =
     lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
@@ -306,6 +306,7 @@ interface AutoRunHalting {
 
 interface NonEditable
 
+/** A kind of slide: the design system's icon for it, and its name, such as "Text slide". */
 data class SlideType(
     val icon: String,
     val description: String,

@@ -50,7 +50,7 @@ data class TextSlide(
     override fun getForm(): Form<TextSlide> = Form(TextSlide::class, this, true)
     override fun toJson(): String = Json.encodeToString(this)
     override fun getName(): String = title
-    override fun getType(): SlideType = SlideType("list-ul", "Text")
+    override fun getType(): SlideType = SlideType("article", "Text slide")
 
     override fun haltAutoRun(): Boolean = variant == CompoInfoVariant || variant == CompoEntryVariant
 

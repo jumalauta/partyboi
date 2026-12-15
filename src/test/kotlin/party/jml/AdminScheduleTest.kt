@@ -17,7 +17,6 @@ import party.jml.partyboi.infoscreen.SlideSetRow
 import party.jml.partyboi.infoscreen.slides.ScheduleSlide
 import java.util.UUID
 import kotlin.test.Test
-import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.test.assertEquals
 
@@ -120,16 +119,19 @@ class AdminScheduleTest : PartyboiTester {
         it.login("admin")
 
         try {
-            it.putJson("/admin/schedule/events/$summerId/name", """{"value":"Renamed"}""")
-            // Inline time edits are time-only: the value is a wall-clock time of day that
-            // is combined with the event's existing date (DST-correct for that date).
-            it.putJson("/admin/schedule/events/$summerId/startTime", """{"value":"22:00"}""")
-            it.putJson("/admin/schedule/events/$winterId/startTime", """{"value":"22:00"}""")
-            it.buttonClick("/admin/schedule/events/$summerId/setVisible/false")
+            // A row's times are times of day, joined with the event's own date (DST-correct for that date).
+            // A tick box that isn't ticked isn't sent: Shown is off.
+            it.client.submitForm("/admin/schedule/events/$summerId/row", parameters {
+                append("startTime", "22:00"); append("endTime", ""); append("name", "Renamed")
+            }) { byScript() }.apply { assertEquals(HttpStatusCode.NoContent, status, bodyAsText()) }
+            it.client.submitForm("/admin/schedule/events/$winterId/row", parameters {
+                append("startTime", "22:00"); append("endTime", ""); append("name", "Winter"); append("visible", "on")
+            }) { byScript() }.apply { assertEquals(HttpStatusCode.NoContent, status, bodyAsText()) }
 
             val events = app!!.events.getAll().getOrNull()!!.associateBy { it.id }
             assertEquals("Renamed", events[summerId]!!.name)
             assertEquals(false, events[summerId]!!.visible)
+            assertEquals(true, events[winterId]!!.visible)
             // 22:00 on 2026-07-15 in Helsinki (DST, +03:00) → 19:00 UTC
             assertEquals(
                 LocalDateTime(2026, 7, 15, 19, 0).toInstant(TimeZone.UTC),
@@ -145,10 +147,10 @@ class AdminScheduleTest : PartyboiTester {
         }
     }
 
-    // ±N nudge moves one event (start and end) preserving duration; shift-following
-    // moves the chosen event and every later one, leaving earlier events untouched.
+    // Shift this and later moves the chosen event and every later one, leaving earlier events untouched,
+    // later or earlier by the minutes typed.
     @Test
-    fun testNudgeAndShiftFollowing() = test {
+    fun testShiftFollowing() = test {
         var app: AppServices? = null
         val tz = TimeZone.currentSystemDefault()
         fun at(h: Int, m: Int) = LocalDateTime(2026, 6, 1, h, m).toInstant(tz)
@@ -168,23 +170,30 @@ class AdminScheduleTest : PartyboiTester {
 
         it.login("admin")
 
-        // Nudge responds with the new times so the client can update the row in place.
-        val nudgeResponse = it.client.put("/admin/schedule/events/$e2/nudge/15")
-        assertEquals(HttpStatusCode.OK, nudgeResponse.status)
-        assertEquals(
-            """{"startTime":"${at(14, 15).toLocalTimeString()}","endTime":"${at(15, 15).toLocalTimeString()}"}""",
-            nudgeResponse.bodyAsText()
-        )
+        shift(it, e2!!, "30")
         var events = app!!.events.getAll().getOrNull()!!.associateBy { it.id }
-        assertEquals(at(14, 15), events[e2]!!.startTime)
-        assertEquals(at(15, 15), events[e2]!!.endTime)
-
-        it.buttonClick("/admin/schedule/shift/$e2/30")
-        events = app!!.events.getAll().getOrNull()!!.associateBy { it.id }
         assertEquals(at(12, 0), events[e1]!!.startTime)   // earlier event untouched
-        assertEquals(at(14, 45), events[e2]!!.startTime)  // 14:15 + 30
-        assertEquals(at(16, 30), events[e3]!!.startTime)  // 16:00 + 30
+        assertEquals(at(14, 30), events[e2]!!.startTime)
+        assertEquals(at(15, 30), events[e2]!!.endTime)    // the length stays
+        assertEquals(at(16, 30), events[e3]!!.startTime)
+
+        shift(it, e2!!, "15", "earlier")
+        events = app!!.events.getAll().getOrNull()!!.associateBy { it.id }
+        assertEquals(at(14, 15), events[e2]!!.startTime)
+        assertEquals(at(16, 15), events[e3]!!.startTime)
+
+        // Minutes that aren't a whole number are refused, and nothing moves
+        it.client.submitForm("/admin/schedule/events/$e2/shift", parameters { append("minutes", "half an hour") }) { byScript() }
+            .apply { assertEquals(HttpStatusCode.BadRequest, status) }
+        assertEquals(at(14, 15), app!!.events.get(e2!!).getOrNull()!!.startTime)
     }
+
+    private suspend fun shift(tester: TestHtmlClient, id: UUID, minutes: String, direction: String = "later") =
+        tester.client.submitForm("/admin/schedule/events/$id/shift", parameters {
+            append("minutes", minutes); append("direction", direction)
+        }) { byScript() }.apply { assertEquals(HttpStatusCode.NoContent, status, bodyAsText()) }
+
+    private fun HttpRequestBuilder.byScript() = headers.append("DS-Autosave", "true")
 
     // The shift cascade stops at the first gap of >= 3 hours between consecutive events.
     @Test
@@ -210,7 +219,7 @@ class AdminScheduleTest : PartyboiTester {
         }
 
         it.login("admin")
-        it.buttonClick("/admin/schedule/shift/$e1/30")
+        shift(it, e1!!, "30")
 
         val events = app!!.events.getAll().getOrNull()!!.associateBy { it.id }
         assertEquals(at(12, 30), events[e1]!!.startTime)  // chosen event shifted
@@ -219,34 +228,9 @@ class AdminScheduleTest : PartyboiTester {
         assertEquals(at(19, 0), events[e4]!!.startTime)   // everything after the gap stays put
     }
 
-    // The "new event row" endpoint scaffolds a blank event whose start time follows
-    // the last one, so repeated use chains events for keyboard-driven entry.
+    // A row with an end before its start, or with no name, is refused, and nothing in it changes
     @Test
-    fun testCreateEmptyEventRow() = test {
-        var app: AppServices? = null
-        setupServices {
-            app = this
-            either { addTestAdmin(this@setupServices).bind() }
-        }
-
-        it.login("admin")
-
-        it.client.post("/admin/schedule/events/new").apply { assertEquals(HttpStatusCode.OK, status) }
-        var events = app!!.events.getAll().getOrNull()!!
-        assertEquals(1, events.size)
-        assertEquals("", events[0].name)
-
-        it.client.post("/admin/schedule/events/new").apply { assertEquals(HttpStatusCode.OK, status) }
-        events = app!!.events.getAll().getOrNull()!!
-        assertEquals(2, events.size)
-        assertTrue(events[1].startTime >= events[0].startTime)
-    }
-
-    // Regression: editing the time of a freshly-scaffolded (still unnamed) row must
-    // succeed — the inline time endpoints validate only start/end ordering, not the
-    // required name. Ordering is still enforced.
-    @Test
-    fun testInlineTimeEditOnUnnamedRow() = test {
+    fun testRowRefusesWhatCantBe() = test {
         var app: AppServices? = null
         val tz = TimeZone.currentSystemDefault()
         fun at(h: Int, m: Int) = LocalDateTime(2026, 6, 1, h, m).toInstant(tz)
@@ -256,26 +240,28 @@ class AdminScheduleTest : PartyboiTester {
             app = this
             either {
                 addTestAdmin(this@setupServices).bind()
-                id = events.add(NewEvent("", at(18, 0), null, true)).bind().id
+                id = events.add(NewEvent("Opening", at(18, 0), at(18, 30), true)).bind().id
             }
         }
 
         it.login("admin")
 
-        // Times save despite the empty name
-        it.putJson("/admin/schedule/events/$id/startTime", """{"value":"23:00"}""")
-        it.putJson("/admin/schedule/events/$id/endTime", """{"value":"23:30"}""")
+        it.client.submitForm("/admin/schedule/events/$id/row", parameters {
+            append("startTime", "23:00"); append("endTime", "22:00"); append("name", "Opening"); append("visible", "on")
+        }) { byScript() }.apply {
+            assertEquals(HttpStatusCode.BadRequest, status)
+            assertEquals("An event can’t end before it starts", bodyAsText())
+        }
+        it.client.submitForm("/admin/schedule/events/$id/row", parameters {
+            append("startTime", "19:00"); append("endTime", ""); append("name", " "); append("visible", "on")
+        }) { byScript() }.apply {
+            assertEquals(HttpStatusCode.BadRequest, status)
+            assertEquals("Give the event a name", bodyAsText())
+        }
         val saved = app!!.events.get(id!!).getOrNull()!!
-        assertEquals("", saved.name)
-        assertEquals(at(23, 0), saved.startTime)
-        assertEquals(at(23, 30), saved.endTime)
-
-        // Ordering is still enforced: an end before the start is rejected and ignored
-        it.client.put("/admin/schedule/events/$id/endTime") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"value":"22:00"}""")
-        }.apply { assertNotEquals(HttpStatusCode.OK, status) }
-        assertEquals(at(23, 30), app!!.events.get(id!!).getOrNull()!!.endTime)
+        assertEquals("Opening", saved.name)
+        assertEquals(at(18, 0), saved.startTime)
+        assertEquals(at(18, 30), saved.endTime)
     }
 
     // The first public event generates the single, visible, dateless schedule slide in
@@ -330,17 +316,20 @@ class AdminScheduleTest : PartyboiTester {
         suspend fun eventId(name: String) = app!!.events.getAll().getOrNull()!!.first { it.name == name }.id
 
         // Deleting the only event on day 2 keeps the slide (day 1 still has events)
-        it.client.delete("/admin/schedule/events/${eventId("B")}")
-            .apply { assertEquals(HttpStatusCode.OK, status) }
+        it.client.submitForm("/admin/schedule/events/${eventId("B")}/delete", parameters {})
+            .apply { assertEquals(HttpStatusCode.Found, status) }
         assertEquals(1, visibleScheduleSlideCount(app!!))
 
         // Deleting one of two events on day 1 keeps the slide too
-        it.client.delete("/admin/schedule/events/${eventId("A1")}")
-            .apply { assertEquals(HttpStatusCode.OK, status) }
+        it.client.submitForm("/admin/schedule/events/${eventId("A1")}/delete", parameters {})
+            .apply { assertEquals(HttpStatusCode.Found, status) }
         assertEquals(1, visibleScheduleSlideCount(app!!))
 
         // Hiding the last remaining public event removes the slide
-        it.buttonClick("/admin/schedule/events/${eventId("A2")}/setVisible/false")
+        val a2 = app!!.events.get(eventId("A2")).getOrNull()!!
+        it.client.submitForm("/admin/schedule/events/${a2.id}/row", parameters {
+            append("startTime", a2.startTime.toLocalTimeString()); append("name", "A2")
+        }) { byScript() }.apply { assertEquals(HttpStatusCode.NoContent, status, bodyAsText()) }
         assertEquals(0, visibleScheduleSlideCount(app!!))
     }
 
@@ -419,11 +408,4 @@ class AdminScheduleTest : PartyboiTester {
     private suspend fun visibleScheduleSlideCount(app: AppServices): Int =
         app.screen.getSlideSet(SlideSetRow.DEFAULT).getOrNull()!!
             .count { it.visible && it.getSlide() is ScheduleSlide }
-
-    private suspend fun TestHtmlClient.putJson(url: String, body: String) {
-        client.put(url) {
-            contentType(ContentType.Application.Json)
-            setBody(body)
-        }.apply { assertEquals(HttpStatusCode.OK, status) }
-    }
 }

@@ -260,7 +260,7 @@ data class DropdownOption(
 
     companion object {
         val fromString: (String) -> DropdownOption = { DropdownOption(it, it) }
-        val fromAsset: (Asset) -> DropdownOption = { DropdownOption(it.fullName, it.truncatedName) }
+        val fromAsset: (Asset) -> DropdownOption = { DropdownOption(it.fullName, it.displayName) }
         inline fun <reified T : Enum<T>> fromEnum(toLabel: (T) -> String) =
             enumEntries<T>().map { DropdownOption(it.name, toLabel(it)) }
     }
