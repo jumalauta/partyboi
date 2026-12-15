@@ -18,6 +18,13 @@ runs:
     - name: Start the sync stack
       shell: bash
       run: docker compose -f docker-compose-sync-test.yml up -d --wait
+    # Gradle's own set-up keeps the downloaded dependencies between runs, so a run doesn't fetch them all from
+    # Maven Central again: its rate limit (429) failed whole runs. Pull requests write a cache of their own too,
+    # so a rerun reads it. Every branch reads main's.
+    - name: Set up Gradle and its cache
+      uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-read-only: false
     - name: Run the sync harness
       shell: bash
       run: gradle syncHarness --args="--no-docker" -i

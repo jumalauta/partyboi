@@ -11,9 +11,19 @@ inputs:
 runs:
   using: "composite"
   steps:
+    # Buildx keeps the image's layers in GitHub's cache. The Dockerfile downloads the dependencies in a stage of
+    # their own, keyed on the build script, so a run whose build script is unchanged downloads none of them.
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v4
     - name: Build an image
-      shell: bash
-      run: docker build . --tag ${{ inputs.repositoryName }}:${{ inputs.tag }}
+      uses: docker/build-push-action@v7
+      with:
+        context: .   # the checked-out files, with the designsystem/ submodule
+        tags: ${{ inputs.repositoryName }}:${{ inputs.tag }}
+        load: true   # into the runner's Docker, for docker save below
+        provenance: false
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
     - name: Save the image to tarball
       shell: bash
       run: docker save ${{ inputs.repositoryName }}:${{ inputs.tag }} -o partyboi.tar
