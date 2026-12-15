@@ -288,6 +288,7 @@ object AdminEditCompoPage {
                                     attributes["autocomplete"] = "off"
                                     attributes["aria-label"] = "Length of ${entry.title}"
                                     attributes["aria-describedby"] = "length-hint"
+                                    attributes["placeholder"] = "–"
                                     value = entry.duration?.let { length(it.roundToInt()) } ?: ""
                                 }
                             }
@@ -320,14 +321,15 @@ object AdminEditCompoPage {
                                     }
                                     span(classes = "visually-hidden") { +"The entrant can change ${entry.title}" }
                                 }
-                                +" "
+                            }
+                            // The row's actions. Save sends the row's changes when scripts are off.
+                            td {
                                 button(type = ButtonType.submit) {
                                     attributes["form"] = form
                                     attributes["data-ds-autosave-save"] = ""
                                     +"Save"
                                 }
-                            }
-                            td {
+                                +" "
                                 a(href = "/admin/compos/entries/${entry.id}/delete", classes = "button") {
                                     attributes["data-ds-dialog"] = "delete-entry-${entry.id}"
                                     attributes["aria-label"] = "Delete ${entry.title}"
