@@ -45,7 +45,7 @@ class Verifier(
 
     suspend fun syncDown() {
         println("[verify] Triggering /sync/download on remote")
-        remote.get("/sync/download").expectOk()
+        remote.postMultipart("/sync/download", emptyList()).expectOk()
         waitForSyncCompletion("download", expectedDownloadEntries)
 
         val report = compareSubset(source = master, target = remote, direction = "syncDown")
@@ -55,7 +55,7 @@ class Verifier(
 
     suspend fun syncUp() {
         println("[verify] Triggering /sync/upload on remote")
-        remote.get("/sync/upload").expectOk()
+        remote.postMultipart("/sync/upload", emptyList()).expectOk()
         waitForSyncCompletion("upload", expectedUploadEntries)
 
         val report = compareSubset(source = remote, target = master, direction = "syncUp")

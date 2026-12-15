@@ -35,11 +35,9 @@ class SubmitEntryPageTest : PartyboiTester {
 
         it.login()
 
-        // Check that compo selector has correct options and the flag checkboxes exist
+        // Check that the compo choice has the right options and the flag checkboxes exist
         it.get("/entries/submit") {
-            findFirst("select[name='compoId']") {
-                findAll("option").text.toBe("Demo Music")
-            }
+            findAll("label:has(input[name='compoId']) > span").text.toBe("Demo Music")
             findFirst("input[name='remote']") {}
             findFirst("input[name='aiGenerated']") {}
         }

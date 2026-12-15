@@ -1,6 +1,7 @@
 package party.jml
 
 import arrow.core.raise.either
+import io.ktor.client.request.forms.*
 import io.ktor.http.*
 import it.skrape.matchers.toBe
 import kotlin.test.Test
@@ -21,7 +22,21 @@ class SyncPageTest : PartyboiTester {
         it.login("admin")
         it.get("/sync", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("h1") { text.toBe("Remote sync") }
+            findFirst("h1") { text.toBe("Sync") }
+        }
+    }
+
+    @Test
+    fun testRemoteThatIsNotAnAddressIsRefusedBesideTheField() = test {
+        setupServices { either { addTestAdmin(this@setupServices).bind() } }
+        it.login("admin")
+        it.post("/sync/remote", formData {
+            append("address", "fallback instance")
+            append("apiToken", "secret")
+        }) {
+            findFirst("h1") { text.toBe("Sync") }
+            findFirst("#address-error") { text.toBe("Error: Enter an address like https://example.com") }
+            findFirst("input#address") { attribute("value").toBe("fallback instance") }
         }
     }
 }

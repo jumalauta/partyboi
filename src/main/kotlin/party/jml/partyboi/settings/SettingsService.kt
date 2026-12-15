@@ -125,17 +125,21 @@ data class GeneralSettings(
 ) : Validateable<GeneralSettings>
 
 data class VoteSettings(
-    @Label("Automatic vote keys")
+    @Label("Who can vote without a vote key")
     val automaticVoteKeys: AutomaticVoteKeys,
-    @Field(label = "Email list", presentation = FieldPresentation.large)
+    @Field(
+        label = "Email list",
+        description = "The addresses that may vote when the list decides, one on each line",
+        presentation = FieldPresentation.large,
+    )
     val listOfEmails: String,
-    @Label("Accept only verified email addresses")
+    @Label("Only once the email address is verified")
     val verifiedEmailsOnly: Boolean,
 ) : Validateable<VoteSettings>
 
 enum class AutomaticVoteKeys(val label: String) {
-    DISABLED("Vote keys only"),
-    PER_USER("Every new user gets voting rights automatically"),
-    PER_IP_ADDRESS("Every new user from distinct IP address gets voting rights automatically"),
-    PER_EMAIL("Voting rights are granted according to an email list"),
+    DISABLED("No one: everyone needs a vote key"),
+    PER_USER("Everyone who registers"),
+    PER_IP_ADDRESS("The first to register from each network address"),
+    PER_EMAIL("Those whose email address is on the list"),
 }

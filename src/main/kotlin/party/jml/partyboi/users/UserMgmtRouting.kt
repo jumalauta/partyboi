@@ -40,10 +40,11 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
     ) = either {
         val self = session.bind()
         val user = app.users.getById(id.bind()).bind()
+        // A fresh form: nothing was sent, so nothing is refused (as on the profile)
         val form = currentForm ?: Form(
             UserCredentials::class,
             UserCredentials.fromUser(user),
-            initial = false
+            initial = true
         )
         val voteKeys = app.voteKeys.getUserVoteKeys(user.id).bind()
         UserEditPage.render(
@@ -51,7 +52,6 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
             user = user,
             credentials = form,
             voteKeys = voteKeys,
-            showAdminControls = true,
         )
     }
 
@@ -131,7 +131,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
             }
         }
 
-        get("/admin/users/{id}/send-verification") {
+        post("/admin/users/{id}/send-verification") {
             call.respondAndCatchEither({
                 val userId = call.parameterUUID("id").bind()
                 val user = app.users.getById(userId).bind()
@@ -140,7 +140,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                 app.messages.sendMessage(
                     userId = call.userSession(app).bind().id,
                     type = MessageType.SUCCESS,
-                    text = "Verification email sent to ${user.email}"
+                    text = "A verification email went to ${user.email}"
                 ).bind()
                 Redirection("/admin/users/$userId")
             }, {
@@ -148,7 +148,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                 app.messages.sendMessage(
                     userId = call.userSession(app).bind().id,
                     type = MessageType.ERROR,
-                    text = "Sending verification email failed"
+                    text = "The verification email wasn’t sent. Its error is in the error log."
                 ).bind()
                 Redirection("/admin/users/$userId")
             })
@@ -160,6 +160,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                     val userId = call.parameterUUID("id").bind()
                     app.users.updateUser(userId, credentials).bind()
                     app.users.requestUserSessionReload(userId)
+                    app.messages.sendMessage(call.userSession(app).bind().id, MessageType.SUCCESS, "${credentials.name} saved").bind()
                     Redirection("/admin/users/$userId")
                 },
                 {
@@ -170,6 +171,43 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                     ).bind()
                 }
             )
+        }
+    }
+
+    adminRouting {
+        // The rights boxes on a user's page. The design system's autosave sends the form as soon as a box changes,
+        // and is answered with no content or the reason it was refused. Without scripts, the Save button sends it.
+        // An admin's own admin box is disabled, so it isn't sent, and their own rights are left as they are.
+        post("/admin/users/{id}/rights") {
+            val byScript = call.request.headers["DS-Autosave"] == "true"
+            val userId = call.parameterUUID("id")
+            val result = either {
+                val session = call.userSession(app).bind()
+                val id = userId.bind()
+                val user = app.users.getById(id).bind()
+                val params = call.receiveParameters()
+                val voting = params["voting"] != null
+                if (voting != user.votingEnabled) {
+                    if (voting) app.voteKeys.insertVoteKey(id, VoteKey.manual(id), null).bind()
+                    else app.voteKeys.revokeUserVoteKeys(id).bind()
+                    app.users.requestUserSessionReload(id)
+                }
+                if (id != session.id) {
+                    val admin = params["admin"] != null
+                    if (admin != user.isAdmin) app.users.makeAdmin(id, admin).bind()
+                }
+            }
+            if (byScript) {
+                result.fold({ call.respondText(it.message, status = it.statusCode) }, { call.respond(HttpStatusCode.NoContent) })
+            } else {
+                call.userSession(app).getOrNull()?.let { session ->
+                    result.fold(
+                        { app.messages.sendMessage(session.id, MessageType.ERROR, "Not saved: ${it.message}") },
+                        { app.messages.sendMessage(session.id, MessageType.SUCCESS, "Rights saved") },
+                    )
+                }
+                call.respondRedirect(userId.fold({ "/admin/users" }, { "/admin/users/$it" }))
+            }
         }
     }
 

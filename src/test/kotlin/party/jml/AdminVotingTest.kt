@@ -21,7 +21,7 @@ class AdminVotingTest : PartyboiTester {
         it.login("admin")
         it.get("/admin/voting", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("article header") { text.toBe("Settings") }
+            findFirst("#settings-title") { text.toBe("Settings") }
         }
     }
 
@@ -31,7 +31,7 @@ class AdminVotingTest : PartyboiTester {
         it.login("admin")
         it.get("/admin/voting/generate", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("article header") { text.toBe("Generate vote keys") }
+            findFirst("h1") { text.toBe("Generate tickets") }
         }
     }
 }

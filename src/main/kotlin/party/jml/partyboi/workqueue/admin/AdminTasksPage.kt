@@ -6,36 +6,41 @@ import kotlinx.html.*
 import kotlinx.serialization.json.Json
 import party.jml.partyboi.system.admin.renderJson
 import party.jml.partyboi.system.displayDateTime
-import party.jml.partyboi.templates.Page
+import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.workqueue.Task
 import party.jml.partyboi.workqueue.TaskRow
+import party.jml.partyboi.workqueue.TaskState
 
+/** The work queue: what the server did in the background, for finding out why something didn't happen. */
 object AdminTasksPage {
-    fun renderList(tasks: List<TaskRow>, tz: TimeZone): Page = Page("Tasks") {
+    fun renderList(tasks: List<TaskRow>, tz: TimeZone) = DsPage("Tasks") {
         h1 { +"Tasks" }
-        article {
-            table(classes = "compact striped") {
+        if (tasks.isEmpty()) {
+            p { +"No tasks yet." }
+            return@DsPage
+        }
+        div {
+            attributes["role"] = "region"
+            attributes["aria-label"] = "Tasks"
+            attributes["tabindex"] = "0"
+            table(classes = "lead") {
                 thead {
                     tr {
-                        th { +"Created" }
-                        th { +"Started" }
-                        th { +"Finished" }
-                        th { +"Type" }
-                        th { +"State" }
-                        th { +"Details" }
+                        th { scope = ThScope.col; +"Task" }
+                        th { scope = ThScope.col; +"State" }
+                        th { scope = ThScope.col; +"Created" }
+                        th { scope = ThScope.col; +"Started" }
+                        th { scope = ThScope.col; +"Finished" }
                     }
                 }
                 tbody {
                     tasks.forEach { task ->
                         tr {
+                            th { scope = ThScope.row; a(href = "/admin/tasks/${task.id}") { +task.typeName } }
+                            td { +task.state.word }
                             td { +task.createdAt.displayDateTime(tz) }
-                            td { +formatNullableTime(task.startedAt, tz) }
-                            td { +formatNullableTime(task.finishedAt, tz) }
-                            td { +(task.task::class.simpleName ?: "Unknown") }
-                            td { +task.state.name }
-                            td {
-                                a(href = "/admin/tasks/${task.id}") { +"Show" }
-                            }
+                            td { +time(task.startedAt, tz) }
+                            td { +time(task.finishedAt, tz) }
                         }
                     }
                 }
@@ -43,43 +48,32 @@ object AdminTasksPage {
         }
     }
 
-    fun renderDetails(task: TaskRow, tz: TimeZone): Page = Page("Task ${task.id}") {
-        h1 { +"Task ${task.id}" }
-
-        table(classes = "compact striped") {
-            tbody {
-                tr {
-                    th { +"Id" }
-                    td { +task.id.toString() }
-                }
-                tr {
-                    th { +"Type" }
-                    td { +(task.task::class.simpleName ?: "Unknown") }
-                }
-                tr {
-                    th { +"State" }
-                    td { +task.state.name }
-                }
-                tr {
-                    th { +"Created" }
-                    td { +task.createdAt.displayDateTime(tz) }
-                }
-                tr {
-                    th { +"Started" }
-                    td { +formatNullableTime(task.startedAt, tz) }
-                }
-                tr {
-                    th { +"Finished" }
-                    td { +formatNullableTime(task.finishedAt, tz) }
-                }
-                tr {
-                    th { +"Payload" }
-                    td { renderJson(Json.encodeToString(Task.serializer(), task.task)) }
-                }
-            }
+    fun renderDetails(task: TaskRow, tz: TimeZone) = DsPage(task.typeName) {
+        h1 { +task.typeName }
+        dl {
+            dt { +"State" }; dd { +task.state.word }
+            dt { +"Created" }; dd { +task.createdAt.displayDateTime(tz) }
+            task.startedAt?.let { dt { +"Started" }; dd { +it.displayDateTime(tz) } }
+            task.finishedAt?.let { dt { +"Finished" }; dd { +it.displayDateTime(tz) } }
+            dt { +"Id" }; dd { code { +task.id.toString() } }
+        }
+        section {
+            attributes["aria-labelledby"] = "payload-title"
+            h2 { id = "payload-title"; +"What it was given" }
+            renderJson(Json.encodeToString(Task.serializer(), task.task), "payload-title")
         }
     }
 
-    private fun formatNullableTime(time: Instant?, tz: TimeZone): String =
-        time?.displayDateTime(tz) ?: ""
+    private val TaskRow.typeName get() = task::class.simpleName ?: "Unknown task"
+
+    private val TaskState.word
+        get() = when (this) {
+            TaskState.Pending -> "Waiting"
+            TaskState.Working -> "Running"
+            TaskState.Success -> "Done"
+            TaskState.Failed -> "Failed"
+            TaskState.Discarded -> "Discarded"
+        }
+
+    private fun time(time: Instant?, tz: TimeZone): String = time?.displayDateTime(tz) ?: ""
 }

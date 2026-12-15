@@ -27,7 +27,6 @@ import party.jml.partyboi.sync.RemoteInstance
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.timer.TimerPhase
 import party.jml.partyboi.voting.VoteKey
-import java.net.URI
 import java.nio.file.Files
 import java.util.UUID
 import kotlin.random.Random
@@ -334,6 +333,7 @@ object Fixture {
             "compo-backgrounds/pixel-graphics.jpg" to Pictures.jpeg(Pictures.scene(505, 1920, 1080)),
             "compo-backgrounds/tracked-music.jpg" to Pictures.jpeg(Pictures.scene(506, 1920, 1080)),
             "jingles/opening.mp3" to Pictures.bytes(507, 120_000),
+            "_drafts/poster-draft.png" to Pictures.png(Pictures.plate(508, 540, 760)),
         )
         assets.forEach { (name, bytes) -> app.assets.write(FileUpload.fromByteArray(name, bytes)).get() }
         assets.filter { it.first.startsWith("sponsors/") }.forEach { app.screen.addSlide("sponsors", ImageSlide(it.first), makeVisible = true).get() }
@@ -347,7 +347,18 @@ object Fixture {
         app.screen.showStoredSlide(slides.getValue("Welcome to Harbour Lights 2026")).get()
 
         // A remote instance to sync with
-        app.sync.remoteInstance.set(RemoteInstance(URI("https://fallback.harbourlights.example"), "not-a-real-token")).get()
+        app.sync.remoteInstance.set(RemoteInstance("https://fallback.harbourlights.example", "not-a-real-token")).get()
+
+        // A sync before the party: three steps done, one failed and one still running
+        listOf(
+            Triple("Table compo", 2, null), Triple("Table entry", 3, null), Triple("Table appuser", 4, null),
+            Triple("File beyond-the-breakwater-final.zip", 6, "Connection timed out after 30 seconds"),
+        ).forEachIndexed { i, (description, minutes, error) ->
+            val start = at(-1, 20, 30) + (i * 2).minutes
+            sql("INSERT INTO synclog (id, description, start_time, end_time, success, error) VALUES (?, ?, ?, ?, ?, ?)",
+                "sync-$i", description, start.sqlTime(), (start + minutes.minutes).sqlTime(), error == null, error)
+        }
+        sql("INSERT INTO synclog (id, description, start_time) VALUES (?, ?, ?)", "sync-4", "Table vote", at(-1, 20, 40).sqlTime())
 
         // The error log and the work queue
         val errorKeys = listOf("Hq3Zt9", "pL2mXv", "a8RkW1")

@@ -86,12 +86,19 @@ fun FlowContent.dsErrorSummary(form: Form<*>, heading: String, idPrefix: String 
     }
 }
 
+/** A list of this many choices or fewer is a radio group, never a select (the design system's P10.6). */
+const val RADIO_GROUP_LIMIT = 8
+
+/** A list longer than this is a select the user can type to filter: the design system's Combobox. */
+const val COMBOBOX_FROM = 20
+
 /** One field, in the control its data asks for. */
 fun FlowContent.dsField(data: Form.FieldData, options: List<DropdownOptionSupport>?, autocomplete: String = "off", idPrefix: String = "") {
     // A second form on a page gives its fields a prefix, so every id on the page is its own.
     val key = "$idPrefix${data.key}"
     when {
         data.type == InputType.hidden -> hiddenInput(name = data.key) { value = data.value }
+        options != null && options.size <= RADIO_GROUP_LIMIT -> dsRadioGroup(data, options.map { it.toDropdownOption() }, key)
         data.type == InputType.checkBox -> label {
             input(type = InputType.checkBox, name = data.key) {
                 id = key
@@ -120,6 +127,7 @@ fun FlowContent.dsField(data: Form.FieldData, options: List<DropdownOptionSuppor
                 options != null -> select {
                     name = data.key
                     common()
+                    if (options.size > COMBOBOX_FROM) attributes["data-ds-combobox"] = ""
                     options.map { it.toDropdownOption() }.forEach { opt ->
                         option {
                             value = opt.value
@@ -144,13 +152,47 @@ fun FlowContent.dsField(data: Form.FieldData, options: List<DropdownOptionSuppor
                     if (data.type == InputType.number) {
                         type = InputType.text
                         attributes["inputmode"] = "numeric"
+                        // Width is an instruction: a number takes a short box.
+                        attributes["size"] = "5"
                     } else {
                         type = if (data.presentation == FieldPresentation.secret) InputType.password else data.type
+                        // A web address is long: its box fills the row, so the answer shows whole
+                        if (data.type == InputType.url) classes = classes + "full"
                     }
                     value = data.value
                     attributes["autocomplete"] = autocomplete
                     data.suggestedValue?.let { attributes["data-suggested-value"] = it }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * A short single choice: a fieldset whose legend is the question, the hint and error under it, and a radio button
+ * for each choice. Short labels sit on a line as chips. The first radio button carries the field's id, so the
+ * error summary's link lands on the group.
+ */
+private fun FlowContent.dsRadioGroup(data: Form.FieldData, options: List<DropdownOption>, key: String) {
+    val chips = options.all { it.label.length <= 12 }
+    fieldSet(classes = if (chips) "row" else null) {
+        val describedBy = listOfNotNull(
+            data.description?.let { "$key-hint" },
+            data.error?.let { "$key-error" },
+        ).joinToString(" ")
+        if (describedBy.isNotEmpty()) attributes["aria-describedby"] = describedBy
+        legend { +data.label }
+        data.description?.let { small { id = "$key-hint"; +it } }
+        data.error?.let { dsFieldError(key, it) }
+        options.forEachIndexed { i, opt ->
+            label {
+                radioInput(name = data.key) {
+                    if (i == 0) id = key
+                    value = opt.value
+                    checked = opt.value == data.value
+                    if (data.error != null) attributes["aria-invalid"] = "true"
+                }
+                span { +opt.label }
             }
         }
     }

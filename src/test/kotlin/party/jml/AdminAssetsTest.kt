@@ -40,7 +40,7 @@ class AdminAssetsTest : PartyboiTester {
         }
         it.get("/admin/assets", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("tbody td a") { attribute("href").toBe("/assets/test.dat") }
+            findFirst("tbody th a") { attribute("href").toBe("/assets/test.dat") }
         }
     }
 
@@ -62,7 +62,7 @@ class AdminAssetsTest : PartyboiTester {
         }
         it.get("/admin/assets", HttpStatusCode.OK) {
             relaxed = true
-            findAll("td a") {
+            findAll("tbody th a") {
                 val names = map { it.text }
                 assert("alpha.dat" in names) { "Expected alpha.dat in $names" }
                 assert("beta.dat" in names) { "Expected beta.dat in $names" }
@@ -80,7 +80,34 @@ class AdminAssetsTest : PartyboiTester {
                 append("Content-Disposition", "form-data; name=\"files\"; filename=\"\"")
             })
         }) {
-            findFirst(".error") { text.toBe("No files selected") }
+            findFirst("[data-ds-error-summary] li") { text.toBe("Choose a file to upload") }
         }
+    }
+
+    @Test
+    fun testDeleteFileAndFolderAskFirst() = test {
+        setupServices { either { addTestAdmin(this@setupServices).bind() } }
+        it.login("admin")
+        it.post("/admin/assets", formData {
+            append("files", ByteArray(32), headers {
+                append("Content-Type", "application/octet-stream")
+                append("Content-Disposition", "form-data; name=\"files\"; filename=\"gone.dat\"")
+            })
+        }) { it.redirectsTo("/admin/assets") }
+
+        // Without the script, the delete button opens the question as a page of its own
+        it.get("/admin/assets/delete/gone.dat", HttpStatusCode.OK) {
+            relaxed = true
+            findFirst("h1") { text.toBe("Delete gone.dat?") }
+            findFirst("form[action='/admin/assets/delete/gone.dat'] button.destructive") { text.toBe("Delete file") }
+        }
+        it.post("/admin/assets/delete/gone.dat", formData { }) { it.redirectsTo("/admin/assets") }
+        it.get("/admin/assets", HttpStatusCode.OK) {
+            relaxed = true
+            findFirst("main") { assert(!text.contains("gone.dat")) { "gone.dat should be deleted" } }
+        }
+
+        // A folder that isn't there has no question to ask
+        it.get("/admin/assets/delete-folder/nothing-here", HttpStatusCode.NotFound) { relaxed = true }
     }
 }

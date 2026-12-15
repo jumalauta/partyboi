@@ -281,41 +281,46 @@ object Screens {
             })
 
             // ------------------------------------------------------------------ admin: settings and setup
-            add(Screen("admin-settings", Who.ADMIN, "/admin/settings"))
-            add(Screen("admin-settings-refused", Who.ADMIN, "/admin/settings") {
+            add(Screen("admin-settings", Who.ADMIN, "/admin/settings", enforced = true))
+            add(Screen("admin-settings-refused", Who.ADMIN, "/admin/settings", enforced = true) {
                 fill("form[action='/admin/settings'] input[name=partyDays]", "0"); send("form[action='/admin/settings']")
             })
-            add(Screen("admin-template-export", Who.ADMIN, "/admin/settings/export"))
-            add(Screen("admin-template-import", Who.ADMIN, "/admin/settings") {
+            add(Screen("admin-template-export", Who.ADMIN, "/admin/settings/export", enforced = true))
+            add(Screen("admin-template-import", Who.ADMIN, "/admin/settings", enforced = true) {
                 page.setInputFiles("form[action='/admin/settings/import'] input[type=file]", Fixture.templateFile)
                 send("form[action='/admin/settings/import']")
             })
-            add(Screen("admin-template-import-refused", Who.ADMIN, "/admin/settings") {
+            add(Screen("admin-template-import-refused", Who.ADMIN, "/admin/settings", enforced = true) {
                 page.setInputFiles("form[action='/admin/settings/import'] input[type=file]", com.microsoft.playwright.options.FilePayload(
                     "party.json", "application/json", "{ \"partyboiTemplate\": 99 }".toByteArray()))
                 send("form[action='/admin/settings/import']")
             })
-            add(Screen("admin-template-imported", Who.ADMIN, "/admin/settings") {
+            add(Screen("admin-template-imported", Who.ADMIN, "/admin/settings", enforced = true) {
                 page.setInputFiles("form[action='/admin/settings/import'] input[type=file]", Fixture.templateFile)
                 send("form[action='/admin/settings/import']")
                 send("form[action='/admin/settings/import/confirm']")
             })
-            add(Screen("wizard", Who.ADMIN, "/wizard"))
-            add(Screen("wizard-settings", Who.ADMIN, "/wizard/settings"))
+            add(Screen("wizard", Who.ADMIN, "/wizard", enforced = true))
+            add(Screen("wizard-settings", Who.ADMIN, "/wizard/settings", enforced = true))
 
             // ------------------------------------------------------------------ admin: people and vote keys
-            add(Screen("admin-users", Who.ADMIN, "/admin/users"))
-            add(Screen("admin-user", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }))
-            add(Screen("admin-user-self", Who.ADMIN, pathOf = { "/admin/users/${c.user(Who.ADMIN).id}" }))
-            add(Screen("admin-user-refused", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }) {
+            add(Screen("admin-users", Who.ADMIN, "/admin/users", enforced = true))
+            add(Screen("admin-user", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }, enforced = true))
+            add(Screen("admin-user-self", Who.ADMIN, pathOf = { "/admin/users/${c.user(Who.ADMIN).id}" }, enforced = true))
+            add(Screen("admin-user-refused", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }, enforced = true) {
                 fill("input[name=password]", "short"); fill("input[name=password2]", "different"); send("main form[action^='/admin/users/']")
             })
-            add(Screen("admin-user-verification-sent", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }) {
-                page.waitForNavigation { press("a[href$='/send-verification']") }
+            add(Screen("admin-user-verification-sent", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }, enforced = true) {
+                send("form[action$='/send-verification']")
             })
-            add(Screen("admin-voting", Who.ADMIN, "/admin/voting"))
-            add(Screen("admin-voting-generate", Who.ADMIN, "/admin/voting/generate"))
-            add(Screen("admin-voting-generate-refused", Who.ADMIN, "/admin/voting/generate") {
+            add(Screen("admin-voting", Who.ADMIN, "/admin/voting", enforced = true))
+            add(Screen("admin-voting-generate", Who.ADMIN, "/admin/voting/generate", enforced = true))
+            add(Screen("admin-user-rights-saved", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }, enforced = true,
+                after = { users.makeAdmin(c.users.getValue("Kernel Panic Kim").id, false) }) {
+                press("#right-admin")
+                page.waitForSelector("[data-ds-status] [role=status]:has-text('Saved')")
+            })
+            add(Screen("admin-voting-generate-refused", Who.ADMIN, "/admin/voting/generate", enforced = true) {
                 fill("input[name=numberOfKeys]", "0"); send("form[action='/admin/voting/generate']")
             })
 
@@ -397,18 +402,24 @@ object Screens {
                 after = { stopTimer() }))
 
             // ------------------------------------------------------------------ admin: files, logs, sync
-            add(Screen("admin-assets", Who.ADMIN, "/admin/assets"))
-            add(Screen("admin-assets-refused", Who.ADMIN, "/admin/assets") { send("form[action='/admin/assets']") })
-            add(Screen("admin-errors", Who.ADMIN, "/admin/errors", before = { forgetNewErrors() }))
-            add(Screen("admin-error", Who.ADMIN, pathOf = { "/admin/errors/${c.errors.first()}" }))
-            add(Screen("admin-tasks", Who.ADMIN, "/admin/tasks"))
-            add(Screen("admin-task", Who.ADMIN, pathOf = { "/admin/tasks/${c.tasks.first()}" }))
-            add(Screen("sync", Who.ADMIN, "/sync"))
-            add(Screen("sync-refused", Who.ADMIN, "/sync") {
+            add(Screen("admin-assets", Who.ADMIN, "/admin/assets", enforced = true))
+            add(Screen("admin-assets-hidden", Who.ADMIN, "/admin/assets?hidden", enforced = true))
+            add(Screen("admin-assets-refused", Who.ADMIN, "/admin/assets", enforced = true) { send("form[action='/admin/assets']") })
+            add(Screen("admin-assets-delete", Who.ADMIN, "/admin/assets", enforced = true) {
+                press("a[href$='/admin/assets/delete/sponsors/byte-bakery.png']")
+                page.waitForSelector("dialog[open]")
+            })
+            add(Screen("admin-assets-delete-folder", Who.ADMIN, "/admin/assets/delete-folder/sponsors", enforced = true))
+            add(Screen("admin-errors", Who.ADMIN, "/admin/errors", enforced = true, before = { forgetNewErrors() }))
+            add(Screen("admin-error", Who.ADMIN, pathOf = { "/admin/errors/${c.errors.first()}" }, enforced = true))
+            add(Screen("admin-tasks", Who.ADMIN, "/admin/tasks", enforced = true))
+            add(Screen("admin-task", Who.ADMIN, pathOf = { "/admin/tasks/${c.tasks.first()}" }, enforced = true))
+            add(Screen("sync", Who.ADMIN, "/sync", enforced = true))
+            add(Screen("sync-refused", Who.ADMIN, "/sync", enforced = true) {
                 fill("form[action='/sync/remote'] input[name=address]", "fallback instance"); send("form[action='/sync/remote']")
             })
-            add(Screen("sync-new-token", Who.ADMIN, "/sync", after = { Fixture.forgetSyncToken() }) { send("form[action='/sync/new-token']") })
-            add(Screen("sync-reconcile", Who.ADMIN, "/sync/reconcile"))
+            add(Screen("sync-new-token", Who.ADMIN, "/sync", enforced = true, after = { Fixture.forgetSyncToken() }) { send("form[action='/sync/new-token']") })
+            add(Screen("sync-reconcile", Who.ADMIN, "/sync/reconcile", enforced = true))
         }
         // The dark device: the screens that show the most of the app
         val dark = listOf(

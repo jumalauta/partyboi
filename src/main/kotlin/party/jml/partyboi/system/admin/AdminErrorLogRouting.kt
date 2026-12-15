@@ -21,7 +21,7 @@ fun Application.configureAdminErrorLogRouting(app: AppServices) {
             call.respondEither {
                 val errorId = call.parameterUUID("id").bind()
                 val error = app.errors.getError(errorId).bind()
-                AdminErrorLogPage.renderStackTrace(error)
+                AdminErrorLogPage.renderStackTrace(error, app.time.timeZone.get().bind())
             }
         }
 

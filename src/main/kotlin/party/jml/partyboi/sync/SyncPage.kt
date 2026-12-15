@@ -2,16 +2,18 @@ package party.jml.partyboi.sync
 
 import kotlinx.html.*
 import party.jml.partyboi.form.Form
-import party.jml.partyboi.form.renderForm
-import party.jml.partyboi.form.submitButton
+import party.jml.partyboi.form.dsForm
+import party.jml.partyboi.form.hasErrors
 import party.jml.partyboi.system.TimeService
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.buttonGroup
-import party.jml.partyboi.templates.components.buttonLink
-import party.jml.partyboi.templates.components.cardHeader
-import party.jml.partyboi.templates.components.timestamp
+import party.jml.partyboi.system.admin.preRegion
+import party.jml.partyboi.system.displayDateTime
+import party.jml.partyboi.templates.DsPage
 import java.net.URI
 
+/**
+ * Syncing with another Partyboi server: the actions and their log in the main column, and in the side column the
+ * server this one syncs with and whether others may sync with this one.
+ */
 object SyncPage {
     fun render(
         apiKey: String?,
@@ -19,211 +21,134 @@ object SyncPage {
         remote: Form<RemoteInstance>,
         syncLog: List<SyncLogEntry>,
         duplicateCandidates: Int,
-    ) =
-        Page("Remote sync") {
-            h1 { +"Remote sync" }
-
-            p {
-                +"Sync copies data and files between two Partyboi instances over HTTP — pull "
-                +"entries from a pre-party instance before the event, push results back after."
-            }
-            p {
-                small {
-                    +"Each instance has a role. A "
-                    strong { +"data master" }
-                    +" enables syncing and hands out a token; a "
-                    strong { +"client" }
-                    +" uses a master's address and token to pull from or push to it. One server can be both."
-                }
-            }
-
-            if (canSync) {
-                article {
-                    cardHeader("Sync now")
-                    p {
-                        +"Both actions transfer every syncable table and any missing files, and run "
-                        +"in the background — watch the log below."
-                    }
-                    ul {
-                        li {
-                            strong { +"Download" }
-                            +" — pull from the remote into this instance (e.g. before the party)."
+    ) = DsPage("Sync", error = remote.hasErrors) {
+        h1 { +"Sync" }
+        p {
+            +"Sync copies data and files between two Partyboi servers: the entries from a server used before the party, "
+            +"and the results back to it after."
+        }
+        div(classes = "split") {
+            div {
+                if (canSync) {
+                    section {
+                        attributes["aria-labelledby"] = "now-title"
+                        h2 { id = "now-title"; +"Sync now" }
+                        p {
+                            +"Both directions copy every table and the files the other side lacks, in the background. "
+                            +"Rows that share an id are overwritten where they arrive, so send only from the server that holds the current data."
                         }
-                        li {
-                            strong { +"Upload" }
-                            +" — push from this instance to the remote (e.g. after the party)."
-                        }
-                    }
-                    p {
-                        small {
-                            +"Both directions overwrite the target's rows where IDs collide, so run only "
-                            +"the direction whose source holds the current data."
-                        }
-                    }
-                    buttonGroup {
-                        buttonLink(href = "/sync/download") { +"Download" }
-                        buttonLink(href = "/sync/upload") { +"Upload" }
-                    }
-                }
-            }
-
-            article {
-                cardHeader("Reconciliation")
-                p {
-                    +"When both instances accepted submissions before a sync, the same prod or "
-                    +"person can exist as two copies after the merge. Review and merge them here."
-                }
-                if (duplicateCandidates > 0) {
-                    p {
-                        strong { +"$duplicateCandidates duplicate candidate${if (duplicateCandidates == 1) "" else "s"} found." }
-                    }
-                }
-                buttonGroup {
-                    buttonLink(href = "/sync/reconcile") { +"Review duplicates" }
-                }
-            }
-
-            article {
-                cardHeader("Remote instance configuration")
-                p {
-                    +"Point this instance at another Partyboi server: enter its public address and a "
-                    +"token it generated under "
-                    em { +"Data master" }
-                    +". Without this, the "
-                    em { +"Sync now" }
-                    +" actions are hidden."
-                }
-                renderForm(
-                    url = "/sync/remote",
-                    form = remote,
-                )
-            }
-
-            article {
-                cardHeader("Data master")
-                p {
-                    +"Lets "
-                    em { +"other" }
-                    +" instances sync with this one. Anyone with this server's address and the token "
-                    +"can read and write its data over the sync API."
-                }
-
-                if (apiKey == null) {
-                    p {
-                        strong { +"Status: " }
-                        +"syncing is disabled. No other instance can reach this server."
-                    }
-                    form("/sync/new-token", method = FormMethod.post) {
-                        submitButton("Enable syncing and generate a token")
-                    }
-                } else {
-                    p {
-                        strong { +"Status: " }
-                        +"waiting for sync requests. The current token stays valid; generating a new "
-                        +"one invalidates it."
-                    }
-                    p {
-                        small {
-                            +"The token is shown only once, right after creation — copy it into the "
-                            +"other instance's "
-                            em { +"Remote instance configuration" }
-                            +" immediately."
-                        }
-                    }
-                    form("/sync/new-token", method = FormMethod.post) {
-                        submitButton("Generate a new token")
-                    }
-                }
-            }
-
-            if (syncLog.isNotEmpty()) {
-                val tz = TimeService.timeZone()
-                article {
-                    cardHeader("Log")
-                    p {
-                        small {
-                            +"Recent sync attempts in start order. Each table and file transfer is its "
-                            +"own row, so one run produces many."
-                        }
-                    }
-                    table {
-                        thead {
-                            tr {
-                                th { +"Status" }
-                                th { +"Entry" }
-                                th { +"Time" }
+                        form(method = FormMethod.post, action = "/sync/download") {
+                            div {
+                                button(type = ButtonType.submit) { +"Download from the remote" }
+                                button(type = ButtonType.submit) {
+                                    formAction = "/sync/upload"
+                                    +"Upload to the remote"
+                                }
                             }
                         }
-                        tbody {
-                            syncLog.forEach { entry ->
-                                val status = if (entry.hasEnded) {
-                                    if (entry.isSuccess) {
-                                        "OK"
-                                    } else {
-                                        "Error"
-                                    }
-                                } else {
-                                    "Running"
-                                }
-                                tr(classes = "sync-status-${status.lowercase()}") {
-                                    td { +status }
-                                    td { +entry.description }
-                                    td {
-                                        if (entry.endTime != null) {
-                                            +"Finished "
-                                            timestamp(entry.endTime, tz)
-                                        } else {
-                                            +"Started "
-                                            timestamp(entry.startTime, tz)
-                                        }
-                                    }
-                                }
-                                entry.error?.let {
-                                    tr(classes = "sync-status-error") {
-                                        td {
-                                            colSpan = "3"
-                                            +entry.error
-                                        }
-                                    }
-                                }
+                    }
+                }
+                section {
+                    attributes["aria-labelledby"] = "duplicates-title"
+                    h2 { id = "duplicates-title"; +"Duplicates" }
+                    p {
+                        +"When both servers took submissions before a sync, the same entry or person can be there twice after it. "
+                        when (duplicateCandidates) {
+                            0 -> +"None are found now."
+                            1 -> a(href = "/sync/reconcile") { +"Review the possible duplicate" }
+                            else -> a(href = "/sync/reconcile") { +"Review $duplicateCandidates possible duplicates" }
+                        }
+                    }
+                }
+                if (syncLog.isNotEmpty()) log(syncLog)
+            }
+            aside {
+                section {
+                    attributes["aria-labelledby"] = "remote-title"
+                    h2 { id = "remote-title"; +"Remote" }
+                    p { +"The server this one syncs with, and the token made on its sync page." }
+                    dsForm(
+                        url = "/sync/remote",
+                        form = remote,
+                        submitLabel = "Save",
+                        errorSummary = "The remote wasn’t saved",
+                        submitButton = { button(type = ButtonType.submit) { +"Save" } },
+                    )
+                }
+                section {
+                    attributes["aria-labelledby"] = "others-title"
+                    h2 { id = "others-title"; +"Syncing with this server" }
+                    p { +"Anyone with this server’s address and its token can read and change its data through sync." }
+                    p {
+                        +(if (apiKey == null) "It’s off: no other server can reach this one."
+                        else "It’s on. A new token stops the current one from working.")
+                    }
+                    form(action = "/sync/new-token", method = FormMethod.post) {
+                        div {
+                            button(type = ButtonType.submit) {
+                                +(if (apiKey == null) "Turn on and make a token" else "Make a new token")
                             }
                         }
                     }
                 }
             }
         }
+    }
 
-    fun renderNewToken(host: URI, token: String) =
-        Page("New API token") {
-            h1 { +"New API token created" }
-
-            article {
-                p {
-                    +"Copy these values into the "
-                    em { +"Remote instance configuration" }
-                    +" form on the "
-                    strong { +"other" }
-                    +" Partyboi instance — the one that should sync with this server."
-                }
-                p {
-                    small {
-                        strong { +"This token is shown only once." }
-                        +" If you lose it, generate a new one (which invalidates this one)."
+    private fun FlowContent.log(syncLog: List<SyncLogEntry>) {
+        val tz = TimeService.timeZone()
+        section {
+            attributes["aria-labelledby"] = "log-title"
+            h2 { id = "log-title"; +"Log" }
+            div {
+                attributes["role"] = "region"
+                attributes["aria-labelledby"] = "log-title"
+                attributes["tabindex"] = "0"
+                table(classes = "lead wrap") {
+                    thead {
+                        tr {
+                            th { scope = ThScope.col; +"Step" }
+                            th { scope = ThScope.col; +"State" }
+                            th { scope = ThScope.col; +"Started" }
+                            th { scope = ThScope.col; +"Finished" }
+                        }
                     }
-                }
-                table {
                     tbody {
-                        tr {
-                            th { +"Remote address:" }
-                            td { small { +host.toString() } }
-                        }
-                        tr {
-                            th { +"Token:" }
-                            td { small { +token } }
+                        syncLog.forEach { entry ->
+                            tr {
+                                th {
+                                    scope = ThScope.row
+                                    attributes["data-user-text"] = ""
+                                    +entry.description
+                                    entry.error?.let { +" "; small { +it } }
+                                }
+                                td {
+                                    +when {
+                                        !entry.hasEnded -> "Running"
+                                        entry.isSuccess -> "Done"
+                                        else -> "Failed"
+                                    }
+                                }
+                                td { +entry.startTime.displayDateTime(tz) }
+                                td { entry.endTime?.let { +it.displayDateTime(tz) } }
+                            }
                         }
                     }
                 }
-                a(href = "/sync") { +"Back to sync" }
             }
         }
+    }
+
+    fun renderNewToken(host: URI, token: String) = DsPage("A new token") {
+        h1 { +"A new token" }
+        p { +"Enter these on the other server’s sync page, under Remote. The token shows only here: if it’s lost, make a new one." }
+        dl {
+            dt { +"Address" }
+            dd { code { +host.toString() } }
+            dt { id = "token-term"; +"Token" }
+            // Longer than the column: it keeps its one line and scrolls, so it is copied whole
+            dd { preRegion(token, "token-term") }
+        }
+        p { a(href = "/sync", classes = "button primary") { +"Done" } }
+    }
 }
