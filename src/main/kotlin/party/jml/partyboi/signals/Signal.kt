@@ -4,7 +4,6 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.take
-import kotlin.time.Clock
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.Service
 import party.jml.partyboi.data.catchError
@@ -42,7 +41,7 @@ data class Signal(
     val type: SignalType,
     val subType: String? = null,
     val target: String? = null,
-    val time: Long = Clock.System.now().toEpochMilliseconds(),
+    val time: Long = TimeService.now().toEpochMilliseconds(),
 ) {
     override fun toString(): String = listOfNotNull(type, subType, target).joinToString(".")
 
@@ -58,6 +57,8 @@ data class Signal(
         fun propertyUpdated(key: String) = Signal(SignalType.propertyUpdated, null, key)
         fun timerEnded(timerId: UUID) = Signal(SignalType.timer, "ended", timerId.toString())
         fun timerUpdated() = Signal(SignalType.timer, "updated")
+        /** A compo was shown, hidden or moved to another phase. */
+        fun compoStateChanged(compoId: UUID) = Signal(SignalType.compoState, null, compoId.toString())
         suspend fun compoContentUpdated(compoId: UUID, timeService: TimeService) =
             Signal(SignalType.compoContentUpdated, timeService.isoLocalTime(), compoId.toString())
     }
@@ -71,6 +72,7 @@ enum class SignalType {
     liveVote,
     propertyUpdated,
     compoContentUpdated,
+    compoState,
     fileUploaded,
     timer;
 

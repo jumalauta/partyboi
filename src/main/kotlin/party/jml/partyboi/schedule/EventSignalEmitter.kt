@@ -2,7 +2,6 @@ package party.jml.partyboi.schedule
 
 import arrow.core.getOrElse
 import kotlinx.coroutines.runBlocking
-import kotlin.time.Clock
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.Service
 import java.util.*
@@ -12,14 +11,14 @@ class EventSignalEmitter(app: AppServices) : Service(app) {
     private val lastCheck = runBlocking {
         property(
             key = "lastCheck",
-            value = Clock.System.now(),
+            value = app.time.now(),
             private = true,
         )
     }
 
     private val scheduler: TimerTask = Timer().schedule(1000, 1000) {
         runBlocking {
-            val now = Clock.System.now()
+            val now = app.time.now()
             val lastCheckTime = lastCheck.get().getOrElse { app.time.fallbackTime }
             app.events.getBetween(lastCheckTime, now).map {
                 it.forEach { event ->

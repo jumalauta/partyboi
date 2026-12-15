@@ -118,9 +118,9 @@ class PartyTemplateTest : PartyboiTester {
             relaxed = true
             findFirst("input[name=compoIds]") { attribute("value").toBe(compoId.toString()) }
             findFirst("input[name=eventIds]") { attribute("value").toBe(eventId.toString()) }
-            // The response is a download, so the form opts out of the submit progress
-            // bar (it would never clear without a page navigation).
-            findFirst("form") { attribute("data-no-progress").toBe("true") }
+            // The response is a download, so the page stays: the form opts out of the
+            // design system's guard against a second submit, which would wait for a page.
+            findFirst("form[action='/admin/settings/export']") { attribute("data-ds-download").toBe("") }
         }
 
         val response = it.client.submitFormWithBinaryData("/admin/settings/export", formData {
@@ -271,7 +271,7 @@ class PartyTemplateTest : PartyboiTester {
         val payload2 = it.post("/admin/settings/import", templateFilePart(json)) {
             findFirst("input[name=compos]") { attribute("disabled").toBe("disabled") }
             findAll("label") {
-                assertTrue(any { it.text.contains("already exists") }, "Duplicates must be flagged")
+                assertTrue(any { it.text.contains("Already here") }, "Duplicates must be flagged")
             }
             findFirst("input[name=payload]") { attribute("value") }
         }
@@ -282,10 +282,10 @@ class PartyTemplateTest : PartyboiTester {
             append("payload", payload2)
         }) {
             findFirst("h1") { text.toBe("Party template imported") }
-            findAll("li") {
-                assertTrue(any { it.text.contains("Compos skipped") }, "Report must list skipped compos")
-                assertTrue(any { it.text.contains("Events skipped") }, "Report must list skipped events")
-                assertTrue(any { it.text.contains("slides skipped") }, "Report must list skipped slides")
+            findAll("dt") {
+                assertTrue(any { it.text == "Compos already here" }, "Report must list skipped compos")
+                assertTrue(any { it.text == "Events already here" }, "Report must list skipped events")
+                assertTrue(any { it.text == "Slides already here" }, "Report must list skipped slides")
             }
         }
 
@@ -346,7 +346,7 @@ class PartyTemplateTest : PartyboiTester {
 
         it.post("/admin/settings/import", templateFilePart(TemplateJson.encodeToString(testTemplate()))) {
             findFirst("h1") { text.toBe("Settings") }
-            findAll("section.error") {
+            findAll("[data-ds-error-summary] li") {
                 assertTrue(
                     any { it.text.contains("party start date") },
                     "The missing start date must be surfaced on the upload form"
@@ -374,7 +374,7 @@ class PartyTemplateTest : PartyboiTester {
                 append("Content-Disposition", "form-data; name=\"file\"; filename=\"template.json\"")
             })
         }) {
-            findAll("small.error") {
+            findAll("[data-ds-error-summary] li") {
                 assertTrue(any { it.text.contains("Not a valid party template") }, "Expected a parse error")
             }
         }
@@ -464,7 +464,7 @@ class PartyTemplateTest : PartyboiTester {
         // Invalid JSON re-renders the settings page with an error on the upload form.
         it.post("/admin/settings/import", templateFilePart("this is not json")) {
             findFirst("h1") { text.toBe("Settings") }
-            findAll("small.error") {
+            findAll("[data-ds-error-summary] li") {
                 assertTrue(any { it.text.contains("Not a valid party template") }, "Expected a parse error")
             }
         }
@@ -472,7 +472,7 @@ class PartyTemplateTest : PartyboiTester {
         // Unsupported version is rejected too.
         it.post("/admin/settings/import", templateFilePart("""{"partyboiTemplate": 999}""")) {
             findFirst("h1") { text.toBe("Settings") }
-            findAll("small.error") {
+            findAll("[data-ds-error-summary] li") {
                 assertTrue(any { it.text.contains("Unsupported template version") }, "Expected a version error")
             }
         }

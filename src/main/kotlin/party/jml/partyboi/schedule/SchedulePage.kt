@@ -4,47 +4,59 @@ import kotlinx.html.*
 import party.jml.partyboi.system.TimeService
 import party.jml.partyboi.system.displayDate
 import party.jml.partyboi.system.toDate
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.cardHeader
+import party.jml.partyboi.templates.DsPage
+import party.jml.partyboi.templates.dsIcon
 
 object SchedulePage {
-    fun render(events: List<Event>) = Page("Schedule") {
-        h1 { +"Schedule" }
-        schedule(events)
+    fun render(events: List<Event>) = DsPage("Schedule") {
+        header {
+            h1 { +"Schedule" }
+            if (events.isNotEmpty()) div { calendarLink() }
+        }
+        if (events.isEmpty()) {
+            p { +SCHEDULE_SOON }
+        } else {
+            schedule(events, dayHeading = 2)
+        }
     }
 }
 
-fun FlowContent.schedule(events: List<Event>) {
+const val SCHEDULE_SOON = "The schedule will be published soon."
+
+/** The link that downloads the schedule for a calendar app. */
+fun FlowOrPhrasingContent.calendarLink() {
+    a(href = "/schedule.ics", classes = "button") {
+        dsIcon("download")
+        +"Download calendar"
+    }
+}
+
+/**
+ * The schedule as the design system's sheet: a row for each day, its date as the row's name and its events beside
+ * it as terms, the time beside each event. [dayHeading] is the level of a day's heading.
+ */
+fun FlowContent.schedule(events: List<Event>, dayHeading: Int) {
     val eventsByDate = events.groupBy { it.startTime.toDate() }
     val timeZones = eventsByDate.keys.associateWith { TimeService.timeZoneAt(it) }
     val showTimeZones = timeZones.values.distinct().count() > 1
 
-    eventsByDate
-        .forEach { (date, events) ->
+    div(classes = "sheet") {
+        eventsByDate.forEach { (date, events) ->
             val timeZone = timeZones[date]!!
-            article {
-                cardHeader(
-                    if (showTimeZones) {
-                        "${date.displayDate()} (${timeZone})"
-                    } else {
-                        date.displayDate()
-                    }
-                )
-                table {
-                    tbody {
+            val headingId = "day-$date"
+            section {
+                attributes["aria-labelledby"] = headingId
+                val title = if (showTimeZones) "${date.displayDate()} ($timeZone)" else date.displayDate()
+                if (dayHeading == 2) h2 { id = headingId; +title } else h3 { id = headingId; +title }
+                div {
+                    dl {
                         events.forEach { event ->
-                            tr {
-                                td(classes = "narrow") { +event.formatTime(timeZone) }
-                                td { +event.name }
-                            }
+                            dt { +event.formatTime(timeZone) }
+                            dd { attributes["data-user-text"] = ""; +event.name }
                         }
                     }
                 }
             }
-        }
-    article {
-        a(href = "/schedule.ics") {
-            +"Download calendar"
         }
     }
 }

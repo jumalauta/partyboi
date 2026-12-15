@@ -1,0 +1,3 @@
+[submodule "designsystem"]
+	path = designsystem
+	url = https://github.com/ilkkahanninen/designsystem.git

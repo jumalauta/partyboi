@@ -17,7 +17,7 @@ object BuildInfo {
 
     val buildYear: Int by lazy {
         timestamp.substringBefore("-").toIntOrNull()
-            ?: kotlin.time.Clock.System.now().toDate().year
+            ?: party.jml.partyboi.system.TimeService.now().toDate().year
     }
 
     private val assetVersion: String by lazy {
@@ -30,4 +30,11 @@ object BuildInfo {
      * Not for user-uploaded assets — those change independently of builds.
      */
     fun asset(path: String): String = "$path?v=$assetVersion"
+
+    /**
+     * URL of a design system file, such as "dist/tokens.css". The build's version is part of the path, not a
+     * query: the design system's files refer to each other by relative paths (scripts import scripts, the
+     * stylesheet loads its fonts), and those must change with the build too.
+     */
+    fun ds(path: String): String = "/ds/$assetVersion/$path"
 }

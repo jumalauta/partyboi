@@ -1,5 +1,7 @@
 package party.jml.partyboi.auth
 
+import party.jml.partyboi.data.Notice
+
 import arrow.core.Option
 import arrow.core.left
 import arrow.core.raise.either
@@ -251,7 +253,7 @@ data class User(
             )
         }
 
-        val LoginError = ValidationError("name", "Invalid user name or password", "")
+        val LoginError = Notice(LOGIN_FAILED)
     }
 }
 
@@ -268,8 +270,7 @@ data class UserCredentials(
 
     @Label("Password again")
     @Presentation(FieldPresentation.secret)
-    @EmptyOrMinLength(8)
-    val password2: String,
+    val password2: String, // as long as the password: it must equal it
 
     @Label("Email")
     @Presentation(FieldPresentation.email)
@@ -284,7 +285,7 @@ data class UserCredentials(
     val recaptchaResponse: String? = null,
 ) : Validateable<UserCredentials> {
     override fun validationErrors(): List<Option<ValidationError.Message>> = listOf(
-        expectEqual("password2", password2, password),
+        expectEqual("password2", password2, password, "Enter the same password again"),
     )
 
     fun hashedPassword(): String = hashPassword(password)
@@ -312,9 +313,8 @@ data class UserCredentials(
                         "Emails given to Partyboi are never used for any other purpose."
             }
             val votingRights = if (automaticVoteKeys == AutomaticVoteKeys.PER_EMAIL) {
-                "It also grants you voting rights automatically — use the same email address you used when " +
-                        "registering to the party" +
-                        (if (verifiedEmailsOnly) ", and confirm it via the verification link we send you. " else ". ")
+                "It also gives you voting rights: use the email address you registered to the party with" +
+                        (if (verifiedEmailsOnly) ", and confirm it with the link we send you. " else ". ")
             } else ""
             return "Optional but recommended: with an email address you can reset a forgotten password, " +
                     "and the organizers can contact you about your entries. " +

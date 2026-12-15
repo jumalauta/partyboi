@@ -43,7 +43,7 @@ class SessionInvalidationTest : PartyboiTester {
 
         // The victim's session is now gone: the admin page falls back to the login form...
         it.get("/admin/users", HttpStatusCode.OK) {
-            findFirst("article header") { text.toBe("Login") }
+            findFirst("h1") { text.toBe("Log in") }
         }
         // ...and the victim can no longer call the admin API to re-grant themselves admin.
         it.buttonClickFails("/admin/users/$victimId/admin/true")

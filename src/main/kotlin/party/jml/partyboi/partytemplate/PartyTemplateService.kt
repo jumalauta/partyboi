@@ -16,7 +16,6 @@ import party.jml.partyboi.schedule.NewEvent
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.validation.Validateable
 import java.util.*
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 class PartyTemplateService(app: AppServices) : Service(app) {
@@ -45,7 +44,7 @@ class PartyTemplateService(app: AppServices) : Service(app) {
 
         PartyTemplate(
             partyboiTemplate = PARTY_TEMPLATE_VERSION,
-            exportedAt = Clock.System.now().toString(),
+            exportedAt = app.time.now().toString(),
             instanceName = app.config.instanceName,
             generalRules = if (selection.generalRules) app.compos.generalRules.get().bind().rules else null,
             partyDays = if (selection.partyDays) app.settings.partyDays.get().bind() else null,

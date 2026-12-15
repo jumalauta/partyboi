@@ -1,5 +1,11 @@
 package party.jml
 
+import kotlin.test.assertEquals
+import party.jml.partyboi.auth.LoginPage
+import io.ktor.client.statement.*
+import arrow.core.right
+import party.jml.partyboi.auth.LOGIN_FAILED
+
 import io.ktor.client.request.forms.*
 import io.ktor.http.*
 import it.skrape.core.htmlDocument
@@ -15,14 +21,10 @@ class LoginTest : PartyboiTester {
     @Test
     fun testFrontPage() = test {
         it.get("/", HttpStatusCode.OK) {
-            findFirst("main header") {
-                li {
-                    findFirst { text.toBe("Partyboi (test)") }
-                    findSecond { text.toBe("Login") }
-                    findThird { text.toBe("Register") }
-                }
-            }
-            findAll(".page-nav li") { text.toBe("Info Compos Results") }
+            findFirst("body > header > a") { text.toBe("Partyboi (test)") }
+            findFirst("body > header > div > a") { text.toBe("Log in") }
+            findSecond("body > header > div > a") { text.toBe("Register") }
+            findFirst("nav[aria-label=Main]") { text.toBe("Info Compos Results") }
         }
     }
 
@@ -32,13 +34,13 @@ class LoginTest : PartyboiTester {
 
         // User cannot see the entry page before registration
         it.get("/entries") {
-            findFirst("article header") { text.toBe("Login") }
+            findFirst("h1") { text.toBe("Log in") }
         }
 
         // Check that registration page loads and the email hint reflects the current settings
         // (mock email service is configured, automatic vote keys are disabled)
         it.get("/register") {
-            findFirst("small.description") {
+            findFirst("small#email-hint") {
                 text.toBe(
                     "Optional but recommended: with an email address you can reset a forgotten password, " +
                             "and the organizers can contact you about your entries. " +
@@ -57,9 +59,9 @@ class LoginTest : PartyboiTester {
                 append("isUpdate", "")
             }
         ) {
-            findFirst(".error") { text.toBe("Value cannot be empty") }
-            findSecond(".error") { text.toBe("Minimum length is 8 characters") }
-            findThird(".error") { text.toBe("Value is not equal") }
+            findFirst("[data-ds-error-summary] li") { text.toBe("Enter user name") }
+            findSecond("[data-ds-error-summary] li") { text.toBe("Password needs at least 8 characters") }
+            findThird("[data-ds-error-summary] li") { text.toBe("Enter the same password again") }
         }
 
         // Register with good data -> redirects to entry page
@@ -90,7 +92,31 @@ class LoginTest : PartyboiTester {
                 append("isUpdate", "")
             }
         ) {
-            findFirst(".error") { text.toBe("That username or email is already registered") }
+            findFirst("[data-ds-error-summary] li") { text.toBe("An account with that user name or email address already exists. Log in, or choose another user name.") }
+        }
+    }
+
+    @Test
+    fun `a rate-limited login gets the login page and how long to wait`() = test {
+        setupServices { Unit.right() }
+        // The limit allows 10 tries in 5 minutes from one address
+        val client = it
+        repeat(10) {
+            client.post("/login", formData {
+                append("name", "zorro")
+                append("password", "xyzzyfoo")
+            }) {}
+        }
+        val response = client.client.submitFormWithBinaryData("/login", formData {
+            append("name", "zorro")
+            append("password", "xyzzyfoo")
+        })
+        assertEquals(HttpStatusCode.TooManyRequests, response.status)
+        htmlDocument(response.bodyAsText()) {
+            findFirst("h1") { text.toBe("Log in") }
+            findFirst("[data-ds-error-summary] li") {
+                text.toBe(LoginPage.tooManyTriesMessage("5 minutes"))
+            }
         }
     }
 
@@ -111,7 +137,7 @@ class LoginTest : PartyboiTester {
             append("name", username)
             append("password", "xyzzyfoo")
         }) {
-            findFirst(".error") { text.toBe("Invalid user name or password") }
+            findFirst("[data-ds-error-summary] li") { text.toBe(LOGIN_FAILED) }
         }
 
         // Login with good credentials works and redirects user to front page
@@ -140,12 +166,12 @@ class LoginTest : PartyboiTester {
 
         // The email hint mentions email-based voting rights
         it.get("/register") {
-            findFirst("small.description") {
+            findFirst("small#email-hint") {
                 text.toBe(
                     "Optional but recommended: with an email address you can reset a forgotten password, " +
                             "and the organizers can contact you about your entries. " +
-                            "It also grants you voting rights automatically — use the same email address you used " +
-                            "when registering to the party, and confirm it via the verification link we send you. " +
+                            "It also gives you voting rights: use the email address you registered to the party with, " +
+                            "and confirm it with the link we send you. " +
                             "Emails given to Partyboi are never used for any other purpose."
                 )
             }
@@ -167,8 +193,9 @@ class LoginTest : PartyboiTester {
 
         // Expect that we cannot vote yet
         it.get("/") {
+            // The navigation's Voting opens the page that registers a vote key until the user can vote
             findFirst("a[href='/vote/register']") {
-                text.toBe("Register vote key")
+                text.toBe("Voting")
             }
         }
 
@@ -188,11 +215,9 @@ class LoginTest : PartyboiTester {
 
         // Verificate email
         it.get(verificationLink) {
-            findFirst(".snackbars li span") {
-                text.toBe("Your email has been verified.")
-            }
-            findSecond(".snackbars li span") {
-                text.toBe("You have been granted rights to vote.")
+            // Two results of one action are one message in the status line
+            findFirst("[data-ds-status] [role=status]") {
+                text.toBe("Your email has been verified. You have been granted rights to vote.")
             }
             findFirst("a[href='/vote']") {
                 text.toBe("Voting")

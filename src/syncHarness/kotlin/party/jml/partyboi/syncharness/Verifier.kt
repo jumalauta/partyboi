@@ -45,8 +45,8 @@ class Verifier(
 
     suspend fun syncDown() {
         println("[verify] Triggering /sync/download on remote")
-        remote.get("/sync/download").expectOk()
-        waitForSyncCompletion("download", expectedDownloadEntries)
+        val answer = remote.postMultipart("/sync/download", emptyList()).expectOk().bodyAsText()
+        waitForSyncCompletion("download", expectedDownloadEntries, Notice("Downloaded from the remote", "The download failed"), answer)
 
         val report = compareSubset(source = master, target = remote, direction = "syncDown")
         report.summarize("syncDown")
@@ -55,23 +55,37 @@ class Verifier(
 
     suspend fun syncUp() {
         println("[verify] Triggering /sync/upload on remote")
-        remote.get("/sync/upload").expectOk()
-        waitForSyncCompletion("upload", expectedUploadEntries)
+        val answer = remote.postMultipart("/sync/upload", emptyList()).expectOk().bodyAsText()
+        waitForSyncCompletion("upload", expectedUploadEntries, Notice("Uploaded to the remote", "The upload failed"), answer)
 
         val report = compareSubset(source = remote, target = master, direction = "syncUp")
         report.summarize("syncUp")
         if (!report.isPassing) throw Failure("syncUp verification failed")
     }
 
+    /**
+     * What the sync tells the admin when it ends, as a message waiting for their next page. The log alone can't say
+     * when a cycle has ended: the step that lists and sends missing files has no row of its own. The notice is
+     * written only after every step, and the page that shows it uses it up, as it does for a person. Waiting for it
+     * also keeps that message, written after the tables were sent, out of the rows the cycle is compared on.
+     */
+    private data class Notice(val done: String, val failed: String)
+
     private suspend fun waitForSyncCompletion(
         direction: String,
         expectedTableEntries: Set<String>,
+        notice: Notice,
+        triggerAnswer: String,
         timeoutMs: Long = 180_000,
     ) {
         val deadline = System.currentTimeMillis() + timeoutMs
         var lastSummary = ""
+        // The redirect after the trigger is a page too: a cycle that ended before it was shown there
+        var noticeSeen = statusOf(Jsoup.parse(triggerAnswer)).let { checkNotice(direction, it, notice) }
         while (true) {
-            val entries = parseSyncLog()
+            val doc = Jsoup.parse(remote.getHtml("/sync"))
+            if (checkNotice(direction, statusOf(doc), notice)) noticeSeen = true
+            val entries = parseSyncLog(doc)
             val totalsByStatus = entries.groupingBy { it.status }.eachCount()
             val tablesOk = entries.filter { it.status == "OK" && it.description in expectedTableEntries }
                 .map { it.description }.toSet()
@@ -82,13 +96,13 @@ class Verifier(
                 throw Failure("[$direction] sync log contains errors: ${errors.map { "${it.description} → ${it.errorText}" }}")
             }
 
-            val summary = "by status=$totalsByStatus, $direction tables OK=${tablesOk.size}/${expectedTableEntries.size}, running=$running"
+            val summary = "by status=$totalsByStatus, $direction tables OK=${tablesOk.size}/${expectedTableEntries.size}, running=$running, notice=${if (noticeSeen) "shown" else "not yet"}"
             if (summary != lastSummary) {
                 println("[verify] poll($direction): $summary")
                 lastSummary = summary
             }
 
-            if (tablesOk == expectedTableEntries && running == 0) {
+            if (tablesOk == expectedTableEntries && running == 0 && noticeSeen) {
                 println("[verify] $direction cycle complete")
                 return
             }
@@ -99,32 +113,34 @@ class Verifier(
         }
     }
 
+    /** The page's status line: the messages that were waiting for the admin. */
+    private fun statusOf(doc: org.jsoup.nodes.Document): String = doc.select("[data-ds-status]").text()
+
+    private fun checkNotice(direction: String, status: String, notice: Notice): Boolean {
+        if (status.contains(notice.failed)) throw Failure("[$direction] the sync said: $status")
+        return status.contains(notice.done)
+    }
+
     private data class LogRow(val status: String, val description: String, val errorText: String?)
 
-    private suspend fun parseSyncLog(): List<LogRow> {
-        val html = remote.getHtml("/sync")
-        val doc = Jsoup.parse(html)
-        val rows = doc.select("tr[class^=sync-status-]")
-        val out = mutableListOf<LogRow>()
-        var lastStatus = ""
-        var lastDescription = ""
-        for (row in rows) {
-            val cls = row.attr("class")
-            val cells = row.select("td")
-            if (cls.contains("sync-status-error") && cells.size == 1) {
-                // Continuation row carrying the error message body.
-                if (out.isNotEmpty()) {
-                    val prev = out.removeAt(out.size - 1)
-                    out += prev.copy(errorText = cells[0].text().trim())
-                }
-                continue
+    /**
+     * The sync page's log is a table under the heading "Log": each row's header is the step, with its error as
+     * small text under it, and the next cell its state (Running, Done or Failed). The states are read as the
+     * harness names them: OK, Error and Running.
+     */
+    private fun parseSyncLog(doc: org.jsoup.nodes.Document): List<LogRow> {
+        return doc.select("section[aria-labelledby=log-title] tbody tr").mapNotNull { row ->
+            val step = row.selectFirst("th") ?: return@mapNotNull null
+            val error = step.selectFirst("small")?.text()?.trim()
+            val description = step.ownText().trim()
+            val status = when (row.selectFirst("td")?.text()?.trim()) {
+                "Done" -> "OK"
+                "Failed" -> "Error"
+                "Running" -> "Running"
+                else -> return@mapNotNull null
             }
-            if (cells.size < 2) continue
-            lastStatus = cells[0].text().trim()
-            lastDescription = cells[1].text().trim()
-            out += LogRow(lastStatus, lastDescription, null)
+            LogRow(status, description, error)
         }
-        return out
     }
 
     /**

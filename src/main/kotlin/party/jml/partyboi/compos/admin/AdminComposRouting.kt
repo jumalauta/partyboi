@@ -1,6 +1,8 @@
 package party.jml.partyboi.compos.admin
 
+import arrow.core.left
 import arrow.core.raise.either
+import arrow.core.right
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*
@@ -11,6 +13,8 @@ import kotlinx.html.a
 import kotlinx.html.body
 import kotlinx.html.pre
 import party.jml.partyboi.AppServices
+import party.jml.partyboi.auth.userSession
+import party.jml.partyboi.messages.MessageType
 import party.jml.partyboi.auth.adminApiRouting
 import party.jml.partyboi.auth.adminRouting
 import party.jml.partyboi.compos.*
@@ -21,13 +25,17 @@ import party.jml.partyboi.form.Form
 import party.jml.partyboi.signals.Signal
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.templates.Redirection
+import party.jml.partyboi.templates.reorder
+import party.jml.partyboi.templates.reorderedId
 import party.jml.partyboi.templates.respondEither
 import party.jml.partyboi.templates.respondPage
+import party.jml.partyboi.templates.respondToForm
 import java.nio.file.Path
 import java.util.*
 import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.math.roundToInt
 
 fun Application.configureAdminComposRouting(app: AppServices) {
 
@@ -66,8 +74,8 @@ fun Application.configureAdminComposRouting(app: AppServices) {
         val previews = if (showEntries) app.previews.getEntryPreviews(entries) else emptyList()
         AdminEditCompoPage.render(
             compoForm = compoForm ?: Form(Compo::class, compo, initial = true),
+            state = app.compos.getById(id).bind(),
             entries = entries,
-            compos = app.compos.getAllCompos().bind(),
             files = files,
             previews = previews.associateBy { it.entryId },
             manualResults = if (compo.manualResults) app.manualResults.getByCompoId(id).bind() else emptyList(),
@@ -89,6 +97,22 @@ fun Application.configureAdminComposRouting(app: AppServices) {
                 { app.compos.add(it).map { redirectionToCompos }.bind() },
                 { renderAdminComposPage(newCompoForm = it).bind() }
             )
+        }
+
+        // The results page's own button: a form, so it works without the script, and the page says what changed.
+        post("/admin/compos/{id}/publishResults") {
+            call.respondEither {
+                val user = call.userSession(app).bind()
+                val id = call.parameterUUID("id").bind()
+                val publish = call.receiveParameters()["publish"] == "true"
+                setResultsPublic(app, id, publish).bind()
+                val compo = app.compos.getById(id).bind()
+                app.messages.sendMessage(
+                    user.id, MessageType.SUCCESS,
+                    if (publish) "Results of ${compo.name} published" else "Results of ${compo.name} hidden",
+                ).bind()
+                Redirection("/results#$id")
+            }
         }
 
         post("/admin/compos/generalRules") {
@@ -201,6 +225,123 @@ fun Application.configureAdminComposRouting(app: AppServices) {
             )
         }
 
+        // A compo's phase and whether it is shown, from its row in the compo list or the State form of its page.
+        // The design system's autosave sends it as soon as a field changes. Opening entries, voting or results
+        // also shows the compo, whatever the box said.
+        post("/admin/compos/{id}/state") {
+            val compoId = call.parameterUUID("id")
+            val params = call.receiveParameters()
+            val result = either {
+                val compo = app.compos.getById(compoId.bind()).bind()
+                val phase = CompoPhase.fromValue(params["phase"]) ?: raise(Notice("Choose a phase"))
+                if (phase !in CompoPhase.choicesFor(compo)) {
+                    raise(Notice("A compo with results entered by hand has no entries or voting"))
+                }
+                val current = CompoPhase.of(compo)
+                if (phase != current) setPhase(app, compo, phase).bind()
+                val shown = params["shown"] != null
+                if ((phase == current || phase == CompoPhase.CLOSED) && shown != compo.visible) {
+                    app.compos.setVisible(compo.id, shown).bind()
+                }
+                app.signals.emit(Signal.compoStateChanged(compo.id))
+                "${compo.name} saved"
+            }
+            val back = if (params["from"] == "page") "/admin/compos/${call.parameters["id"]}" else "/admin/compos"
+            call.respondToForm(app, result, back)
+        }
+
+        // An entry's row on its compo's page: its length, whether it qualified, and whether its entrant can still
+        // change it. Sent by autosave as soon as a field changes, or by the row's Save button with scripts off.
+        post("/admin/compos/entries/{id}/state") {
+            val entryId = call.parameterUUID("id")
+            val params = call.receiveParameters()
+            var back = "/admin/compos"
+            val result = either {
+                val entry = app.entries.getById(entryId.bind()).bind()
+                back = "/admin/compos/${entry.compoId}/entries#entry-${entry.id}"
+                val length = parseLength(params["duration"]).bind()
+                if (length != entry.duration?.roundToInt()) app.entries.setDuration(entry.id, length?.toDouble()).bind()
+                val qualified = params["qualified"] != null
+                if (qualified != entry.qualified) app.entries.setQualified(entry.id, qualified).bind()
+                val allowEdit = params["allowEdit"] != null
+                if (allowEdit != entry.allowEdit) app.entries.allowEdit(entry.id, allowEdit).bind()
+                "${entry.title} saved"
+            }
+            call.respondToForm(app, result, back)
+        }
+
+        // The running order of a compo's entries, from the design system's reorder: every entry's id in the new
+        // order, and with scripts off the move asked for, such as up=<id>.
+        post("/admin/compos/{id}/run-order") {
+            val compoId = call.parameterUUID("id")
+            val params = call.receiveParameters()
+            val result = either {
+                val id = compoId.bind()
+                val entries = app.entries.getEntriesForCompo(id).bind()
+                val (order, moved) = reorder(params, entries.map { it.id }).bind()
+                order.forEachIndexed { index, entryId -> app.entries.setRunOrder(entryId, index).bind() }
+                app.signals.emit(Signal.compoContentUpdated(id, app.time))
+                moved?.let { (entryId, words) -> "${entries.first { it.id == entryId }.title} moved $words" }
+                    ?: "Running order saved"
+            }
+            val anchor = reorderedId(params)?.let { "#entry-$it" }.orEmpty()
+            call.respondToForm(app, result, "/admin/compos/${call.parameters["id"]}/entries$anchor", refused = "Not moved")
+        }
+
+        // The order of results entered by hand, as the running order above
+        post("/admin/compos/{id}/manual-results/order") {
+            val compoId = call.parameterUUID("id")
+            val params = call.receiveParameters()
+            val result = either {
+                val results = app.manualResults.getByCompoId(compoId.bind()).bind()
+                val (order, moved) = reorder(params, results.map { it.id }).bind()
+                order.forEachIndexed { index, resultId -> app.manualResults.setPosition(resultId, index + 1).bind() }
+                moved?.let { (resultId, words) -> "${results.first { it.id == resultId }.author} moved $words" }
+                    ?: "Order saved"
+            }
+            val anchor = reorderedId(params)?.let { "#result-$it" }.orEmpty()
+            call.respondToForm(app, result, "/admin/compos/${call.parameters["id"]}/results$anchor", refused = "Not moved")
+        }
+
+        // Deleting an entry without the script: the dialog's question as a page of its own, then the form it holds
+        get("/admin/compos/entries/{id}/delete") {
+            call.respondEither {
+                val entry = app.entries.getById(call.parameterUUID("id").bind()).bind()
+                AdminEditCompoPage.renderDeleteEntry(entry)
+            }
+        }
+
+        post("/admin/compos/entries/{id}/delete") {
+            call.respondEither {
+                val user = call.userSession(app).bind()
+                val entry = app.entries.getById(call.parameterUUID("id").bind()).bind()
+                app.entries.delete(entry.id).bind()
+                app.messages.sendMessage(user.id, MessageType.SUCCESS, "${entry.title} deleted").bind()
+                Redirection("/admin/compos/${entry.compoId}/entries")
+            }
+        }
+
+        get("/admin/compos/{id}/manual-results/{rid}/delete") {
+            call.respondEither {
+                val compoId = call.parameterUUID("id").bind()
+                val result = app.manualResults.getByCompoId(compoId).bind()
+                    .find { it.id == call.parameterUUID("rid").bind() } ?: raise(NotFound())
+                AdminEditCompoPage.renderDeleteResult(result)
+            }
+        }
+
+        post("/admin/compos/{id}/manual-results/{rid}/delete") {
+            call.respondEither {
+                val user = call.userSession(app).bind()
+                val compoId = call.parameterUUID("id").bind()
+                val result = app.manualResults.getByCompoId(compoId).bind()
+                    .find { it.id == call.parameterUUID("rid").bind() } ?: raise(NotFound())
+                app.manualResults.delete(result.id).bind()
+                app.messages.sendMessage(user.id, MessageType.SUCCESS, "Result of ${result.author} deleted").bind()
+                Redirection("/admin/compos/$compoId/results")
+            }
+        }
+
         get("/admin/compos/{id}/run") {
             call.respondEither {
                 val compoId = call.parameterUUID("id").bind()
@@ -214,18 +355,13 @@ fun Application.configureAdminComposRouting(app: AppServices) {
             }
         }
 
+        // Stepping through the slides: forms that return to the page. The list says what is on screen.
         post("/admin/compos/{id}/run/next") {
-            call.apiRespond {
-                // TODO: Verify that the compo id matches the current compo
-                app.compoRun.nextCompoStep().bind()
-            }
+            call.respondToStep(app, app.compoRun.nextCompoStep(), "/admin/compos/${call.parameters["id"]}/run")
         }
 
         post("/admin/compos/{id}/run/prev") {
-            call.apiRespond {
-                // TODO: Verify that the compo id matches the current compo
-                app.compoRun.prevCompoStep().bind()
-            }
+            call.respondToStep(app, app.compoRun.prevCompoStep(), "/admin/compos/${call.parameters["id"]}/run")
         }
 
         get("/admin/compos/{id}/run-results") {
@@ -242,15 +378,11 @@ fun Application.configureAdminComposRouting(app: AppServices) {
         }
 
         post("/admin/compos/{id}/run-results/next") {
-            call.apiRespond {
-                app.resultsRun.nextResultsStep().bind()
-            }
+            call.respondToStep(app, app.resultsRun.nextResultsStep(), "/admin/compos/${call.parameters["id"]}/run-results")
         }
 
         post("/admin/compos/{id}/run-results/prev") {
-            call.apiRespond {
-                app.resultsRun.prevResultsStep().bind()
-            }
+            call.respondToStep(app, app.resultsRun.prevResultsStep(), "/admin/compos/${call.parameters["id"]}/run-results")
         }
 
         get("/admin/compos/{id}/download") {
@@ -324,9 +456,15 @@ fun Application.configureAdminComposRouting(app: AppServices) {
         }
     }
 
+    // The sync harness and other tools set a compo's state through these. The pages use the forms above.
     adminApiRouting {
         put("/admin/compos/{id}/setVisible/{state}") {
-            call.switchApiUuid { id, state -> app.compos.setVisible(id, state) }
+            call.switchApiUuid { id, state ->
+                either {
+                    app.compos.setVisible(id, state).bind()
+                    app.signals.emit(Signal.compoStateChanged(id))
+                }
+            }
         }
 
         put("/admin/compos/{id}/setSubmit/{state}") {
@@ -338,6 +476,7 @@ fun Application.configureAdminComposRouting(app: AppServices) {
                         app.compos.setVisible(id, true).bind()
                     }
                     app.compos.allowSubmit(id, state).bind()
+                    app.signals.emit(Signal.compoStateChanged(id))
                 }
             }
         }
@@ -351,73 +490,13 @@ fun Application.configureAdminComposRouting(app: AppServices) {
                         app.compos.setVisible(id, true).bind()
                     }
                     app.compos.allowVoting(id, state).bind()
+                    app.signals.emit(Signal.compoStateChanged(id))
                 }
             }
         }
 
         put("/admin/compos/{id}/publishResults/{state}") {
-            call.switchApiUuid { id, state ->
-                either {
-                    if (state) {
-                        app.compos.allowSubmit(id, false).bind()
-                        app.compos.allowVoting(id, false).bind()
-                        app.compos.setVisible(id, true).bind()
-                    }
-                    app.compos.publishResults(id, state).bind()
-                }
-            }
-        }
-
-        put("/admin/compos/entries/{id}/setQualified/{state}") {
-            call.switchApiUuid { id, state -> app.entries.setQualified(id, state) }
-        }
-
-        put("/admin/compos/entries/{id}/allowEdit/{state}") {
-            call.switchApiUuid { id, state -> app.entries.allowEdit(id, state) }
-        }
-
-        put("/admin/compos/entries/{id}/duration/{seconds}") {
-            call.apiRespond {
-                val id = call.parameterUUID("id").bind()
-                val secondsParam = call.parameterString("seconds").bind()
-                val duration = if (secondsParam == "none") null
-                else secondsParam.toDoubleOrNull() ?: raise(InvalidInput("seconds"))
-                app.entries.setDuration(id, duration).bind()
-            }
-        }
-
-        delete("/admin/compos/entries/{id}") {
-            call.apiRespond {
-                val id = call.parameterUUID("id").bind()
-                app.entries.delete(id).bind()
-            }
-        }
-
-        delete("/admin/compos/{id}/manual-results/{rid}") {
-            call.apiRespond {
-                val resultId = call.parameterUUID("rid").bind()
-                app.manualResults.delete(resultId).bind()
-            }
-        }
-
-        post("/admin/compos/{id}/manual-results/order") {
-            call.apiRespond {
-                val order = call.receive<List<String>>()
-                order
-                    .mapIndexed { index, rid -> app.manualResults.setPosition(UUID.fromString(rid), index + 1) }
-                    .bindAll()
-            }
-        }
-
-        post("/admin/compos/{compoId}/runOrder") {
-            call.apiRespond {
-                val runOrder = call.receive<List<String>>()
-                val compoId = call.parameterUUID("compoId").bind()
-                runOrder
-                    .mapIndexed { index, entryId -> app.entries.setRunOrder(UUID.fromString(entryId), index) }
-                    .bindAll()
-                app.signals.emit(Signal.compoContentUpdated(compoId, app.time))
-            }
+            call.switchApiUuid { id, state -> setResultsPublic(app, id, state) }
         }
     }
 }
@@ -455,4 +534,47 @@ suspend fun ApplicationCall.hostFile(hostedEntry: ExtractedEntry, filename: Path
     } else {
         respondFileShow(target.toFile())
     }
+}
+
+/** Publishing a compo's results ends its submissions and voting, and shows the compo. */
+private suspend fun setResultsPublic(app: AppServices, id: UUID, state: Boolean): AppResult<Unit> = either {
+    if (state) {
+        app.compos.allowSubmit(id, false).bind()
+        app.compos.allowVoting(id, false).bind()
+        app.compos.setVisible(id, true).bind()
+    }
+    app.compos.publishResults(id, state).bind()
+    app.signals.emit(Signal.compoStateChanged(id))
+}
+
+/** Moves a compo to [phase], closing the one it was in. Any phase but closed also shows the compo. */
+private suspend fun setPhase(app: AppServices, compo: Compo, phase: CompoPhase): AppResult<Unit> = either {
+    val id = compo.id
+    if (compo.allowSubmit && phase != CompoPhase.ENTRIES) app.compos.allowSubmit(id, false).bind()
+    if (compo.allowVote && phase != CompoPhase.VOTING) app.compos.allowVoting(id, false).bind()
+    if (compo.publicResults && phase != CompoPhase.RESULTS) app.compos.publishResults(id, false).bind()
+    if (phase != CompoPhase.CLOSED && !compo.visible) app.compos.setVisible(id, true).bind()
+    when (phase) {
+        CompoPhase.ENTRIES -> if (!compo.allowSubmit) app.compos.allowSubmit(id, true).bind()
+        CompoPhase.VOTING -> if (!compo.allowVote) app.compos.allowVoting(id, true).bind()
+        CompoPhase.RESULTS -> if (!compo.publicResults) app.compos.publishResults(id, true).bind()
+        CompoPhase.CLOSED -> {}
+    }
+}
+
+/** A length typed as minutes and seconds, such as 3:05, or as seconds alone, in seconds. Empty is none. */
+fun parseLength(text: String?): AppResult<Int?> {
+    val typed = text?.trim().orEmpty()
+    if (typed.isEmpty()) return null.right()
+    val refused = Notice("Write the length as minutes and seconds, such as 3:05")
+    val match = Regex("^(?:(\\d{1,3}):)?(\\d{1,5})$").matchEntire(typed) ?: return refused.left()
+    val (minutes, seconds) = match.destructured
+    if (minutes.isNotEmpty() && (seconds.length != 2 || seconds.toInt() >= 60)) return refused.left()
+    return ((minutes.toIntOrNull() ?: 0) * 60 + seconds.toInt()).right()
+}
+
+/** A step on the screen: back to the page, which shows it, or the reason it didn't move. */
+private suspend fun ApplicationCall.respondToStep(app: AppServices, result: AppResult<*>, back: String) {
+    if (result.isRight()) respondRedirect(back)
+    else respondToForm(app, result.map { "" }, back, refused = "Not moved")
 }

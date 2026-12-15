@@ -1,11 +1,13 @@
 package party.jml.partyboi.plugins
 
+import party.jml.partyboi.auth.LoginPage
+import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.plugins.autohead.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.request.*
 import io.ktor.util.*
-import kotlinx.html.h1
+import io.ktor.util.logging.*
 import kotlinx.serialization.Serializable
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.assets.admin.configureAdminAssetsRouting
@@ -26,8 +28,8 @@ import party.jml.partyboi.settings.configureSettingsRouting
 import party.jml.partyboi.signals.configureSignalRouting
 import party.jml.partyboi.sync.configureSyncRouting
 import party.jml.partyboi.system.admin.configureAdminErrorLogRouting
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.errorMessage
+import party.jml.partyboi.data.NotFound
+import party.jml.partyboi.templates.ErrorPage
 import party.jml.partyboi.templates.respondPage
 import party.jml.partyboi.timer.configureAdminTimerRouting
 import party.jml.partyboi.users.configureUserMgmtRouting
@@ -53,14 +55,29 @@ data class ErrorContext(
 
 fun Application.configureDefaultRouting(app: AppServices) {
     install(StatusPages) {
+        // The login rate limit answers with an empty 429. A person gets the login page, told how long to wait.
+        status(HttpStatusCode.TooManyRequests) { call, _ ->
+            if (call.request.path() == "/login") {
+                call.respondPage(
+                    LoginPage.tooManyTries(
+                        call.response.headers[HttpHeaders.RetryAfter]?.toLongOrNull(),
+                        app.email.isConfigured(),
+                    )
+                )
+            }
+        }
         exception<Throwable> { call, cause ->
             if (cause !is io.ktor.util.cio.ChannelWriteException) {
                 val errorKey = app.errors.saveSafely(cause, ErrorContext.of(call))
-                call.respondPage(Page("Error") {
-                    h1 { +"Oh noes..." }
-                    errorMessage(errorKey, cause)
-                })
+                KtorSimpleLogger("Routing").error("Error {}: {}", errorKey, cause.toString(), cause)
+                call.respondPage(ErrorPage.serverError(errorKey))
             }
+        }
+        // An address no route answers. Only a browser asking for a page gets one: a script or a file request keeps
+        // Ktor's bare 404. (Not a status handler: that runs while a response is being sent, also for a route's own
+        // 404 page, and answering again from there stalls the real server.)
+        unhandled { call ->
+            if (call.request.accept()?.contains("text/html") == true) call.respondPage(ErrorPage.of(NotFound()))
         }
     }
     install(AutoHeadResponse)

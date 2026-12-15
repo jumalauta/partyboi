@@ -146,15 +146,14 @@ class InstanceClient(
 
     /**
      * Generate a new sync token by hitting /sync/new-token and parsing the resulting HTML.
-     * The page renders the token inside a `<td><small>{token}</small></td>` whose sibling
-     * `<th>` says "Token:".
+     * The page lists the token as a term: `<dt>Token</dt><dd><pre>{token}</pre></dd>`.
      */
     suspend fun generateSyncToken(): String {
         val html = client.post("$baseUrl/sync/new-token").bodyAsText()
         val doc = Jsoup.parse(html)
-        val row = doc.select("tr").firstOrNull { it.selectFirst("th")?.text()?.startsWith("Token") == true }
-            ?: error("[$label] /sync/new-token response did not contain a Token row. Body:\n$html")
-        return row.selectFirst("td small")?.text()
+        val term = doc.select("dt").firstOrNull { it.text() == "Token" }
+            ?: error("[$label] /sync/new-token response did not contain a Token term. Body:\n$html")
+        return term.nextElementSibling()?.selectFirst("pre")?.text()
             ?: error("[$label] Could not extract token text from /sync/new-token response")
     }
 

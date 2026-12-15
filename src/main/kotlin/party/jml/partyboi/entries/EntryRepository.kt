@@ -108,6 +108,7 @@ class EntryRepository(app: AppServices) : Service(app) {
                     ORDER BY uploaded_at DESC
                     LIMIT 1) AS file_info ON true
             WHERE user_id = ?
+            ORDER BY entry.timestamp, entry.title
         """.trimIndent(), userId
             ).map(EntryWithLatestFile.fromRow)
         )
@@ -241,7 +242,7 @@ class EntryRepository(app: AppServices) : Service(app) {
         db.use {
             updateOne(
                 queryOf(
-                    "update entry set allow_edit = ? where id = ? returning compo_id",
+                    "update entry set allow_edit = ? where id = ?",
                     state,
                     entryId
                 )
@@ -435,9 +436,9 @@ data class NewEntry(
     @MaxLength(128)
     val file: FileUpload,
     @MaxLength(MAX_SCREEN_COMMENT_LENGTH)
-    @Field("Public message (shown on screen, voting and results file)", presentation = FieldPresentation.large)
+    @Field("Message to the audience", presentation = FieldPresentation.large, description = "Shown on the big screen, on the voting page and in the results.")
     val screenComment: String,
-    @Field("Information for organizers", presentation = FieldPresentation.large)
+    @Field("Message to the organizers", presentation = FieldPresentation.large)
     val orgComment: String,
     val userId: UUID,
     @Field("Remote entry")
@@ -478,7 +479,7 @@ data class EntryUpdate(
     @MaxLength(MAX_AUTHOR_LENGTH)
     val author: String,
 
-    @Field("Upload new version of file")
+    @Field("New version of the file")
     val file: FileUpload,
 
     @Field("Compo")
@@ -487,11 +488,11 @@ data class EntryUpdate(
     @Field(presentation = FieldPresentation.hidden)
     val userId: UUID,
 
-    @Field("Public message (shown on screen, voting and results file)", presentation = FieldPresentation.large)
+    @Field("Message to the audience", presentation = FieldPresentation.large, description = "Shown on the big screen, on the voting page and in the results.")
     @MaxLength(MAX_SCREEN_COMMENT_LENGTH)
     val screenComment: String,
 
-    @Field("Information for organizers", presentation = FieldPresentation.large)
+    @Field("Message to the organizers", presentation = FieldPresentation.large)
     val orgComment: String,
 
     @Field("Remote entry")

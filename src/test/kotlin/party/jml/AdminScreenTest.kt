@@ -21,8 +21,8 @@ class AdminScreenTest : PartyboiTester {
     fun testAdminScreenPageRequiresAdmin() = test {
         setupServices { either { addTestUser(this@setupServices).bind() } }
         it.login()
-        it.get("/admin/screen/default", HttpStatusCode.OK) {
-            findFirst("article header") { text.toBe("Login") }
+        it.get("/admin/screen/default", HttpStatusCode.Forbidden) {
+            findFirst("h1") { text.toBe("This page isn’t open to you") }
         }
     }
 
@@ -49,7 +49,7 @@ class AdminScreenTest : PartyboiTester {
 
         it.get("/admin/screen/default/new/textslide", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("h1") { text.toBe("New slide / Default") }
+            findFirst("h1") { text.toBe("New text slide") }
         }
         assertEquals(0, app!!.screen.getSlideSet(SlideSetRow.DEFAULT).getOrNull()!!.size)
 
@@ -120,7 +120,7 @@ class AdminScreenTest : PartyboiTester {
 
         it.get("/admin/screen/default/new/qrcodeslide", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("h1") { text.toBe("New slide / Default") }
+            findFirst("h1") { text.toBe("New QR code slide") }
         }
         assertEquals(0, app!!.screen.getSlideSet(SlideSetRow.DEFAULT).getOrNull()!!.size)
 
@@ -139,8 +139,8 @@ class AdminScreenTest : PartyboiTester {
         assertEquals(true, rows[0].visible)
     }
 
-    // The image slide throttle is edited inline: the number input PUTs its value; an
-    // empty value clears the limit and invalid values are rejected without changes.
+    // The image slide throttle is saved as it changes: the field's form sends its value; an
+    // empty value clears the limit and invalid values are refused without changes.
     @Test
     fun testMaxImageSlidesInlineEdit() = test {
         var app: AppServices? = null
@@ -153,36 +153,26 @@ class AdminScreenTest : PartyboiTester {
         suspend fun maxImageSlides() = app!!.screen.getSlideSets().getOrNull()!!
             .first { set -> set.id == SlideSetRow.DEFAULT }.maxImageSlides
 
-        it.putJson("/admin/screen/slideset/default/maxImageSlides", """{"value":"3"}""")
+        it.saveImages("3", HttpStatusCode.NoContent)
         assertEquals(3, maxImageSlides())
 
         it.get("/admin/screen/default", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("input[type=number]") { attribute("value").toBe("3") }
+            findFirst("input[name=maxImageSlides]") { attribute("value").toBe("3") }
         }
 
-        it.putJson(
-            "/admin/screen/slideset/default/maxImageSlides", """{"value":"-1"}""",
-            HttpStatusCode.BadRequest
-        )
-        it.putJson(
-            "/admin/screen/slideset/default/maxImageSlides", """{"value":"abc"}""",
-            HttpStatusCode.BadRequest
-        )
+        it.saveImages("-1", HttpStatusCode.BadRequest)
+        it.saveImages("abc", HttpStatusCode.BadRequest)
         assertEquals(3, maxImageSlides())
 
-        it.putJson("/admin/screen/slideset/default/maxImageSlides", """{"value":""}""")
+        it.saveImages("", HttpStatusCode.NoContent)
         assertEquals(null, maxImageSlides())
     }
 
-    private suspend fun TestHtmlClient.putJson(
-        url: String,
-        body: String,
-        expectedStatus: HttpStatusCode = HttpStatusCode.OK,
-    ) {
-        client.put(url) {
-            contentType(ContentType.Application.Json)
-            setBody(body)
+    /** Sends the images-per-round field as its autosave does. */
+    private suspend fun TestHtmlClient.saveImages(value: String, expectedStatus: HttpStatusCode) {
+        client.submitForm("/admin/screen/slideset/default/images", parameters { append("maxImageSlides", value) }) {
+            header("DS-Autosave", "true")
         }.apply { assertEquals(expectedStatus, status) }
     }
 }

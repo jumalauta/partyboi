@@ -13,8 +13,8 @@ class AdminErrorLogTest : PartyboiTester {
     fun testErrorLogPageRequiresAdmin() = test {
         setupServices { either { addTestUser(this@setupServices).bind() } }
         it.login()
-        it.get("/admin/errors", HttpStatusCode.OK) {
-            findFirst("article header") { text.toBe("Login") }
+        it.get("/admin/errors", HttpStatusCode.Forbidden) {
+            findFirst("h1") { text.toBe("This page isn’t open to you") }
         }
     }
 

@@ -31,8 +31,8 @@ class CountdownTimerTest : PartyboiTester {
             }
         }
         it.login()
-        it.get("/admin/screen/timer", HttpStatusCode.OK) {
-            findFirst("article header") { text.toBe("Login") }
+        it.get("/admin/screen/timer", HttpStatusCode.Forbidden) {
+            findFirst("h1") { text.toBe("This page isn’t open to you") }
         }
     }
 
@@ -50,7 +50,7 @@ class CountdownTimerTest : PartyboiTester {
 
         it.get("/admin/screen/timer", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("h1") { text.toBe("Countdown timer") }
+            findFirst("h1") { text.toBe("Timer") }
         }
         assertEquals(TimerPhase.IDLE, app!!.countdown.currentState().phase)
 

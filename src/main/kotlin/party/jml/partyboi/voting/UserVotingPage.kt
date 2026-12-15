@@ -3,126 +3,111 @@ package party.jml.partyboi.voting
 import kotlinx.html.*
 import party.jml.partyboi.entries.Preview
 import party.jml.partyboi.entries.VotableEntry
+import party.jml.partyboi.entries.byline
 import party.jml.partyboi.signals.SignalType
-import party.jml.partyboi.templates.Javascript
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.cardHeader
-import party.jml.partyboi.templates.components.entryChips
-import party.jml.partyboi.templates.components.previewThumbnail
-import party.jml.partyboi.templates.components.reloadSection
-import party.jml.partyboi.templates.refreshOnSignal
-import java.util.*
+import party.jml.partyboi.templates.DsPage
+import party.jml.partyboi.templates.components.dsPreview
+import party.jml.partyboi.templates.dsIcon
 
+/**
+ * Voting, on the design system: each compo open for voting as a sheet of its entries, with the points as a row
+ * of chips that saves as soon as one is chosen. The page refreshes itself when voting opens or closes, or a
+ * live vote shows a new entry, keeping the voter's place.
+ */
 object UserVotingPage {
     fun render(
         entries: List<VotableEntry>,
         previews: List<Preview>,
         liveVote: LiveVoteState?,
-    ) = Page("Voting") {
-        refreshOnSignal(SignalType.vote)
-        refreshOnSignal(SignalType.liveVote)
+    ) = DsPage("Voting") {
+        attributes["data-ds-refresh"] = "/signals/${SignalType.vote} /signals/${SignalType.liveVote}"
+        attributes["data-ds-refresh-said"] = "The entries to vote on changed."
 
-        reloadSection {
-            h1 { +"Voting" }
+        header { h1 { +"Voting" } }
 
-            if (entries.isEmpty() && liveVote == null) {
-                article { +"Nothing to vote at the moment." }
+        liveVote?.takeIf { it.entries.isEmpty() }?.let { live ->
+            div {
+                attributes["role"] = "note"
+                dsIcon("player-play")
+                div { p { attributes["data-user-text"] = ""; +"Live voting for ${live.compo.displayName} begins soon. The entries appear here as they are shown." } }
             }
+        }
 
-            liveVote?.let { live ->
-                if (live.entries.isEmpty()) {
-                    article { +"Live voting for ${live.compo.displayName} begins soon." }
+        div(classes = "split") {
+            div {
+                if (entries.isEmpty() && liveVote == null) {
+                    p { id = "nothingToVote"; +"Nothing to vote on right now." }
                 }
-            }
-
-            entries.groupBy { it.compoId }.forEach { compo ->
-                val isLiveVote = compo.value.first().compoId == liveVote?.compo?.id
-                article {
-                    cardHeader(compo.value.first().compoName)
+                entries.groupBy { it.compoId to it.compoName }.forEach { (key, compoEntries) ->
+                    val (compoId, compoName) = key
+                    val isLiveVote = compoId == liveVote?.compo?.id
                     section {
-                        table(classes = "voting") {
-                            thead {
-                                tr {
-                                    th(classes = "tight") { +"#" }
-                                    if (!isLiveVote) th {}
-                                    th(classes = "wide") { +"Author – Entry" }
-                                    for (i in VoteService.POINT_RANGE) {
-                                        th(classes = "tight center") { +i.toString() }
-                                    }
-                                }
-                            }
-                            tbody {
-                                val entryCount = compo.value.size
-                                compo.value.forEachIndexed { index, entry ->
-                                    val preview = previews.find { it.entryId == entry.entryId }
-                                    tr {
-                                        td(classes = "tight order") {
-                                            val entryIndex = if (isLiveVote) entryCount - index else index + 1
-                                            +"$entryIndex."
-                                        }
-                                        if (!isLiveVote) {
-                                            td(classes = "screenshot") {
-                                                previewThumbnail(preview)
-                                            }
-                                        }
-                                        th(classes = "wide title") {
-                                            if (entry.hideAuthor) {
-                                                +entry.title
-                                            } else {
-                                                +"${entry.author} – ${entry.title}"
-                                            }
-                                            entryChips(entry)
-                                            entry.info?.let { small(classes = "entry-info") { +it } }
-                                        }
-                                        for (points in VoteService.POINT_RANGE) {
-                                            td(classes = "tight center points") {
-                                                voteButton(entry.id, points, entry.points == points)
-                                            }
-                                        }
-                                    }
-                                }
+                        attributes["aria-labelledby"] = "compo-$compoId"
+                        h2 { id = "compo-$compoId"; attributes["data-user-text"] = ""; +compoName }
+                        div(classes = "sheet") {
+                            compoEntries.forEachIndexed { index, entry ->
+                                val number = if (isLiveVote) compoEntries.size - index else index + 1
+                                entryRow(entry, number, if (isLiveVote) null else previews.find { it.entryId == entry.entryId })
                             }
                         }
                     }
                 }
             }
 
-            article {
-                cardHeader("How voting works")
+            aside {
+                attributes["aria-labelledby"] = "how-voting-works"
                 section {
+                    attributes["aria-labelledby"] = "how-voting-works"
+                    h2 { id = "how-voting-works"; +"How voting works" }
                     ul {
-                        li {
-                            +"Rate each entry from ${VoteService.MIN_POINTS} (worst) to ${VoteService.MAX_POINTS} (best). Click a number to save your vote instantly."
-                        }
-                        li {
-                            +"Change your vote any time while voting is open."
-                        }
-                        li {
-                            +"Once you vote on any entry in a compo, every other entry there gets ${VoteService.MEAN_POINTS} points from you. Skipping an entry isn't the same as voting against it."
-                        }
-                        li {
-                            +"Vote on nothing in a compo and you give it no points."
-                        }
+                        li { +"Give each entry from ${VoteService.MIN_POINTS} (worst) to ${VoteService.MAX_POINTS} (best) points. The vote is saved as soon as you choose." }
+                        li { +"You can change a vote while voting is open." }
+                        li { +"Once you vote on any entry in a compo, every other entry there gets ${VoteService.MEAN_POINTS} points from you. Skipping an entry isn’t voting against it." }
+                        li { +"Vote on nothing in a compo and you give it no points." }
                     }
                 }
             }
         }
     }
-}
 
-fun FlowContent.voteButton(entryId: UUID, points: Int, selected: Boolean) {
-    val inputId = "entry-$entryId-$points"
-    input {
-        type = InputType.radio
-        id = inputId
-        name = "entry-${entryId}"
-        checked = selected
-        onClick = Javascript.build {
-            httpPut("/vote/${entryId}/$points")
+    private fun FlowContent.entryRow(entry: VotableEntry, number: Int, preview: Preview?) {
+        section {
+            id = "entry-${entry.entryId}"
+            attributes["aria-labelledby"] = "entry-${entry.entryId}-name"
+            div {
+                h3 {
+                    id = "entry-${entry.entryId}-name"
+                    attributes["data-user-text"] = ""
+                    +"$number. ${entry.title}"
+                }
+                val by = byline(if (entry.hideAuthor) "" else entry.author, entry.remote, entry.aiGenerated).removePrefix(", ")
+                if (by.isNotEmpty()) small { attributes["data-user-text"] = ""; +by.replaceFirstChar { it.uppercase() } }
+                entry.info?.takeIf { it.isNotBlank() }?.let { small { attributes["data-user-text"] = ""; +it } }
+                preview?.let { dsPreview(it, entry.title) }
+            }
+            div {
+                form(method = FormMethod.post, action = "/vote/${entry.entryId}") {
+                    attributes["data-ds-autosave"] = "send"
+                    attributes["data-ds-autosave-saved"] = "Vote saved."
+                    fieldSet(classes = "row") {
+                        legend(classes = "visually-hidden") { attributes["data-user-text"] = ""; +"Points for ${entry.title}" }
+                        for (points in VoteService.POINT_RANGE) {
+                            label {
+                                input(type = InputType.radio, name = "points") {
+                                    id = "entry-${entry.entryId}-$points"
+                                    value = "$points"
+                                    checked = entry.points == points
+                                }
+                                span { +"$points" }
+                            }
+                        }
+                    }
+                    button(type = ButtonType.submit) {
+                        attributes["data-ds-autosave-save"] = ""
+                        +"Save vote"
+                    }
+                }
+            }
         }
-    }
-    label {
-        htmlFor = inputId
-        +"$points"
     }
 }

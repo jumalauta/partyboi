@@ -2,6 +2,13 @@ name: "Run tests"
 runs:
   using: "composite"
   steps:
+    # Gradle's own set-up keeps the downloaded dependencies between runs, so a run doesn't fetch them all from
+    # Maven Central again: its rate limit (429) failed whole runs. Pull requests write a cache of their own too,
+    # so a rerun reads it. Every branch reads main's.
+    - name: Set up Gradle and its cache
+      uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-read-only: false
     # Chmod before the database starts: data/db18 (the postgres volume) does not
     # exist yet, so the recursive chmod cannot hit it. Postgres exits on a
     # world-writable data directory, and chmodding it after `up` raced initdb's
@@ -19,6 +26,30 @@ runs:
     - name: Run tests
       shell: bash
       run: gradle test -i
+    # Chromium for the visual tests, kept between runs for each Playwright version
+    - name: Find the Playwright version
+      id: playwright
+      shell: bash
+      run: |
+        echo "version=$(grep -o 'com.microsoft.playwright:playwright:[0-9.]*' build.gradle.kts | cut -d: -f3)" >> "$GITHUB_OUTPUT"
+    - name: Keep Chromium between runs
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+    # Every screen in Chromium at four widths, run through the design system's audit (VisualTest.kt). After the tests:
+    # both use the tests' database, and the suite resets it.
+    - name: Run the visual tests
+      shell: bash
+      run: gradle visualTest
+    - name: Keep the visual report
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: visual-report
+        path: build/reports/visual
+        if-no-files-found: ignore
+        retention-days: 14
     - name: Dump database logs on failure
       if: failure()
       shell: bash

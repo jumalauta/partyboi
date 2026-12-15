@@ -45,6 +45,8 @@ class CachedValue<T>(
         return value.data.right()
     }
 
+    // A cache's age is real time passing, not the party's "now" (AppServices.clock, which the visual tests fix),
+    // so it keeps the system clock.
     data class Value<A>(
         val data: A,
         val updatedAt: Instant = Clock.System.now(),

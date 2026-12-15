@@ -5,12 +5,9 @@ import arrow.core.raise.either
 import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import party.jml.partyboi.AppServices
-import party.jml.partyboi.auth.adminApiRouting
 import party.jml.partyboi.auth.adminRouting
-import party.jml.partyboi.auth.userSession
 import party.jml.partyboi.data.UUIDv7
 import party.jml.partyboi.data.ValidationError
-import party.jml.partyboi.data.apiRespond
 import party.jml.partyboi.data.processForm
 import party.jml.partyboi.form.DropdownOption
 import party.jml.partyboi.form.Field
@@ -18,9 +15,10 @@ import party.jml.partyboi.form.Form
 import party.jml.partyboi.form.Large
 import party.jml.partyboi.signals.Signal
 import party.jml.partyboi.system.AppResult
-import party.jml.partyboi.templates.Page
+import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.templates.Redirection
 import party.jml.partyboi.templates.respondEither
+import party.jml.partyboi.templates.respondToForm
 import party.jml.partyboi.triggers.Action
 import party.jml.partyboi.triggers.CloseVotingForAllCompos
 import party.jml.partyboi.triggers.OpenCloseSubmitting
@@ -32,7 +30,7 @@ fun Application.configureAdminTimerRouting(app: AppServices) {
     suspend fun renderTimerPage(
         startForm: Form<StartTimer>? = null,
         messageForm: Form<TimerMessage>? = null,
-    ): AppResult<Page> = either {
+    ): AppResult<DsPage> = either {
         val state = app.countdown.currentState()
         val triggers =
             if (state.phase == TimerPhase.IDLE) emptyList()
@@ -41,7 +39,6 @@ fun Application.configureAdminTimerRouting(app: AppServices) {
             state = state,
             triggers = triggers,
             compos = app.compos.getAllCompos().bind(),
-            slideSets = app.screen.getSlideSets().bind(),
             startForm = startForm,
             messageForm = messageForm,
         )
@@ -73,52 +70,40 @@ fun Application.configureAdminTimerRouting(app: AppServices) {
                 { form -> renderTimerPage(messageForm = form).bind() },
             )
         }
-    }
 
-    adminApiRouting {
+        // The running timer's commands: forms that return to the timer
         post("/admin/screen/timer/pause") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                app.countdown.pause().bind()
-            }
+            call.respondToForm(app, app.countdown.pause().map { "Timer paused" }, "/admin/screen/timer", refused = "Not paused")
         }
         post("/admin/screen/timer/resume") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                app.countdown.resume().bind()
-            }
+            call.respondToForm(app, app.countdown.resume().map { "Timer running again" }, "/admin/screen/timer", refused = "Not resumed")
         }
         post("/admin/screen/timer/add-time") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                app.countdown.addTime(1).bind()
-            }
+            call.respondToForm(app, app.countdown.addTime(1).map { "A minute added" }, "/admin/screen/timer", refused = "Not added")
+        }
+        // Stopping without the script: the dialog's question as a page of its own
+        get("/admin/screen/timer/stop") {
+            call.respondEither { AdminTimerPage.renderStop() }
         }
         post("/admin/screen/timer/stop") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                app.countdown.stop().bind()
-            }
+            call.respondToForm(app, app.countdown.stop().map { "Timer stopped" }, "/admin/screen/timer", refused = "Not stopped")
         }
         post("/admin/screen/timer/dismiss") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                app.countdown.dismiss().bind()
-            }
+            call.respondToForm(app, app.countdown.dismiss().map { "The slides are back on the screen" }, "/admin/screen/timer", refused = "Not changed")
         }
     }
 }
 
 data class StartTimer(
-    @Field("Duration (minutes)")
+    @Field("Minutes")
     @Min(1)
     val minutes: Int,
-    @Field("Message shown with the timer")
+    @Field("Message", description = "Shown on the screen with the time left.")
     @Large
     val message: String,
-    @Field("When the timer ends")
+    @Field("When it ends")
     val endAction: String,
-    @Field("Compo")
+    @Field("Compo to close", description = "Only when the timer closes submitting.")
     val compoId: UUID,
 ) : Validateable<StartTimer> {
     override fun validationErrors(): List<Option<ValidationError.Message>> = listOf(
@@ -126,7 +111,7 @@ data class StartTimer(
             "endAction",
             endAction,
             EndAction.entries.none { it.name == endAction },
-            "Unknown action",
+            "Choose what happens when it ends",
         ),
         cond(
             "compoId",
@@ -148,15 +133,15 @@ data class StartTimer(
         val Empty = StartTimer(15, "", EndAction.NONE.name, UUIDv7.Empty)
 
         val ActionOptions = listOf(
-            DropdownOption(EndAction.NONE.name, "Nothing"),
-            DropdownOption(EndAction.CLOSE_SUBMITTING.name, "Close submitting for a compo"),
-            DropdownOption(EndAction.CLOSE_VOTING_ALL.name, "Close voting for all compos"),
+            DropdownOption(EndAction.NONE.name, "Nothing happens"),
+            DropdownOption(EndAction.CLOSE_SUBMITTING.name, "Submitting closes for a compo"),
+            DropdownOption(EndAction.CLOSE_VOTING_ALL.name, "Voting closes for every compo"),
         )
     }
 }
 
 data class TimerMessage(
-    @Field("Message")
+    @Field("Message", description = "Shown on the screen with the time left.")
     @Large
     val message: String,
 ) : Validateable<TimerMessage>

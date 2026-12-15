@@ -45,7 +45,6 @@ interface EventRepository {
     suspend fun setVisible(eventId: UUID, visible: Boolean): AppResult<Unit>
     suspend fun setStartTime(eventId: UUID, startTime: Instant): AppResult<Unit>
     suspend fun setEndTime(eventId: UUID, endTime: Instant?): AppResult<Unit>
-    suspend fun nudge(eventId: UUID, delta: Duration): AppResult<Event>
     suspend fun shiftFrom(threshold: Instant, delta: Duration): AppResult<Unit>
     suspend fun delete(eventId: UUID): AppResult<Unit>
     suspend fun deleteAll(): AppResult<Unit>
@@ -154,23 +153,6 @@ class EventRepositoryImpl(app: AppServices) : EventRepository, Service(app) {
         updateOne(queryOf("UPDATE event SET end_time = ? WHERE id = ?", endTime, eventId))
     }
 
-    // Shift a single event by delta, preserving its duration. Returns the updated event
-    // so the client can refresh the row's time cells in place without a full reload.
-    override suspend fun nudge(eventId: UUID, delta: Duration): AppResult<Event> = db.transaction {
-        either {
-            val event = one(queryOf("SELECT * FROM event WHERE id = ?", eventId).map(Event.fromRow)).bind()
-            app.triggers.reset(event.signal(), this@transaction).bind()
-            one(
-                queryOf(
-                    "UPDATE event SET time = ?, end_time = ? WHERE id = ? RETURNING *",
-                    event.startTime + delta,
-                    event.endTime?.plus(delta),
-                    event.id,
-                ).map(Event.fromRow)
-            ).bind()
-        }
-    }
-
     // Shift the threshold event and the run of events that follow it by delta (e.g.
     // "the party is running late"). The cascade stops at the first gap of three hours
     // or more between consecutive events: such a gap is a natural break (meal, sleep,
@@ -233,12 +215,12 @@ interface ValidateableEvent<T : Validateable<T>> : Validateable<T> {
 }
 
 data class NewEvent(
-    @Label("Event name")
+    @Label("Name")
     @NotEmpty
     val name: String,
-    @Label("Start time and date")
+    @Label("Starts")
     override val startTime: Instant,
-    @Label("End time and date")
+    @Label("Ends")
     override val endTime: Instant? = null,
     @Label("Show in public schedule")
     val visible: Boolean,
@@ -271,12 +253,12 @@ data class Event(
     @Field(presentation = FieldPresentation.hidden)
     @Serializable(with = UUIDSerializer::class)
     val id: UUID,
-    @Label("Event name")
+    @Label("Name")
     @NotEmpty
     val name: String,
-    @Label("Start time and date")
+    @Label("Starts")
     override val startTime: Instant,
-    @Label("End time and date")
+    @Label("Ends")
     override val endTime: Instant?,
     @Label("Show in public schedule")
     val visible: Boolean,
@@ -286,7 +268,7 @@ data class Event(
     fun formatTime(timeZone: TimeZone): String =
         listOfNotNull(startTime, endTime)
             .map { it.toLocalDateTime(timeZone) }
-            .joinToString("-") {
+            .joinToString("–") { // an en dash in a range
                 it.displayTime()
             }
 

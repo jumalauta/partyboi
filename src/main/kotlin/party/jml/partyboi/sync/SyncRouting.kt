@@ -61,8 +61,8 @@ fun Application.configureSyncRouting(app: AppServices) {
                     app.sync.remoteInstance.set(form).bind()
                     app.messages.sendMessage(
                         call.userSession(app).bind().id,
-                        MessageType.INFO,
-                        "Remote sync configuration saved"
+                        MessageType.SUCCESS,
+                        "Remote saved"
                     )
                     Redirection("/sync")
                 },
@@ -72,32 +72,26 @@ fun Application.configureSyncRouting(app: AppServices) {
             )
         }
 
-        get("/sync/download") {
+        post("/sync/download") {
             call.respondEither {
                 val userId = call.userSession(app).bind().id
                 launch {
                     app.sync.syncDown().fold(
-                        { app.messages.sendMessage(userId, MessageType.ERROR, "Sync failed: ${it.message}") },
-                        { app.messages.sendMessage(userId, MessageType.SUCCESS, "Remote server synced successfully") },
+                        { app.messages.sendMessage(userId, MessageType.ERROR, "The download failed: ${it.message}") },
+                        { app.messages.sendMessage(userId, MessageType.SUCCESS, "Downloaded from the remote") },
                     )
                 }
                 Redirection("/sync")
             }
         }
 
-        get("/sync/upload") {
+        post("/sync/upload") {
             call.respondEither {
                 val userId = call.userSession(app).bind().id
                 launch {
                     app.sync.syncUp().fold(
-                        { app.messages.sendMessage(userId, MessageType.ERROR, "Sync failed: ${it.message}") },
-                        {
-                            app.messages.sendMessage(
-                                userId,
-                                MessageType.SUCCESS,
-                                "Data and files sent to remote server successfully"
-                            )
-                        },
+                        { app.messages.sendMessage(userId, MessageType.ERROR, "The upload failed: ${it.message}") },
+                        { app.messages.sendMessage(userId, MessageType.SUCCESS, "Uploaded to the remote") },
                     )
                 }
                 Redirection("/sync")
@@ -133,6 +127,7 @@ fun Application.configureSyncRouting(app: AppServices) {
                 val idA = call.parameterUUID("idA").bind()
                 val idB = call.parameterUUID("idB").bind()
                 app.reconciliation.dismiss(DuplicateKind.Entry, idA, idB).bind()
+                app.messages.sendMessage(call.userSession(app).bind().id, MessageType.SUCCESS, "Kept as two entries")
                 Redirection("/sync/reconcile")
             }
         }
@@ -145,7 +140,7 @@ fun Application.configureSyncRouting(app: AppServices) {
                 app.messages.sendMessage(
                     call.userSession(app).bind().id,
                     MessageType.SUCCESS,
-                    "Users merged"
+                    "Accounts merged"
                 )
                 Redirection("/sync/reconcile")
             }
@@ -156,6 +151,7 @@ fun Application.configureSyncRouting(app: AppServices) {
                 val idA = call.parameterUUID("idA").bind()
                 val idB = call.parameterUUID("idB").bind()
                 app.reconciliation.dismiss(DuplicateKind.User, idA, idB).bind()
+                app.messages.sendMessage(call.userSession(app).bind().id, MessageType.SUCCESS, "Kept as two accounts")
                 Redirection("/sync/reconcile")
             }
         }

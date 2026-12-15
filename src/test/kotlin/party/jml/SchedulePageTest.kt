@@ -3,7 +3,6 @@ package party.jml
 import arrow.core.raise.either
 import arrow.core.right
 import it.skrape.matchers.toBe
-import it.skrape.selects.html5.article
 import it.skrape.selects.html5.h1
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -42,10 +41,11 @@ class SchedulePageTest : PartyboiTester {
         }
 
         it.get("/schedule") {
-            relaxed = true
-            article {
-                findFirst { text.containsNone("Hidden event") }
+            findFirst(".sheet") {
+                text.toBe("Sunday 01.06.2025 12:00 Opening ceremony")
+                text.containsNone("Hidden event")
             }
+            findFirst("a[href='/schedule.ics']") { text.toBe("Download calendar") }
         }
     }
 }

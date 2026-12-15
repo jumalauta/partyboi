@@ -17,7 +17,7 @@ import party.jml.partyboi.partytemplate.admin.withNonFieldErrorsVisible
 import party.jml.partyboi.partytemplate.parsePartyTemplate
 import party.jml.partyboi.settings.GeneralSettings
 import party.jml.partyboi.system.AppResult
-import party.jml.partyboi.templates.Page
+import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.templates.Redirection
 import party.jml.partyboi.templates.respondEither
 
@@ -31,16 +31,16 @@ fun Application.configureWizardRouting(app: AppServices) {
         )
     }
 
-    suspend fun renderImportStep(form: Form<WizardImport>? = null): AppResult<Page> = either {
+    suspend fun renderImportStep(form: Form<WizardImport>? = null): AppResult<DsPage> = either {
         WizardPage.renderImportStep(form ?: emptyImportForm().bind())
     }
 
-    suspend fun renderSettingsStep(form: Form<GeneralSettings>? = null): AppResult<Page> = either {
+    suspend fun renderSettingsStep(form: Form<GeneralSettings>? = null): AppResult<DsPage> = either {
         WizardPage.renderSettingsStep(
             settings = form ?: Form(
                 GeneralSettings::class,
                 app.settings.getGeneralSettings().bind(),
-                initial = false
+                initial = true
             ),
             // Only autofill the browser's timezone while none has ever been stored:
             // a timezone from a template import (or an earlier save) must not be

@@ -2,8 +2,12 @@ package party.jml.partyboi.users
 
 import arrow.core.getOrElse
 import arrow.core.raise.either
+import io.ktor.http.*
 import io.ktor.server.application.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import io.ktor.util.date.*
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.auth.*
 import party.jml.partyboi.data.parameterString
@@ -20,6 +24,9 @@ import party.jml.partyboi.templates.respondEither
 import party.jml.partyboi.voting.VoteKey
 import java.util.*
 
+/** The design system's cookie for the theme this device keeps (its components/README.md, "Theme switch"). */
+const val THEME_COOKIE = "ds-theme"
+
 fun Application.configureUserMgmtRouting(app: AppServices) {
     suspend fun renderUsersPage() = either {
         val users = app.users.getUsers().bind().sortedBy { it.name.lowercase() }
@@ -33,10 +40,11 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
     ) = either {
         val self = session.bind()
         val user = app.users.getById(id.bind()).bind()
+        // A fresh form: nothing was sent, so nothing is refused (as on the profile)
         val form = currentForm ?: Form(
             UserCredentials::class,
             UserCredentials.fromUser(user),
-            initial = false
+            initial = true
         )
         val voteKeys = app.voteKeys.getUserVoteKeys(user.id).bind()
         UserEditPage.render(
@@ -44,15 +52,16 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
             user = user,
             credentials = form,
             voteKeys = voteKeys,
-            showAdminControls = true,
         )
     }
 
-    suspend fun renderProfile(user: User, prevForm: Form<UserCredentials>? = null) = either {
+    suspend fun renderProfile(user: User, theme: String?, prevForm: Form<UserCredentials>? = null) = either {
+        // A fresh form: nothing was sent, so nothing is refused. A stored value the form wouldn't take shows its
+        // error when the user saves.
         val form = prevForm ?: Form(
             UserCredentials::class,
             UserCredentials.fromUser(user),
-            initial = false
+            initial = true
         )
         val emailHint = UserCredentials.emailFieldDescription(
             emailServiceConfigured = app.email.isConfigured(),
@@ -61,12 +70,11 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
         )
         val voteKeys = app.voteKeys.getUserVoteKeys(user.id).bind()
 
-        UserEditPage.render(
-            session = user,
+        ProfilePage.render(
             user = user,
             credentials = form.withFieldDescription(UserCredentials::email.name, emailHint),
             voteKeys = voteKeys,
-            showAdminControls = user.isAdmin,
+            theme = ProfilePage.THEMES.map { it.first }.firstOrNull { it == theme } ?: "device",
         )
     }
 
@@ -74,8 +82,25 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
         get("/profile") {
             call.respondEither {
                 val user = call.userSession(app).bind()
-                renderProfile(user).bind()
+                renderProfile(user, call.request.cookies[THEME_COOKIE]).bind()
             }
+        }
+
+        // The theme switch's answer with scripts off. With them on, the design system's theme.js sets the same
+        // cookie when a theme is picked, and nothing is posted.
+        post("/profile/theme") {
+            val theme = call.receiveParameters()["theme"]
+            if (theme == "light" || theme == "dark") {
+                call.response.cookies.append(
+                    Cookie(THEME_COOKIE, theme, maxAge = 365 * 24 * 60 * 60, path = "/", extensions = mapOf("SameSite" to "Lax"))
+                )
+            } else {
+                call.response.cookies.append(Cookie(THEME_COOKIE, "", maxAge = 0, expires = GMTDate.START, path = "/"))
+            }
+            call.userSession(app).onRight { user ->
+                app.messages.sendMessage(user.id, MessageType.SUCCESS, "Theme saved")
+            }
+            call.respondRedirect("/profile")
         }
 
         post("/profile") {
@@ -83,11 +108,11 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                 val user = call.userSession(app).bind()
                 app.users.updateUser(user.id, data).bind()
                 app.users.requestUserSessionReload(user.id)
-                app.messages.sendMessage(user.id, MessageType.SUCCESS, "Profile settings updated").bind()
-                Redirection("/")
+                app.messages.sendMessage(user.id, MessageType.SUCCESS, "Profile saved").bind()
+                Redirection("/profile")
             }, { form ->
                 val user = call.userSession(app).bind()
-                renderProfile(user, form).bind()
+                renderProfile(user, call.request.cookies[THEME_COOKIE], form).bind()
             })
         }
     }
@@ -106,7 +131,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
             }
         }
 
-        get("/admin/users/{id}/send-verification") {
+        post("/admin/users/{id}/send-verification") {
             call.respondAndCatchEither({
                 val userId = call.parameterUUID("id").bind()
                 val user = app.users.getById(userId).bind()
@@ -115,7 +140,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                 app.messages.sendMessage(
                     userId = call.userSession(app).bind().id,
                     type = MessageType.SUCCESS,
-                    text = "Verification email sent to ${user.email}"
+                    text = "A verification email went to ${user.email}"
                 ).bind()
                 Redirection("/admin/users/$userId")
             }, {
@@ -123,7 +148,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                 app.messages.sendMessage(
                     userId = call.userSession(app).bind().id,
                     type = MessageType.ERROR,
-                    text = "Sending verification email failed"
+                    text = "The verification email wasn’t sent. Its error is in the error log."
                 ).bind()
                 Redirection("/admin/users/$userId")
             })
@@ -135,6 +160,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                     val userId = call.parameterUUID("id").bind()
                     app.users.updateUser(userId, credentials).bind()
                     app.users.requestUserSessionReload(userId)
+                    app.messages.sendMessage(call.userSession(app).bind().id, MessageType.SUCCESS, "${credentials.name} saved").bind()
                     Redirection("/admin/users/$userId")
                 },
                 {
@@ -145,6 +171,43 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                     ).bind()
                 }
             )
+        }
+    }
+
+    adminRouting {
+        // The rights boxes on a user's page. The design system's autosave sends the form as soon as a box changes,
+        // and is answered with no content or the reason it was refused. Without scripts, the Save button sends it.
+        // An admin's own admin box is disabled, so it isn't sent, and their own rights are left as they are.
+        post("/admin/users/{id}/rights") {
+            val byScript = call.request.headers["DS-Autosave"] == "true"
+            val userId = call.parameterUUID("id")
+            val result = either {
+                val session = call.userSession(app).bind()
+                val id = userId.bind()
+                val user = app.users.getById(id).bind()
+                val params = call.receiveParameters()
+                val voting = params["voting"] != null
+                if (voting != user.votingEnabled) {
+                    if (voting) app.voteKeys.insertVoteKey(id, VoteKey.manual(id), null).bind()
+                    else app.voteKeys.revokeUserVoteKeys(id).bind()
+                    app.users.requestUserSessionReload(id)
+                }
+                if (id != session.id) {
+                    val admin = params["admin"] != null
+                    if (admin != user.isAdmin) app.users.makeAdmin(id, admin).bind()
+                }
+            }
+            if (byScript) {
+                result.fold({ call.respondText(it.message, status = it.statusCode) }, { call.respond(HttpStatusCode.NoContent) })
+            } else {
+                call.userSession(app).getOrNull()?.let { session ->
+                    result.fold(
+                        { app.messages.sendMessage(session.id, MessageType.ERROR, "Not saved: ${it.message}") },
+                        { app.messages.sendMessage(session.id, MessageType.SUCCESS, "Rights saved") },
+                    )
+                }
+                call.respondRedirect(userId.fold({ "/admin/users" }, { "/admin/users/$it" }))
+            }
         }
     }
 

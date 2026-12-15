@@ -95,8 +95,80 @@ tasks.register("generateBuildInfo") {
     }
 }
 
-tasks.named("processResources") {
+// The design system (the designsystem/ submodule, https://github.com/ilkkahanninen/designsystem): the three folders an
+// app serves, copied into the resources under ds/ with their layout kept, and served at /ds/<build version>/.
+// Never edited here: a change is made in the design system.
+// -PdesignSystem=../designsystem builds against a working copy instead, to try a change there before it's committed.
+val designSystemDir = (findProperty("designSystem") as String?)?.let { file(it) } ?: file("designsystem")
+
+tasks.named<ProcessResources>("processResources") {
     dependsOn("generateBuildInfo")
+    doFirst {
+        // The Dockerfile's first stage builds with only the build files, to cache the dependencies. It has no
+        // sources and needs no design system.
+        if (file("src/main/kotlin").exists()) {
+            require(designSystemDir.resolve("dist/tokens.css").exists()) {
+                "No design system in $designSystemDir: run `git submodule update --init`"
+            }
+        }
+    }
+    from(designSystemDir) {
+        include("dist/**", "fonts/**", "components/*.js")
+        into("ds")
+    }
+}
+
+// Visual tests (src/visualTest, VisualTest.kt): the whole app on a real port with fixed content and a fixed clock,
+// every screen opened in headless Chromium at four widths and run through the design system's audit
+// (designSystemDir/audit/audit.js). Screenshots and findings go to build/reports/visual. Part of `check`, and run in CI.
+// It uses the tests' database (tests.yaml: DB_HOST, DB_PORT, DB_DATABASE) and resets it, so run it alone.
+//   ./gradlew visualTest
+//   ./gradlew visualTest -Dscreen=login              the screens whose name holds "login" (or -Pscreen=...)
+//   ./gradlew visualTest -Dscreen=vote,admin-timer   several
+//   DS_SCREENS=enforced ./gradlew visualTest          only the enforced screens, the ones that can fail it
+testing {
+    suites {
+        register<JvmTestSuite>("visualTest") {
+            useJUnitJupiter()
+            dependencies {
+                implementation(project())
+                implementation("com.microsoft.playwright:playwright:1.63.0")
+                implementation("org.jetbrains.kotlin:kotlin-test-junit5")
+            }
+            targets.all {
+                testTask.configure {
+                    description = "Opens every screen in a browser and runs the design system's audit on it."
+                    systemProperty("designSystemDir", designSystemDir.absolutePath)
+                    systemProperty("visualReportDir", layout.buildDirectory.dir("reports/visual").get().asFile.absolutePath)
+                    systemProperty("visualDataDir", layout.buildDirectory.dir("visual-data").get().asFile.absolutePath)
+                    (System.getProperty("screen") ?: findProperty("screen") as String?)?.let { systemProperty("screen", it) }
+                    // The same numbers and times on every machine: the server formats some with the JVM's defaults
+                    // ("52,0 kB" in a Finnish locale). As in the app's container image.
+                    jvmArgs("-Duser.language=en", "-Duser.country=US", "-Duser.timezone=UTC")
+                    inputs.dir(designSystemDir.resolve("audit"))
+                    outputs.dir(layout.buildDirectory.dir("reports/visual"))
+                    // The screens and their content are fixed, but the run is about the browser: never up to date
+                    outputs.upToDateWhen { false }
+                    shouldRunAfter(tasks.test)
+                    dependsOn("installChromium")
+                    testLogging { events("failed"); showStandardStreams = true }
+                }
+            }
+        }
+    }
+}
+// The suite builds its content with the app's own services and libraries
+configurations["visualTestImplementation"].extendsFrom(configurations.implementation.get())
+
+// Every screen is enforced, so a page that breaks a rule of the design system fails the build
+tasks.named("check") { dependsOn(testing.suites.named("visualTest")) }
+
+// Chromium for the visual tests, headless shell only; quick when it is already there
+tasks.register<JavaExec>("installChromium") {
+    classpath = sourceSets["visualTest"].runtimeClasspath
+    mainClass.set("com.microsoft.playwright.CLI")
+    args("install", "--only-shell", "chromium")
+    if (System.getenv("CI") != null) args("--with-deps")
 }
 
 sourceSets {
@@ -143,4 +215,11 @@ tasks.named("shadowJar", com.github.jengelman.gradle.plugins.shadow.tasks.Shadow
 val compileKotlin: KotlinCompile by tasks
 compileKotlin.compilerOptions {
     freeCompilerArgs.set(listOf("-Xannotation-default-target=param-property"))
+}
+
+tasks.test {
+    // AppCssTest reads the design system's stylesheet and its reserved class names (dist/classes.json)
+    systemProperty("designSystemDir", designSystemDir.absolutePath)
+    inputs.file(designSystemDir.resolve("dist/classes.json"))
+    inputs.file(designSystemDir.resolve("dist/components.css"))
 }

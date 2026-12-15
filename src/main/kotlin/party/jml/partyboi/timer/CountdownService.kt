@@ -17,7 +17,6 @@ import party.jml.partyboi.triggers.Action
 import party.jml.partyboi.triggers.PendingTriggerRow
 import java.util.*
 import kotlin.concurrent.schedule
-import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -73,7 +72,7 @@ class CountdownService(app: AppServices) : Service(app) {
                 val timerId = UUID.randomUUID()
                 val (prevScreen, autoRunning) = app.screen.currentState()
                 actions.forEach { app.triggers.add(Signal.timerEnded(timerId), it).bind() }
-                val endsAt = Clock.System.now() + duration
+                val endsAt = app.time.now() + duration
                 val next = TimerState(
                     phase = TimerPhase.RUNNING,
                     timerId = timerId,
@@ -105,7 +104,7 @@ class CountdownService(app: AppServices) : Service(app) {
             val current = state.value
             if (current.phase != TimerPhase.RUNNING || current.endsAt == null) raise(Forbidden())
             cancelEndTimer()
-            val remaining = (current.endsAt - Clock.System.now())
+            val remaining = (current.endsAt - app.time.now())
                 .inWholeMilliseconds
                 .coerceAtLeast(0)
             val next = current.copy(phase = TimerPhase.PAUSED, endsAt = null, remainingMs = remaining)
@@ -119,7 +118,7 @@ class CountdownService(app: AppServices) : Service(app) {
         either {
             val current = state.value
             if (current.phase != TimerPhase.PAUSED || current.remainingMs == null) raise(Forbidden())
-            val endsAt = Clock.System.now() + current.remainingMs.milliseconds
+            val endsAt = app.time.now() + current.remainingMs.milliseconds
             val next = current.copy(phase = TimerPhase.RUNNING, endsAt = endsAt, remainingMs = null)
             state.emit(next)
             scheduleEnd(endsAt)
@@ -189,7 +188,7 @@ class CountdownService(app: AppServices) : Service(app) {
 
     private fun scheduleEnd(endsAt: Instant, minDelayMs: Long = 0) {
         cancelEndTimer()
-        val delay = maxOf(minDelayMs, (endsAt - Clock.System.now()).inWholeMilliseconds, 0)
+        val delay = maxOf(minDelayMs, (endsAt - app.time.now()).inWholeMilliseconds, 0)
         // Daemon thread, and always cancelled before being replaced — see the thread-leak note
         // in InfoScreenService.startAutoRunScheduler.
         endTimer = Timer("countdown-end", true).apply {
@@ -208,7 +207,7 @@ class CountdownService(app: AppServices) : Service(app) {
         val current = state.value
         // A stale task that lost a race against pause/stop/addTime no-ops here.
         if (current.phase != TimerPhase.RUNNING || current.endsAt == null) return@withLock
-        val remaining = (current.endsAt - Clock.System.now()).inWholeMilliseconds
+        val remaining = (current.endsAt - app.time.now()).inWholeMilliseconds
         if (remaining > 0) {
             // Fired early (or the deadline moved): try again at the real deadline.
             scheduleEnd(current.endsAt)

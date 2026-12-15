@@ -65,8 +65,17 @@ suspend fun ApplicationCall.respondAndCatchEither(
     respondPage(result.getAny())
 }
 
-suspend fun ApplicationCall.respondPage(renderable: Renderable) {
+suspend fun ApplicationCall.respondPage(answer: Renderable) {
     val user = userSession(null).getOrNull()
+    // An error answers with its page on the design system. A redirect is an error too, and keeps its empty body.
+    val renderable = if (answer is AppError && answer.statusCode.value >= 400) ErrorPage.of(answer) else answer
+
+    if (renderable is DsPage) renderable.setDeviceTheme(request.cookies[party.jml.partyboi.users.THEME_COOKIE])
+
+    // An admin's navigation lists the info screen's slide sets
+    if (renderable is DsPage && user?.isAdmin == true) {
+        either { renderable.setScreenViews(Navigation.screenViews(application.services().screen.getSlideSets().bind())) }
+    }
 
     if (renderable is Themeable) {
         either {
@@ -75,7 +84,9 @@ suspend fun ApplicationCall.respondPage(renderable: Renderable) {
         }
     }
 
-    if (renderable is Messaging) {
+    // A design system region fetching itself again (DS-Refresh) shows only its own part of the page: the
+    // messages waiting for the user stay for the next page they open.
+    if (renderable is Messaging && request.headers["DS-Refresh"] != "true") {
         user?.id?.let { userId ->
             either {
                 val messages = application.services().messages.consumeUnreadMessages(userId).bind()

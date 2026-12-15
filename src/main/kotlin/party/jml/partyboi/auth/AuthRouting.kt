@@ -53,7 +53,7 @@ fun Application.configureLoginRouting(app: AppServices) {
                         LoginPage.render(
                             formData = form.mapError {
                                 when (it) {
-                                    is NotFound -> Notice("Invalid user name or password")
+                                    is NotFound -> Notice(LOGIN_FAILED)
                                     else -> it
                                 }
                             },
@@ -88,7 +88,7 @@ fun Application.configureLoginRouting(app: AppServices) {
                     RegistrationPage.render(
                         form.mapError {
                             if (it.message.contains("duplicate key value")) {
-                                Notice("That username or email is already registered")
+                                Notice("An account with that user name or email address already exists. Log in, or choose another user name.")
                             } else {
                                 it
                             }
@@ -155,10 +155,7 @@ fun Application.configureLoginRouting(app: AppServices) {
                         PasswordResetPage.passwordReset(form)
                     }, {
                         val form = Form(PasswordResetForm::class, PasswordResetForm.Empty, true)
-                        PasswordResetPage.render(
-                            form = form,
-                            errorMsg = "The password reset code is invalid or expired. Try again."
-                        )
+                        PasswordResetPage.render(form = form, expired = true)
                     }
                 )
             }

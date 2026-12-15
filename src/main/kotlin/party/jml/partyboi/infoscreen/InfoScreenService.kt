@@ -22,7 +22,6 @@ import party.jml.partyboi.system.AppResult
 import java.util.*
 import kotlin.concurrent.schedule
 import kotlin.io.path.readText
-import kotlin.time.Clock
 
 
 class InfoScreenService(app: AppServices) : Service(app) {
@@ -121,7 +120,7 @@ class InfoScreenService(app: AppServices) : Service(app) {
     // The party days the schedule slide still has to show, in date order.
     private suspend fun scheduleDays(): AppResult<List<LocalDate>> = either {
         val dates = ScheduleSlide.eventDates(app).bind()
-        ScheduleSlide.relevantDays(dates, Clock.System.now(), app.time.timeZone.get().bind())
+        ScheduleSlide.relevantDays(dates, app.time.now(), app.time.timeZone.get().bind())
     }
 
     suspend fun update(id: UUID, slide: Slide<*>) = either {
@@ -268,7 +267,7 @@ class InfoScreenService(app: AppServices) : Service(app) {
 
 // Slide set ids that look like URLs handled by other routes under /admin/screen/.
 // Generated slugs must avoid these to keep redirects working.
-private val reservedSlideSetIds = setOf("new", "adhoc", "default", "slideset", "timer")
+private val reservedSlideSetIds = setOf("new", "adhoc", "default", "slideset", "slides", "timer", "compos")
 
 private fun String.slugify(): String =
     lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
@@ -307,6 +306,7 @@ interface AutoRunHalting {
 
 interface NonEditable
 
+/** A kind of slide: the design system's icon for it, and its name, such as "Text slide". */
 data class SlideType(
     val icon: String,
     val description: String,

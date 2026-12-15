@@ -10,7 +10,7 @@ import party.jml.partyboi.Service
 import party.jml.partyboi.auth.User
 import party.jml.partyboi.compos.Compo
 import party.jml.partyboi.compos.ResultsFileGenerator
-import party.jml.partyboi.data.InvalidInput
+import party.jml.partyboi.data.Notice
 import party.jml.partyboi.data.Unauthorized
 import party.jml.partyboi.entries.Entry
 import party.jml.partyboi.entries.VotableEntry
@@ -54,11 +54,11 @@ class VoteService(app: AppServices) : Service(app) {
                 if (isVotingOpen(entry).bind()) {
                     repository.castVote(user.id, entryId, validPoints).bind()
                 } else {
-                    raise(InvalidInput("This entry can't be voted on"))
+                    raise(Notice("Voting on this entry is closed"))
                 }
             }
         } else {
-            Unauthorized().left()
+            Unauthorized("Register a vote key to vote").left()
         }
 
     suspend fun startLiveVoting(compoId: UUID) {
@@ -146,7 +146,7 @@ class VoteService(app: AppServices) : Service(app) {
 
     private fun validatePoints(points: Int): AppResult<Int> =
         if (points < MIN_POINTS || points > MAX_POINTS) {
-            InvalidInput("Invalid points").left()
+            Notice("Points are from $MIN_POINTS to $MAX_POINTS").left()
         } else {
             points.right()
         }

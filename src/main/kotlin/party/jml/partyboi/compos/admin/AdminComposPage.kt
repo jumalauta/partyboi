@@ -2,15 +2,16 @@ package party.jml.partyboi.compos.admin
 
 import kotlinx.html.*
 import party.jml.partyboi.compos.Compo
+import party.jml.partyboi.compos.CompoPhase
 import party.jml.partyboi.compos.GeneralRules
 import party.jml.partyboi.compos.NewCompo
 import party.jml.partyboi.entries.Entry
 import party.jml.partyboi.form.Form
-import party.jml.partyboi.form.renderForm
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.IconSet
-import party.jml.partyboi.templates.components.columns
-import party.jml.partyboi.templates.components.toggleButton
+import party.jml.partyboi.form.dsForm
+import party.jml.partyboi.form.hasErrors
+import party.jml.partyboi.signals.SignalType
+import party.jml.partyboi.templates.DsPage
+import party.jml.partyboi.templates.dsIcon
 import java.util.*
 
 object AdminComposPage {
@@ -20,105 +21,142 @@ object AdminComposPage {
         compos: List<Compo>,
         entries: Map<UUID, List<Entry>>,
         manualResultCounts: Map<UUID, Int>,
-    ) = Page(
-        title = "Compos",
-        subLinks = compos.map { it.toNavItem() },
-    ) {
+    ) = DsPage("Compos", error = newCompoForm.hasErrors || generalRulesForm.hasErrors) {
         h1 { +"Compos" }
-        columns(
-            if (compos.isNotEmpty()) {
-                {
-                    article {
-                        table {
-                            thead {
-                                tr {
-                                    th { +"Name" }
-                                    th { +"Entries" }
-                                    th {}
+        div(classes = "split") {
+            div {
+                if (compos.isEmpty()) {
+                    p { +"No compos yet." }
+                } else {
+                    compoStates(compos, entries, manualResultCounts)
+                }
+                section {
+                    attributes["aria-labelledby"] = "rules-title"
+                    h2 { id = "rules-title"; +"Rules for every compo" }
+                    dsForm(
+                        url = "/admin/compos/generalRules",
+                        form = generalRulesForm,
+                        submitLabel = "Save rules",
+                        errorSummary = "The rules weren’t saved",
+                        idPrefix = "rules-",
+                        // Adding a compo is the page's one primary action
+                        submitButton = { button(type = ButtonType.submit) { +"Save rules" } },
+                    )
+                }
+            }
+            aside {
+                attributes["aria-label"] = "New compo and downloads"
+                section {
+                    attributes["aria-labelledby"] = "new-title"
+                    h2 { id = "new-title"; +"New compo" }
+                    dsForm(
+                        url = "/admin/compos",
+                        form = newCompoForm,
+                        submitLabel = "Add compo",
+                        errorSummary = "The compo wasn’t added",
+                        idPrefix = "new-",
+                    )
+                }
+                if (compos.isNotEmpty()) {
+                    section {
+                        attributes["aria-labelledby"] = "downloads-title"
+                        h2 { id = "downloads-title"; +"Downloads" }
+                        div {
+                            a(href = "/admin/compos/results.txt", classes = "button") { dsIcon("download"); +"Results" }
+                            a(href = "/admin/compos/results-with-info.txt", classes = "button") { dsIcon("download"); +"Results with the screen’s comments" }
+                            a(href = "/admin/compos/entries.zip", classes = "button") { dsIcon("download"); +"Every entry, for scene.org" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Each compo's phase and whether it is shown, saved row by row as soon as a field changes. Each row's fields
+     * belong to a form after the table. The table updates when a compo changes elsewhere: on its own page, by
+     * another admin, or by a new entry.
+     */
+    private fun FlowContent.compoStates(compos: List<Compo>, entries: Map<UUID, List<Entry>>, manualResultCounts: Map<UUID, Int>) {
+        div {
+            id = "compo-states"
+            attributes["data-ds-refresh"] = "/signals/${SignalType.compoState} /signals/${SignalType.compoContentUpdated}"
+            // Wider than a phone: it scrolls sideways, and the keyboard reaches it
+            div {
+                attributes["role"] = "region"
+                attributes["aria-label"] = "Compos"
+                attributes["tabindex"] = "0"
+            table(classes = "lead") {
+                thead {
+                    tr {
+                        th { scope = ThScope.col; +"Compo" }
+                        th(classes = "num") { scope = ThScope.col; +"Entries" }
+                        th { scope = ThScope.col; +"Shown" }
+                        th { scope = ThScope.col; +"Phase" }
+                    }
+                }
+                tbody {
+                    compos.forEach { compo ->
+                        val count = if (compo.manualResults) manualResultCounts[compo.id] ?: 0 else entries[compo.id]?.size ?: 0
+                        // The view that has something in it, or else the settings
+                        val href = when {
+                            count == 0 -> "/admin/compos/${compo.id}"
+                            compo.manualResults -> "/admin/compos/${compo.id}/results"
+                            else -> "/admin/compos/${compo.id}/entries"
+                        }
+                        val form = "state-${compo.id}"
+                        tr {
+                            th {
+                                scope = ThScope.row
+                                attributes["data-user-text"] = ""
+                                a(href = href) { +compo.name }
+                            }
+                            // A compo with results entered by hand takes no entries
+                            td(classes = "num") { if (!compo.manualResults) +count.toString() }
+                            td {
+                                label {
+                                    input(type = InputType.checkBox, name = "shown") {
+                                        id = "$form-shown"
+                                        attributes["form"] = form
+                                        value = "true"
+                                        checked = compo.visible
+                                    }
+                                    span(classes = "visually-hidden") { +"Show ${compo.name}" }
                                 }
                             }
-                            tbody {
-                                compos.forEach { compo ->
-                                    val count = if (compo.manualResults) {
-                                        manualResultCounts[compo.id] ?: 0
-                                    } else {
-                                        entries[compo.id]?.size ?: 0
-                                    }
-                                    // Land on the tab that has content, otherwise Settings.
-                                    val href = when {
-                                        count == 0 -> "/admin/compos/${compo.id}"
-                                        compo.manualResults -> "/admin/compos/${compo.id}/results"
-                                        else -> "/admin/compos/${compo.id}/entries"
-                                    }
-                                    tr {
-                                        td { a(href = href) { +compo.name } }
-                                        td { +count.toString() }
-                                        td(classes = "settings") {
-                                            toggleButton(
-                                                compo.visible,
-                                                IconSet.visibility,
-                                                "/admin/compos/${compo.id}/setVisible"
-                                            )
-                                            toggleButton(
-                                                compo.allowSubmit,
-                                                IconSet.submitting,
-                                                "/admin/compos/${compo.id}/setSubmit",
-                                                disabled = compo.manualResults
-                                            )
-                                            toggleButton(
-                                                compo.allowVote,
-                                                IconSet.voting,
-                                                "/admin/compos/${compo.id}/setVoting",
-                                                disabled = compo.manualResults
-                                            )
-                                            toggleButton(
-                                                compo.publicResults,
-                                                IconSet.resultsPublic,
-                                                "/admin/compos/${compo.id}/publishResults"
-                                            )
+                            td {
+                                select {
+                                    id = "$form-phase"
+                                    name = "phase"
+                                    attributes["form"] = form
+                                    attributes["aria-label"] = "Phase of ${compo.name}"
+                                    CompoPhase.choicesFor(compo).forEach { phase ->
+                                        option {
+                                            value = phase.value
+                                            selected = phase == CompoPhase.of(compo)
+                                            +phase.label
                                         }
                                     }
                                 }
-                            }
-                        }
-                    }
-                    details(classes = "dropdown") {
-                        summary {
-                            attributes["role"] = "button"
-                            +"Download"
-                        }
-                        ul {
-                            li {
-                                a(href = "/admin/compos/results.txt") {
-                                    +"Results"
-                                }
-                            }
-                            li {
-                                a(href = "/admin/compos/results-with-info.txt") {
-                                    +"Results with info screen comments"
-                                }
-                            }
-                            li {
-                                a(href = "/admin/compos/entries.zip") {
-                                    +"All entries for scene.org"
+                                +" "
+                                button(type = ButtonType.submit) {
+                                    attributes["form"] = form
+                                    attributes["data-ds-autosave-save"] = ""
+                                    +"Save"
                                 }
                             }
                         }
                     }
                 }
-            } else null) {
-
-            renderForm(
-                title = "New compo",
-                url = "/admin/compos",
-                form = newCompoForm,
-                submitButtonLabel = "Add compo",
-            )
-
-            renderForm(
-                url = "/admin/compos/generalRules",
-                form = generalRulesForm,
-            )
+            }
+            }
+            compos.forEach { compo ->
+                form(action = "/admin/compos/${compo.id}/state", method = FormMethod.post) {
+                    id = "state-${compo.id}"
+                    attributes["data-ds-autosave"] = "send"
+                    attributes["data-ds-autosave-saved"] = "${compo.name} saved."
+                }
+            }
         }
     }
 }

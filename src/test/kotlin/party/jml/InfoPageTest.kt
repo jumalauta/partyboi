@@ -3,7 +3,6 @@ package party.jml
 import arrow.core.raise.either
 import arrow.core.right
 import it.skrape.matchers.toBe
-import it.skrape.selects.html5.article
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
@@ -16,10 +15,8 @@ class InfoPageTest : PartyboiTester {
     fun testEmptyInfoPage() = test {
         setupServices { Unit.right() }
         it.get("/") {
-            article {
-                findFirst { text.toBe("Nothing to share yet.") }
-                findSecond { text.toBe("Schedule will be released soon.") }
-            }
+            findFirst(".split > div") { text.toBe("Nothing to share yet.") }
+            findFirst("aside section > p") { text.toBe("The schedule will be published soon.") }
         }
     }
 
@@ -34,10 +31,9 @@ class InfoPageTest : PartyboiTester {
         }
 
         it.get("/") {
-            article {
-                findFirst { text.toBe("Hello, world! Nice to be here!") }
-                findSecond { text.toBe("Schedule will be released soon.") }
-            }
+            findFirst(".split > div .sheet > section") { text.toBe("Hello, world! Nice to be here!") }
+            findAll(".split > div .sheet > section").size.toBe(1)
+            findFirst("aside section > p") { text.toBe("The schedule will be published soon.") }
         }
     }
 
@@ -63,10 +59,8 @@ class InfoPageTest : PartyboiTester {
         }
 
         it.get("/") {
-            article {
-                findFirst { text.toBe("Nothing to share yet.") }
-                findSecond { text.toBe("Tuesday 18.02.2025 20:08 Foodwave") }
-            }
+            findFirst(".split > div") { text.toBe("Nothing to share yet.") }
+            findFirst("aside .sheet") { text.toBe("Tuesday 18.02.2025 20:08 Foodwave") }
         }
     }
 }

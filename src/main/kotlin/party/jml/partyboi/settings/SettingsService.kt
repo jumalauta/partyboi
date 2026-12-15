@@ -14,7 +14,7 @@ import party.jml.partyboi.form.FieldPresentation
 import party.jml.partyboi.form.Label
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.system.toDate
-import party.jml.partyboi.templates.ColorScheme
+import party.jml.partyboi.templates.Accents
 import party.jml.partyboi.templates.Theme
 import party.jml.partyboi.validation.Min
 import party.jml.partyboi.validation.Validateable
@@ -24,7 +24,9 @@ class SettingsService(app: AppServices) : Service(app) {
     val voteKeyEmailList = property("voteKeyEmailList", emptyList<String>())
     val verifiedEmailsOnly = property("verifiedEmailsOnly", true)
     val resultsFileHeader = property("resultsFileHeader", "")
-    val colorScheme = property("colorScheme", ColorScheme.Blue)
+    // An accent of the design system, by name. Stored under its old key: before the design system it held a
+    // Pico colour scheme, such as "Blue", which still reads as the nearest accent (Accents.resolve).
+    val colorScheme = property("colorScheme", "azure")
     val wizardCompleted = property("wizardCompleted", false)
     val partyStartDate = property<LocalDate?>("partyStartDate", null)
     val partyDays = property("partyDays", 3)
@@ -32,7 +34,7 @@ class SettingsService(app: AppServices) : Service(app) {
     suspend fun getGeneralSettings() = either {
         GeneralSettings(
             resultsFileHeader = resultsFileHeader.get().bind(),
-            colorScheme = colorScheme.get().bind(),
+            colorScheme = Accents.resolve(colorScheme.get().bind()).name,
             timeZone = app.time.timeZone.get().bind(),
             partyStartDate = partyStartDate.get().bind(),
             partyDays = partyDays.get().bind(),
@@ -70,14 +72,14 @@ class SettingsService(app: AppServices) : Service(app) {
 
     suspend fun getTheme() = either {
         Theme(
-            colorScheme = colorScheme.get().bind(),
+            accent = Accents.resolve(colorScheme.get().bind()),
         )
     }
 
     suspend fun saveSettings(settings: GeneralSettings) = either {
         listOf(
             resultsFileHeader.set(settings.resultsFileHeader.trimEnd()),
-            colorScheme.set(settings.colorScheme),
+            colorScheme.set(Accents.resolve(settings.colorScheme).name),
             app.time.timeZone.set(settings.timeZone),
             partyStartDate.set(settings.partyStartDate),
             partyDays.set(settings.partyDays),
@@ -111,8 +113,8 @@ class SettingsService(app: AppServices) : Service(app) {
 data class GeneralSettings(
     @Field(label = "results.txt header", presentation = FieldPresentation.monospace)
     val resultsFileHeader: String,
-    @Label("Color scheme")
-    val colorScheme: ColorScheme,
+    @Label("Color")
+    val colorScheme: String,
     @Label("Time zone")
     val timeZone: TimeZone,
     @Label("Party start date")
@@ -123,17 +125,21 @@ data class GeneralSettings(
 ) : Validateable<GeneralSettings>
 
 data class VoteSettings(
-    @Label("Automatic vote keys")
+    @Label("Who can vote without a vote key")
     val automaticVoteKeys: AutomaticVoteKeys,
-    @Field(label = "Email list", presentation = FieldPresentation.large)
+    @Field(
+        label = "Email list",
+        description = "The addresses that may vote when the list decides, one on each line",
+        presentation = FieldPresentation.large,
+    )
     val listOfEmails: String,
-    @Label("Accept only verified email addresses")
+    @Label("Only once the email address is verified")
     val verifiedEmailsOnly: Boolean,
 ) : Validateable<VoteSettings>
 
 enum class AutomaticVoteKeys(val label: String) {
-    DISABLED("Vote keys only"),
-    PER_USER("Every new user gets voting rights automatically"),
-    PER_IP_ADDRESS("Every new user from distinct IP address gets voting rights automatically"),
-    PER_EMAIL("Voting rights are granted according to an email list"),
+    DISABLED("No one: everyone needs a vote key"),
+    PER_USER("Everyone who registers"),
+    PER_IP_ADDRESS("The first to register from each network address"),
+    PER_EMAIL("Those whose email address is on the list"),
 }

@@ -3,7 +3,6 @@ package party.jml.partyboi.triggers
 import arrow.core.Either
 import arrow.core.flatten
 import arrow.core.raise.either
-import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.time.toKotlinInstant
 import kotlinx.coroutines.CancellationException
@@ -107,7 +106,7 @@ class TriggerRepository(app: AppServices) : Service(app) {
     }
 
     private suspend fun execute(signal: Signal): AppResult<Unit> = either {
-        val now = Clock.System.now()
+        val now = app.time.now()
         getTriggers(signal.toString()).bind().forEach {
             val result = executeTrigger(it, now)
             log.info(

@@ -38,8 +38,8 @@ class EmailFieldDescriptionTest {
         assertEquals(
             "Optional but recommended: with an email address you can reset a forgotten password, " +
                     "and the organizers can contact you about your entries. " +
-                    "It also grants you voting rights automatically — use the same email address you used " +
-                    "when registering to the party, and confirm it via the verification link we send you. " +
+                    "It also gives you voting rights: use the email address you registered to the party with, " +
+                    "and confirm it with the link we send you. " +
                     "Emails given to Partyboi are never used for any other purpose.",
             UserCredentials.emailFieldDescription(
                 emailServiceConfigured = true,
@@ -54,8 +54,7 @@ class EmailFieldDescriptionTest {
         assertEquals(
             "Optional but recommended: with an email address you can reset a forgotten password, " +
                     "and the organizers can contact you about your entries. " +
-                    "It also grants you voting rights automatically — use the same email address you used " +
-                    "when registering to the party. " +
+                    "It also gives you voting rights: use the email address you registered to the party with. " +
                     "Emails given to Partyboi are never used for any other purpose.",
             UserCredentials.emailFieldDescription(
                 emailServiceConfigured = true,

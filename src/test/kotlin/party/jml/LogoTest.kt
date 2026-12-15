@@ -9,7 +9,7 @@ import io.ktor.http.*
 import it.skrape.matchers.toBe
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.assets.recolorSvg
-import party.jml.partyboi.templates.ColorScheme
+import party.jml.partyboi.templates.Accents
 import kotlin.test.*
 
 class LogoTest : PartyboiTester {
@@ -17,21 +17,29 @@ class LogoTest : PartyboiTester {
 
     @Test
     fun testDefaultLogoIsThemed() = test {
-        setupServices { either { settings.colorScheme.set(ColorScheme.Blue).bind() } }
+        setupServices { either { settings.colorScheme.set("azure").bind() } }
         val response = it.client.get("/logo.svg")
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals("image", response.contentType()?.contentType)
         assertEquals("svg+xml", response.contentType()?.contentSubtype)
         val body = response.bodyAsText()
-        assertContains(body, "fill:#0172ad")
+        assertContains(body, "fill:${Accents.resolve("azure").solid.light}")
         assertFalse(body.contains("#f20d5e"), "original logo color should be replaced")
     }
 
     @Test
-    fun testThemeChangeRecolorsLogo() = test {
-        setupServices { either { settings.colorScheme.set(ColorScheme.Red).bind() } }
+    fun testLegacyColorSchemeReadsAsTheNearestAccent() = test {
+        // Before the design system the setting held a Pico scheme name; Red is the design system's danger colour
+        setupServices { either { settings.colorScheme.set("Red").bind() } }
         val body = it.client.get("/logo.svg").bodyAsText()
-        assertContains(body, "fill:#c52f21")
+        assertContains(body, "fill:${Accents.resolve("pink").solid.light}")
+    }
+
+    @Test
+    fun testThemeChangeRecolorsLogo() = test {
+        setupServices { either { settings.colorScheme.set("pink").bind() } }
+        val body = it.client.get("/logo.svg").bodyAsText()
+        assertContains(body, "fill:${Accents.resolve("pink").solid.light}")
     }
 
     @Test
@@ -65,7 +73,7 @@ class LogoTest : PartyboiTester {
         lateinit var app: AppServices
         setupServices {
             app = this
-            either { settings.colorScheme.set(ColorScheme.Blue).bind() }
+            either { settings.colorScheme.set("azure").bind() }
         }
 
         val first = it.client.get("/favicon-32x32.png")
@@ -82,7 +90,7 @@ class LogoTest : PartyboiTester {
         assertEquals(HttpStatusCode.NotModified, revalidated.status)
 
         // Theme change invalidates both the ETag and the cached PNG bytes
-        app.settings.colorScheme.set(ColorScheme.Red)
+        app.settings.colorScheme.set("pink")
         val recolored = it.client.get("/favicon-32x32.png") {
             header(HttpHeaders.IfNoneMatch, etag)
         }
@@ -101,11 +109,11 @@ class LogoTest : PartyboiTester {
 
     @Test
     fun testWebManifest() = test {
-        setupServices { either { settings.colorScheme.set(ColorScheme.Blue).bind() } }
+        setupServices { either { settings.colorScheme.set("azure").bind() } }
         val response = it.client.get("/site.webmanifest")
         assertEquals(HttpStatusCode.OK, response.status)
         val body = response.bodyAsText()
-        assertContains(body, "\"theme_color\":\"#0172ad\"")
+        assertContains(body, "\"theme_color\":\"${Accents.resolve("azure").solid.light}\"")
         assertContains(body, "\"name\":")
         assertContains(body, "/android-chrome-192x192.png")
     }
@@ -115,7 +123,7 @@ class LogoTest : PartyboiTester {
         setupServices { either { } }
         it.get("/", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("header nav a.brand img") { attribute("src").toBe("/logo.svg") }
+            findFirst("body > header > a img") { attribute("src").toBe("/logo.svg") }
             findFirst("link[rel=icon][type='image/svg+xml']") { attribute("href").toBe("/logo.svg") }
         }
     }

@@ -4,6 +4,8 @@ import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.auth.adminRouting
+import party.jml.partyboi.auth.userSession
+import party.jml.partyboi.messages.MessageType
 import party.jml.partyboi.data.parameterString
 import party.jml.partyboi.data.processForm
 import party.jml.partyboi.form.Form
@@ -21,7 +23,7 @@ fun Application.configureAdminVotingRouting(app: AppServices) {
                 val settings = Form(
                     VoteSettings::class,
                     app.settings.getVoteSettings().bind(),
-                    initial = false
+                    initial = true
                 )
                 AdminVotingPage.render(voteKeys, users, settings)
             }
@@ -29,7 +31,11 @@ fun Application.configureAdminVotingRouting(app: AppServices) {
 
         post("/admin/voting/settings") {
             call.processForm<VoteSettings>(
-                { app.settings.saveSettings(it).map { Redirection("/admin/voting") }.bind() },
+                {
+                    app.settings.saveSettings(it).bind()
+                    app.messages.sendMessage(call.userSession(app).bind().id, MessageType.SUCCESS, "Settings saved").bind()
+                    Redirection("/admin/voting")
+                },
                 { settings ->
                     val voteKeys = app.voteKeys.getAllVoteKeys().bind()
                     val users = app.users.getUsers().bind()

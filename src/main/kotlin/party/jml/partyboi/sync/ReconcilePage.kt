@@ -1,188 +1,146 @@
 package party.jml.partyboi.sync
 
-import kotlinx.html.*
 import kotlinx.datetime.TimeZone
-import party.jml.partyboi.form.submitButton
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.cardHeader
-import party.jml.partyboi.templates.components.timestamp
+import kotlinx.html.*
+import party.jml.partyboi.system.displayDateTime
+import party.jml.partyboi.templates.DsPage
+import party.jml.partyboi.templates.dsIcon
 
+/**
+ * Pairs that look like one person or entry twice after a sync. Each pair is a table with a column for each copy,
+ * the button that keeps a copy under its column, and the button that says they are two different things.
+ */
 object ReconcilePage {
     fun render(
         entryCandidates: List<DuplicateEntryCandidate>,
         userCandidates: List<DuplicateUserCandidate>,
         tz: TimeZone,
-    ) = Page("Reconciliation") {
-        h1 { +"Reconciliation" }
-
+    ) = DsPage("Duplicates") {
+        h1 { +"Duplicates" }
         p {
-            +"When two instances both accept submissions during a sync split, the same person or "
-            +"prod can end up as two unrelated rows after a merge. The pairs below look like such "
-            +"duplicates. Merging keeps one copy and moves the other's files and votes onto it; "
-            +"when the same voter voted on both copies, the higher points win. "
-            strong { +"Merging cannot be undone." }
+            +"When both servers took submissions before a sync, the same person or entry can be there twice after it. "
+            +"Merging keeps one copy and moves the other’s files and votes onto it. Where a voter voted for both, the higher points stay."
         }
-
         if (userCandidates.isEmpty() && entryCandidates.isEmpty()) {
-            article {
-                p { +"No duplicate candidates found." }
-            }
+            p { +"No duplicates are found now." }
+            return@DsPage
+        }
+        div {
+            attributes["role"] = "note"
+            attributes["data-tone"] = "warning"
+            dsIcon("alert-triangle")
+            div { p { +"Merging can’t be undone." } }
         }
 
         if (userCandidates.isNotEmpty()) {
-            h2 { +"Users" }
-            p {
-                small {
-                    +"Merge users before entries: entry ownership and ballots follow the user. "
-                    +"The kept account's password stays; the other account is deleted."
-                }
-            }
-            userCandidates.forEach { candidate ->
-                article {
-                    cardHeader("${candidate.a.name} / ${candidate.b.name}")
-                    p {
-                        small {
-                            +(if (candidate.emailMatch) "Same email address" else "Similar name")
-                        }
-                    }
-                    table {
-                        thead {
-                            tr {
-                                th {}
-                                th { +"Copy A" }
-                                th { +"Copy B" }
-                            }
-                        }
-                        tbody {
-                            tr {
-                                th { +"Name" }
-                                td { +candidate.a.name }
-                                td { +candidate.b.name }
-                            }
-                            tr {
-                                th { +"Email" }
-                                td { +(candidate.a.email ?: "—") }
-                                td { +(candidate.b.email ?: "—") }
-                            }
-                            tr {
-                                th { +"Origin" }
-                                td { +(candidate.a.origin ?: "unknown") }
-                                td { +(candidate.b.origin ?: "unknown") }
-                            }
-                            tr {
-                                th { +"Entries" }
-                                td { +candidate.a.entryCount.toString() }
-                                td { +candidate.b.entryCount.toString() }
-                            }
-                            tr {
-                                th { +"Votes cast" }
-                                td { +candidate.a.voteCount.toString() }
-                                td { +candidate.b.voteCount.toString() }
-                            }
-                            tr {
-                                th {}
-                                td {
-                                    form(
-                                        "/sync/reconcile/user/${candidate.a.id}/merge/${candidate.b.id}",
-                                        method = FormMethod.post
-                                    ) { submitButton("Keep this account") }
-                                }
-                                td {
-                                    form(
-                                        "/sync/reconcile/user/${candidate.b.id}/merge/${candidate.a.id}",
-                                        method = FormMethod.post
-                                    ) { submitButton("Keep this account") }
-                                }
-                            }
-                        }
-                    }
-                    form(
-                        "/sync/reconcile/user/${candidate.a.id}/dismiss/${candidate.b.id}",
-                        method = FormMethod.post
-                    ) { submitButton("Not a duplicate") }
-                }
+            section {
+                attributes["aria-labelledby"] = "accounts-title"
+                h2 { id = "accounts-title"; +"Accounts" }
+                p { +"Merge accounts before entries, as entries and votes follow their account. The kept account keeps its password, and the other is deleted." }
+                div(classes = "sheet") { userCandidates.forEach { candidate ->
+                    pair(
+                        id = "user-${candidate.a.id}",
+                        title = "${candidate.a.name} and ${candidate.b.name}",
+                        reason = if (candidate.emailMatch) "The same email address" else "Similar names",
+                        rows = listOf(
+                            "Name" to (candidate.a.name to candidate.b.name),
+                            "Email" to ((candidate.a.email ?: "None") to (candidate.b.email ?: "None")),
+                            "From" to (origin(candidate.a.origin) to origin(candidate.b.origin)),
+                            "Entries" to (candidate.a.entryCount.toString() to candidate.b.entryCount.toString()),
+                            "Votes" to (candidate.a.voteCount.toString() to candidate.b.voteCount.toString()),
+                        ),
+                        keep = "Keep this account",
+                        mergeA = "/sync/reconcile/user/${candidate.a.id}/merge/${candidate.b.id}",
+                        mergeB = "/sync/reconcile/user/${candidate.b.id}/merge/${candidate.a.id}",
+                        dismiss = "/sync/reconcile/user/${candidate.a.id}/dismiss/${candidate.b.id}",
+                    )
+                } }
             }
         }
 
         if (entryCandidates.isNotEmpty()) {
-            h2 { +"Entries" }
-            entryCandidates.forEach { candidate ->
-                article {
-                    cardHeader("${candidate.compoName}: ${candidate.a.title} by ${candidate.a.author}")
-                    p {
-                        small {
-                            +(if (candidate.checksumMatch) "Identical file contents" else "Same title and author")
-                        }
-                    }
+            section {
+                attributes["aria-labelledby"] = "entries-title"
+                h2 { id = "entries-title"; +"Entries" }
+                div(classes = "sheet") { entryCandidates.forEach { candidate ->
+                    pair(
+                        id = "entry-${candidate.a.id}",
+                        title = "${candidate.a.title} in ${candidate.compoName}",
+                        reason = if (candidate.checksumMatch) "The same file" else "The same title and author",
+                        rows = listOf(
+                            "Title" to (candidate.a.title to candidate.b.title),
+                            "Author" to (candidate.a.author to candidate.b.author),
+                            "Submitted by" to (candidate.a.userName to candidate.b.userName),
+                            "From" to (origin(candidate.a.origin) to origin(candidate.b.origin)),
+                            "Submitted" to (candidate.a.timestamp.displayDateTime(tz) to candidate.b.timestamp.displayDateTime(tz)),
+                            "Votes" to (candidate.a.voteCount.toString() to candidate.b.voteCount.toString()),
+                            "Files" to (candidate.a.fileCount.toString() to candidate.b.fileCount.toString()),
+                        ),
+                        keep = "Keep this copy",
+                        mergeA = "/sync/reconcile/entry/${candidate.a.id}/merge/${candidate.b.id}",
+                        mergeB = "/sync/reconcile/entry/${candidate.b.id}/merge/${candidate.a.id}",
+                        dismiss = "/sync/reconcile/entry/${candidate.a.id}/dismiss/${candidate.b.id}",
+                    )
+                } }
+            }
+        }
+    }
+
+    private fun origin(origin: String?) = origin ?: "This server"
+
+    private fun FlowContent.pair(
+        id: String,
+        title: String,
+        reason: String,
+        rows: List<Pair<String, Pair<String, String>>>,
+        keep: String,
+        mergeA: String,
+        mergeB: String,
+        dismiss: String,
+    ) {
+        val titleId = "$id-title"
+        // A row of the sheet: the pair's name and why it looks like one, then the two copies side by side
+        section {
+            attributes["aria-labelledby"] = titleId
+            div {
+                h3 { this.id = titleId; attributes["data-user-text"] = ""; +title }
+                small { +reason }
+            }
+            div {
+                div {
+                    attributes["role"] = "region"
+                    attributes["aria-labelledby"] = titleId
+                    attributes["tabindex"] = "0"
                     table {
                         thead {
                             tr {
-                                th {}
-                                th { +"Copy A" }
-                                th { +"Copy B" }
+                                td {}
+                                th { scope = ThScope.col; +"First copy" }
+                                th { scope = ThScope.col; +"Second copy" }
                             }
                         }
                         tbody {
-                            tr {
-                                th { +"Title" }
-                                td { +candidate.a.title }
-                                td { +candidate.b.title }
-                            }
-                            tr {
-                                th { +"Author" }
-                                td { +candidate.a.author }
-                                td { +candidate.b.author }
-                            }
-                            tr {
-                                th { +"Submitted by" }
-                                td { +candidate.a.userName }
-                                td { +candidate.b.userName }
-                            }
-                            tr {
-                                th { +"Origin" }
-                                td { +(candidate.a.origin ?: "unknown") }
-                                td { +(candidate.b.origin ?: "unknown") }
-                            }
-                            tr {
-                                th { +"Submitted" }
-                                td { timestamp(candidate.a.timestamp, tz) }
-                                td { timestamp(candidate.b.timestamp, tz) }
-                            }
-                            tr {
-                                th { +"Votes" }
-                                td { +candidate.a.voteCount.toString() }
-                                td { +candidate.b.voteCount.toString() }
-                            }
-                            tr {
-                                th { +"Files" }
-                                td { +candidate.a.fileCount.toString() }
-                                td { +candidate.b.fileCount.toString() }
-                            }
-                            tr {
-                                th {}
-                                td {
-                                    form(
-                                        "/sync/reconcile/entry/${candidate.a.id}/merge/${candidate.b.id}",
-                                        method = FormMethod.post
-                                    ) { submitButton("Keep this copy") }
-                                }
-                                td {
-                                    form(
-                                        "/sync/reconcile/entry/${candidate.b.id}/merge/${candidate.a.id}",
-                                        method = FormMethod.post
-                                    ) { submitButton("Keep this copy") }
+                            rows.forEach { (name, values) ->
+                                tr {
+                                    th { scope = ThScope.row; +name }
+                                    td { attributes["data-user-text"] = ""; +values.first }
+                                    td { attributes["data-user-text"] = ""; +values.second }
                                 }
                             }
                         }
+                        tfoot {
+                            tr {
+                                td {}
+                                td { form(method = FormMethod.post, action = mergeA) { button(type = ButtonType.submit) { +keep } } }
+                                td { form(method = FormMethod.post, action = mergeB) { button(type = ButtonType.submit) { +keep } } }
+                            }
+                        }
                     }
-                    form(
-                        "/sync/reconcile/entry/${candidate.a.id}/dismiss/${candidate.b.id}",
-                        method = FormMethod.post
-                    ) { submitButton("Not a duplicate") }
+                }
+                form(method = FormMethod.post, action = dismiss) {
+                    div { button(type = ButtonType.submit) { +"Not the same" } }
                 }
             }
         }
-
-        a(href = "/sync") { +"Back to sync" }
     }
 }

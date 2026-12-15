@@ -14,6 +14,7 @@ import party.jml.partyboi.entries.NewEntry
 import party.jml.partyboi.form.FileUpload
 import java.util.*
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class SubmitEntryPageTest : PartyboiTester {
     @Test
@@ -35,11 +36,9 @@ class SubmitEntryPageTest : PartyboiTester {
 
         it.login()
 
-        // Check that compo selector has correct options and the flag checkboxes exist
-        it.get("/entries") {
-            findFirst("article select") {
-                findAll("option").text.toBe("Demo Music")
-            }
+        // Check that the compo choice has the right options and the flag checkboxes exist
+        it.get("/entries/submit") {
+            findAll("label:has(input[name='compoId']) > span").text.toBe("Demo Music")
             findFirst("input[name='remote']") {}
             findFirst("input[name='aiGenerated']") {}
         }
@@ -51,8 +50,8 @@ class SubmitEntryPageTest : PartyboiTester {
                 append("Content-Disposition", "form-data; name=\"file\"; filename=\"\"")
             })
         }) {
-            findFirst(".error") { text.toBe("Value cannot be empty") }
-            findSecond(".error") { text.toBe("Value cannot be empty") }
+            findFirst("#title-error") { text.toBe("Error: Enter title") }
+            findFirst("#author-error") { text.toBe("Error: Enter author") }
         }
 
         // Submit a good entry
@@ -71,16 +70,11 @@ class SubmitEntryPageTest : PartyboiTester {
             it.redirectsTo(Regex("/entries/.*"))
         }
 
-        // Check that the uploaded entry is shown on the entries page with its flag chips
+        // Check that the uploaded entry is in the table of the user's entries, with its flags in its byline
         it.get("/entries") {
-            findFirst("article.entry") {
-                findFirst("th") { text.toBe("Title") }
-                findFirst("td") { text.toBe("Per Celer") }
-                findSecond("th") { text.toBe("Author") }
-                findSecond("td") { text.toBe("Matt Current") }
-                findThird("th") { text.toBe("Compo") }
-                findThird("td") { text.toBe("Demo") }
-                findAll(".chip").text.toBe("AI Remote")
+            findFirst("main tbody tr") {
+                findFirst("th") { text.toBe("Per Celer Matt Current, remote, AI generated") }
+                findFirst("td") { text.toBe("Demo") }
             }
         }
     }
@@ -268,4 +262,36 @@ class SubmitEntryPageTest : PartyboiTester {
 //            md5(it).toBeNot(originalScreenshotHash)
 //        }
 //    }
+
+    @Test
+    fun testOnesEntriesListInTheOrderTheyWereMade() = test {
+        setupServices {
+            either {
+                val user = addTestUser(this@setupServices).bind()
+                val compo = compos.add(NewCompo("Demo", "")).bind()
+                compos.allowSubmit(compo.id, true).bind()
+                val made = listOf("Zebra Crossing", "Afterglow", "Midnight Ferry").map { title ->
+                    entries.add(
+                        NewEntry(
+                            title = title,
+                            author = "Matt Current",
+                            file = FileUpload.createTestData("$title.dat", 256),
+                            compoId = compo.id,
+                            screenComment = "",
+                            orgComment = "",
+                            userId = user.id,
+                        )
+                    ).bind()
+                }
+                // An edit writes the first entry's row anew at the end of the table, where a list in no set order
+                // would put it last
+                entries.setQualified(made.first().id, true).bind()
+            }
+        }
+        it.login()
+        it.get("/entries") {
+            val titles = findAll("main tbody tr th a").map { link -> link.text }
+            assertEquals(listOf("Zebra Crossing", "Afterglow", "Midnight Ferry"), titles)
+        }
+    }
 }

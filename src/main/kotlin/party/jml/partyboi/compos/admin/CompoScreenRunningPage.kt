@@ -2,65 +2,91 @@ package party.jml.partyboi.compos.admin
 
 import kotlinx.html.*
 import party.jml.partyboi.compos.Compo
-import party.jml.partyboi.infoscreen.admin.AdminScreenPage.renderWithScreenMonitoring
-import party.jml.partyboi.infoscreen.admin.postButton
-import party.jml.partyboi.templates.Page
-import party.jml.partyboi.templates.components.icon
-import party.jml.partyboi.templates.components.reloadSection
+import party.jml.partyboi.infoscreen.admin.AdminScreenPage
+import party.jml.partyboi.signals.SignalType
+import party.jml.partyboi.templates.DsPage
+import party.jml.partyboi.templates.dsIcon
 
+/** A compo's entries on the info screen, a slide at a time. */
 object CompoScreenRunningPage {
-    fun render(
-        compo: Compo,
-        steps: CompoSteps,
-    ) = Page("${compo.displayName} info screen") {
-        h1 { +"${compo.displayName} info screen" }
+    fun render(compo: Compo, steps: CompoSteps) = runPage(
+        title = "${compo.displayName} entry slides",
+        base = "/admin/compos/${compo.id}/run",
+        current = steps.current,
+        steps = steps.steps.map { it.title() to it.notes() },
+    )
+}
 
-        renderWithScreenMonitoring(true) {
-            reloadSection {
-                nav {
-                    ul {
-                        if (steps.current != null) {
-                            li {
-                                postButton("/admin/compos/${compo.id}/run/prev") {
-                                    disabled = steps.current <= 0
-                                    icon("arrow-left")
-                                    +" Previous"
-                                }
-                            }
-                            li {
-                                postButton("/admin/compos/${compo.id}/run/next") {
-                                    disabled = steps.current >= steps.steps.size - 1
-                                    icon("arrow-right")
-                                    +" Next"
-                                }
-                            }
-                        } else {
-                            li {
-                                postButton("/admin/compos/${compo.id}/run/next") {
-                                    icon("play")
-                                    +" Start"
-                                }
-                            }
+/** A compo's results on the info screen, revealed a slide at a time. */
+object ResultsScreenRunningPage {
+    fun render(compo: Compo, steps: ResultsSteps) = runPage(
+        title = "${compo.displayName} result slides",
+        base = "/admin/compos/${compo.id}/run-results",
+        current = steps.current,
+        steps = steps.steps.map { it.title() to it.notes() },
+    )
+}
+
+/**
+ * Slides an organiser steps through by hand, with the screen beside them. The list follows the screen when another
+ * organiser moves it on.
+ */
+private fun runPage(title: String, base: String, current: Int?, steps: List<Pair<String, String?>>) = DsPage(title) {
+    nav {
+        attributes["aria-label"] = "Breadcrumb"
+        ol { li { a(href = "/admin/screen/compos") { +"Compo slides" } } }
+    }
+    h1 { attributes["data-user-text"] = ""; +title }
+    div(classes = "split") {
+        div(classes = "page") {
+            id = "steps"
+            attributes["data-ds-refresh"] = "/signals/${SignalType.slideShown}"
+            form(action = "$base/next", method = FormMethod.post) {
+                div {
+                    if (current == null) {
+                        button(type = ButtonType.submit, classes = "primary") { dsIcon("player-play"); +"Start" }
+                    } else {
+                        button(type = ButtonType.submit) {
+                            attributes["formaction"] = "$base/prev"
+                            if (current <= 0) disabled = true
+                            +"Previous"
+                        }
+                        button(type = ButtonType.submit, classes = "primary") {
+                            if (current >= steps.size - 1) disabled = true
+                            +"Next"
                         }
                     }
                 }
-
-                article {
-                    table {
-                        tbody {
-                            steps.steps.forEachIndexed { index, step ->
-                                tr {
-                                    td(classes = "tight") {
-                                        if (index == steps.current) {
-                                            attributes["aria-busy"] = "true"
-                                        } else {
-                                            icon(step.icon())
-                                        }
+            }
+            div {
+                attributes["role"] = "region"
+                attributes["aria-label"] = "Slides"
+                attributes["tabindex"] = "0"
+                table(classes = "wrap") {
+                    thead {
+                        tr {
+                            th(classes = "num") { scope = ThScope.col; +"Step" }
+                            th { scope = ThScope.col; +"Slide" }
+                        }
+                    }
+                    tbody {
+                        steps.forEachIndexed { index, (stepTitle, notes) ->
+                            tr {
+                                id = "step-$index"
+                                if (index == current) attributes["aria-current"] = "step"
+                                td(classes = "num") { +"${index + 1}" }
+                                th {
+                                    scope = ThScope.row
+                                    span { attributes["data-user-text"] = ""; +stepTitle }
+                                    if (index == current) {
+                                        +" "
+                                        small { +"On screen" }
                                     }
-                                    td(classes = "wide") {
-                                        div { +step.title() }
-                                        step.notes()?.let {
-                                            small { +it }
+                                    notes?.takeIf { it.isNotBlank() }?.let {
+                                        +" "
+                                        small {
+                                            attributes["data-user-text"] = ""
+                                            it.lines().forEachIndexed { i, line -> if (i > 0) br(); +line }
                                         }
                                     }
                                 }
@@ -70,5 +96,6 @@ object CompoScreenRunningPage {
                 }
             }
         }
+        with(AdminScreenPage) { screenPreview() }
     }
 }

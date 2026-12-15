@@ -135,7 +135,6 @@ data class PlacesChunk(
 @Serializable
 sealed interface ResultsStep {
     fun title(): String
-    fun icon(): String
     fun notes(): String? = null
     fun getSlide(): Slide<*>
     suspend fun activate(app: AppServices) {}
@@ -148,7 +147,6 @@ sealed interface ResultsStep {
         val compoId: UUID,
     ) : ResultsStep {
         override fun title() = "Next: ${compoName.withCompoSuffix()} results"
-        override fun icon() = "square-poll-horizontal"
         override fun getSlide() = TextSlide(
             "Next: ${compoName.withCompoSuffix()} results",
             "",
@@ -163,8 +161,8 @@ sealed interface ResultsStep {
         val chunk: PlacesChunk,
     ) : ResultsStep {
         override fun title() = chunk.title
-        override fun icon() = "trophy"
-        override fun notes(): String = chunk.rows.joinToString(separator = "\n")
+        // The rows are list items of the slide's Markdown; in the organiser's list they are lines
+        override fun notes(): String = chunk.rows.joinToString(separator = "\n") { it.removePrefix("* ") }
         override fun getSlide() = TextSlide(
             chunk.title,
             chunk.rows.joinToString(separator = "\n"),
@@ -182,7 +180,6 @@ sealed interface ResultsStep {
         override fun title() = if (winnerChunk != null) "Winner of ${compoName.withCompoSuffix()}"
         else "${compoName.withCompoSuffix()} results published"
 
-        override fun icon() = "trophy"
 
         override fun getSlide() = if (winnerChunk != null) TextSlide(
             winnerChunk.title,
@@ -207,7 +204,7 @@ sealed interface ResultsStep {
         }
 
         override fun notes(): String = listOfNotNull(
-            winnerChunk?.rows?.joinToString(separator = "\n"),
+            winnerChunk?.rows?.joinToString(separator = "\n") { it.removePrefix("* ") },
             "Publishes the results and makes the compo visible.",
         ).joinToString(separator = "\n")
     }

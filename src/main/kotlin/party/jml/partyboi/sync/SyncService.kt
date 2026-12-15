@@ -33,7 +33,6 @@ import party.jml.partyboi.system.encodeToStringSafe
 import party.jml.partyboi.validation.NotEmpty
 import party.jml.partyboi.validation.ValidURI
 import party.jml.partyboi.validation.Validateable
-import java.net.URI
 import java.util.*
 import kotlin.io.path.createTempFile
 import kotlin.io.path.fileSize
@@ -318,17 +317,18 @@ class SyncService(app: AppServices) : Service(app) {
 
 @Serializable
 data class RemoteInstance(
-    @Field("Remote address", presentation = FieldPresentation.url)
-    @Serializable(with = URISerializer::class)
+    // A string, not a URI: what isn't an address is refused by its check, beside the field, instead of failing
+    // the whole form. It is stored as the same string as before.
+    @Field("Address", presentation = FieldPresentation.url)
     @NotEmpty
     @ValidURI
-    val address: URI,
-    @Field("Secret Token", presentation = FieldPresentation.secret)
+    val address: String,
+    @Field("Token", presentation = FieldPresentation.secret)
     @NotEmpty
     val apiToken: String,
 ) : Validateable<RemoteInstance> {
     companion object {
-        val EMPTY = RemoteInstance(URI(""), "")
+        val EMPTY = RemoteInstance("", "")
     }
 }
 

@@ -2,7 +2,6 @@ package party.jml.partyboi.sync
 
 import arrow.core.*
 import arrow.core.raise.either
-import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
@@ -39,7 +38,7 @@ class DbSyncService(app: AppServices) : Service(app) {
                 })
             }.bind()
 
-            Table(tableName, Clock.System.now(), data)
+            Table(tableName, app.time.now(), data)
         }
 
     suspend fun putTable(table: Table, exceptionResolver: ExceptionResolver?) =

@@ -1,6 +1,10 @@
 package party.jml
 
 import arrow.core.raise.either
+import io.ktor.client.request.*
+import io.ktor.client.request.forms.*
+import io.ktor.client.statement.*
+import io.ktor.http.*
 import it.skrape.matchers.toBe
 import kotlinx.coroutines.runBlocking
 import party.jml.partyboi.AppServices
@@ -31,7 +35,7 @@ class VotingTest : PartyboiTester {
 
         it.login()
         it.get("/vote") {
-            findFirst("article") { text.toBe("Nothing to vote at the moment.") }
+            findFirst("#nothingToVote") { text.toBe("Nothing to vote on right now.") }
         }
     }
 
@@ -49,22 +53,47 @@ class VotingTest : PartyboiTester {
             }
         }
 
-        // Test that the voting form is visible
+        // Test that the voting form is visible: the compo, its entry and the points from 1 to 5
         it.login()
         it.get("/vote") {
-            findFirst("article") {
-                text.toBe("Demo # Author – Entry 1 2 3 4 5 1. Friction – fr004: action 1 2 3 4 5")
-            }
+            findFirst("main section h2") { text.toBe("Demo") }
+            findFirst(".sheet h3") { text.toBe("1. fr004: action") }
+            findFirst(".sheet small") { text.toBe("Friction") }
+            findAll(".sheet input[type=radio]").map { it.attribute("value") }.joinToString(" ").toBe("1 2 3 4 5")
         }
 
         // Test that vote casting works
         it.buttonClick("/vote/$entryId/4")
         it.get("/vote") {
-            findFirst("article") {
-                findAll("input")
-                    .joinToString("") { elem -> if (elem.hasAttribute("checked")) "x" else "." }
-                    .toBe("...x.")
-            }
+            findAll(".sheet input[type=radio]")
+                .joinToString("") { elem -> if (elem.hasAttribute("checked")) "x" else "." }
+                .toBe("...x.")
+        }
+
+        // The page's own form: the design system's autosave sends it and wants only how it went
+        it.client.post("/vote/$entryId") {
+            header("DS-Autosave", "true")
+            setBody(FormDataContent(parameters { append("points", "2") }))
+        }.apply { assertEquals(HttpStatusCode.NoContent, status) }
+        it.get("/vote") {
+            findAll(".sheet input[type=radio]")
+                .joinToString("") { elem -> if (elem.hasAttribute("checked")) "x" else "." }
+                .toBe(".x...")
+        }
+        it.client.post("/vote/$entryId") {
+            header("DS-Autosave", "true")
+            setBody(FormDataContent(parameters { append("points", "9") }))
+        }.apply {
+            assertEquals(HttpStatusCode.BadRequest, status)
+            assertEquals("Points are from 1 to 5", bodyAsText())
+        }
+
+        // With scripts off the Save vote button posts it, and the page comes back at the entry
+        it.client.post("/vote/$entryId") {
+            setBody(FormDataContent(parameters { append("points", "5") }))
+        }.apply {
+            assertEquals(HttpStatusCode.Found, status)
+            assertEquals("/vote#entry-$entryId", headers[HttpHeaders.Location])
         }
 
         // Casting invalid points fails
@@ -94,16 +123,15 @@ class VotingTest : PartyboiTester {
 
         // Live voting is active but no entries can be voted yet
         it.get("/vote") {
-            findFirst("article") { text.toBe("Live voting for Demo compo begins soon.") }
+            findFirst("main [role=note]") { text.toBe("Live voting for Demo compo begins soon. The entries appear here as they are shown.") }
         }
         it.buttonClickFails("/vote/${entry!!.id}/3")
 
         // An entry is shown
         app!!.votes.addEntryToLiveVoting(entry)
         it.get("/vote") {
-            findFirst("article") {
-                text.toBe("Live: Demo # Author – Entry 1 2 3 4 5 1. Friction – fr004: action 1 2 3 4 5")
-            }
+            findFirst("main section h2") { text.toBe("Live: Demo") }
+            findFirst(".sheet h3") { text.toBe("1. fr004: action") }
         }
         it.buttonClick("/vote/${entry.id}/3")
     }

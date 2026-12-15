@@ -155,6 +155,6 @@ class PreviewUploadTest : PartyboiTester {
         val response = it.client.post("/admin/entries/$entryId/regenerate-preview")
         assertEquals(HttpStatusCode.OK, response.status)
         assertTrue(response.headers[HttpHeaders.Location] == null, "a failed regeneration must not redirect")
-        assertContains(response.bodyAsText(), "A preview cannot be generated from demo.dat")
+        assertContains(response.bodyAsText(), "A preview can’t be made from demo.dat")
     }
 }

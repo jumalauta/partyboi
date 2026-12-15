@@ -68,7 +68,7 @@ fun Application.configureLogoRouting(app: AppServices) {
 
         get("/site.webmanifest") {
             either {
-                val hex = app.settings.getTheme().bind().colorScheme.hex
+                val hex = app.settings.getTheme().bind().accent.solid.light
                 val instanceName = Config.get().instanceName
                 val body = Json.encodeToString(
                     WebManifest(
@@ -109,7 +109,7 @@ suspend fun loadLogo(app: AppServices): AppResult<ThemedLogo> = either {
         val svg = BuildInfo::class.java.classLoader.getResourceAsStream("assets/$LOGO_ASSET")
             ?.readBytes()?.toString(Charsets.UTF_8)
             ?: raise(NotFound("Logo not found"))
-        val hex = app.settings.getTheme().bind().colorScheme.hex
+        val hex = app.settings.getTheme().bind().accent.solid.light
         ThemedLogo(recolorSvg(svg, hex), "default|$hex|${BuildInfo.timestamp}")
     }
 }

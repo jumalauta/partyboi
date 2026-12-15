@@ -29,7 +29,6 @@ import party.jml.partyboi.system.toDate
 import party.jml.partyboi.validation.Validateable
 import java.time.format.TextStyle
 import java.util.*
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
@@ -63,7 +62,7 @@ data class ScheduleSlide(
     override fun getForm(): Form<ScheduleSlide> = Form(ScheduleSlide::class, this, true)
     override fun toJson(): String = Json.encodeToString(this)
     override fun getName(): String = date?.let { "Schedule: $it" } ?: "Schedule"
-    override fun getType(): SlideType = SlideType("calendar", "Schedule")
+    override fun getType(): SlideType = SlideType("calendar", "Schedule slide")
 
     companion object {
         val SplitDateAt: LocalTime = LocalTime(6, 0)
@@ -89,6 +88,6 @@ data class ScheduleSlide(
         }
 
         suspend fun firstRelevantDay(app: AppServices, tz: TimeZone): LocalDate? =
-            eventDates(app).getOrNull()?.let { relevantDays(it, Clock.System.now(), tz).firstOrNull() }
+            eventDates(app).getOrNull()?.let { relevantDays(it, app.time.now(), tz).firstOrNull() }
     }
 }

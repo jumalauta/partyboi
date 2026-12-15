@@ -14,7 +14,6 @@ import party.jml.partyboi.schedule.EventRepository
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.system.TimeService
 import java.util.*
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -187,14 +186,14 @@ fun getExampleSlides() = listOf(
         "Timer",
         TimerSlide(
             message = "Voting for **Combined Demo** closes soon!",
-            endsAtEpochMs = Clock.System.now().plus(5.minutes).toEpochMilliseconds(),
+            endsAtEpochMs = TimeService.now().plus(5.minutes).toEpochMilliseconds(),
         )
     ),
     ExampleSlide(
         "Timer at zero",
         TimerSlide(
             message = "Voting for **Combined Demo** has closed.",
-            endsAtEpochMs = Clock.System.now().toEpochMilliseconds(),
+            endsAtEpochMs = TimeService.now().toEpochMilliseconds(),
             finished = true,
         )
     ),

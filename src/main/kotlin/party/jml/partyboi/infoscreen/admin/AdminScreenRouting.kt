@@ -1,6 +1,5 @@
 package party.jml.partyboi.infoscreen.admin
 
-import arrow.core.left
 import arrow.core.raise.either
 import arrow.core.right
 import io.ktor.server.application.*
@@ -8,7 +7,6 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import party.jml.partyboi.AppServices
-import party.jml.partyboi.auth.adminApiRouting
 import party.jml.partyboi.auth.adminRouting
 import party.jml.partyboi.auth.userSession
 import party.jml.partyboi.data.*
@@ -19,42 +17,42 @@ import party.jml.partyboi.form.multipartSizeLimit
 import party.jml.partyboi.infoscreen.NewSlideSet
 import party.jml.partyboi.infoscreen.SlideSetRow
 import party.jml.partyboi.infoscreen.slides.ImageSlide
+import party.jml.partyboi.messages.MessageType
 import party.jml.partyboi.infoscreen.slides.QrCodeSlide
 import party.jml.partyboi.infoscreen.slides.Slide
 import party.jml.partyboi.infoscreen.slides.TextSlide
-import party.jml.partyboi.schedule.admin.ValueUpdate
 import party.jml.partyboi.system.AppResult
-import party.jml.partyboi.templates.Page
+import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.templates.Redirection
 import party.jml.partyboi.templates.Renderable
+import party.jml.partyboi.templates.reorder
+import party.jml.partyboi.templates.reorderedId
 import party.jml.partyboi.templates.respondEither
+import party.jml.partyboi.templates.respondToForm
 import party.jml.partyboi.validation.Validateable
 import java.util.*
 
 fun Application.configureAdminScreenRouting(app: AppServices) {
-    suspend fun renderAdHocEdit(form: Form<*>? = null): AppResult<Page> = either {
+    suspend fun slideSetRow(id: String): AppResult<SlideSetRow> = either {
+        app.screen.getSlideSets().bind().find { it.id == id } ?: raise(NotFound())
+    }
+
+    suspend fun renderAdHocEdit(form: Form<*>? = null): AppResult<DsPage> = either {
         AdminScreenPage.renderAdHocForm(
-            form = form ?: (app.screen.getAddHoc().bind()?.getSlide()?.getForm()
+            form ?: (app.screen.getAddHoc().bind()?.getSlide()?.getForm()
                 ?: Form(TextSlide::class, TextSlide.Empty, true)),
-            slideSets = app.screen.getSlideSets().bind(),
         )
     }
 
-    suspend fun renderCompoRunners(): AppResult<Page> = either {
-        val compos = app.compos.getAllCompos().bind()
-        val slideSets = app.screen.getSlideSets().bind()
-        AdminScreenPage.renderCompoRunnerPage(compos, slideSets)
-    }
-
     suspend fun renderSlideSetPage(slideSetName: AppResult<String>) = either {
-        val slides = app.screen.getSlideSet(slideSetName.bind()).bind()
+        val set = slideSetRow(slideSetName.bind()).bind()
+        val slides = app.screen.getSlideSet(set.id).bind()
         val (state, isRunning) = app.screen.currentState()
-        AdminScreenPage.renderSlideSetForms(
-            slideSet = slideSetName.bind(),
+        AdminScreenPage.renderSlideSet(
+            set = set,
             screenState = state,
             isRunning = isRunning,
             slides = slides.map(SlideEditData.fromRow),
-            slideSets = app.screen.getSlideSets().bind(),
         )
     }
 
@@ -65,12 +63,11 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
     ) = either {
         val slide = app.screen.getSlide(slideId.bind()).bind()
         AdminScreenPage.renderSlideForm(
-            slideSet = slideSetName.bind(),
+            set = slideSetRow(slideSetName.bind()).bind(),
             slide = SlideEditData.fromRow(slide),
             triggers = app.triggers.getTriggersForSignal(slide.whenShown()).bind(),
             assetImages = app.assets.getList(FileDesc.IMAGE),
             errors = errors,
-            slideSets = app.screen.getSlideSets().bind(),
         )
     }
 
@@ -82,12 +79,7 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
         template: Slide<*>,
         errors: AppError? = null,
     ) = either {
-        AdminScreenPage.renderNewSlideForm(
-            slideSet = slideSetName.bind(),
-            slide = template,
-            errors = errors,
-            slideSets = app.screen.getSlideSets().bind(),
-        )
+        AdminScreenPage.renderNewSlideForm(slideSetRow(slideSetName.bind()).bind(), template, errors)
     }
 
     // Render the image-slides picker: every image asset not already used by an
@@ -96,23 +88,16 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
         slideSetName: AppResult<String>,
         uploadError: String? = null,
     ) = either {
-        val slideSet = slideSetName.bind()
-        val usedImages = app.screen.getSlideSet(slideSet).bind()
+        val set = slideSetRow(slideSetName.bind()).bind()
+        val usedImages = app.screen.getSlideSet(set.id).bind()
             .mapNotNull { (it.getSlide() as? ImageSlide)?.assetImage }
             .toSet()
         val availableImages = app.assets.getList(FileDesc.IMAGE)
             .filterNot { it.fullName in usedImages }
-        AdminScreenPage.renderImageSlidesPicker(
-            slideSet = slideSet,
-            availableImages = availableImages,
-            uploadError = uploadError,
-            slideSets = app.screen.getSlideSets().bind(),
-        )
+        AdminScreenPage.renderImageSlidesPicker(set, availableImages, uploadError)
     }
 
     adminRouting {
-        fun redirectionToSet(name: String) = Redirection("/admin/screen/$name")
-
         get("/admin/screen") {
             call.respondRedirect("/admin/screen/${SlideSetRow.DEFAULT}")
         }
@@ -123,13 +108,13 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
 
         post("/admin/screen/adhoc") {
             call.processForm<TextSlide>(
-                { app.screen.addAdHoc(it).map { redirectionToSet("adhoc") }.bind() },
+                { app.screen.addAdHoc(it).map { Redirection("/admin/screen/adhoc") }.bind() },
                 { renderAdHocEdit(it).bind() }
             )
         }
 
         get("/admin/screen/compos") {
-            call.respondEither { renderCompoRunners().bind() }
+            call.respondEither { AdminScreenPage.renderCompoRunnerPage(app.compos.getAllCompos().bind()) }
         }
 
         // New-slideset form: registered before the {slideSet} catch-all so Ktor's
@@ -137,10 +122,7 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
         // future migration introduces a slide set called "new".
         get("/admin/screen/new") {
             call.respondEither {
-                AdminScreenPage.renderNewSlideSetForm(
-                    form = Form(NewSlideSet::class, NewSlideSet.Empty, initial = true),
-                    slideSets = app.screen.getSlideSets().bind(),
-                )
+                AdminScreenPage.renderNewSlideSetForm(Form(NewSlideSet::class, NewSlideSet.Empty, initial = true))
             }
         }
 
@@ -150,12 +132,7 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
                     val id = app.screen.createSlideSet(data.name).bind()
                     Redirection("/admin/screen/$id")
                 },
-                { form ->
-                    AdminScreenPage.renderNewSlideSetForm(
-                        form = form,
-                        slideSets = app.screen.getSlideSets().bind(),
-                    )
-                }
+                { form -> AdminScreenPage.renderNewSlideSetForm(form) }
             )
         }
 
@@ -165,7 +142,7 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
             }
         }
 
-        // Create flow for text and QR-code slides: the dropdown links here, the form
+        // Create flow for text and QR-code slides: the menu links here, the form
         // is rendered with an empty template, and only the POST persists the slide.
         get("/admin/screen/{slideSet}/new/textslide") {
             call.respondEither {
@@ -187,10 +164,8 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
             call.createSlide<QrCodeSlide>(app) { s, e -> renderNewSlideEdit(s, QrCodeSlide.Empty, e) }
         }
 
-        // Image-slides picker: one page, many slides at once. The GET renders the
-        // unused-images list plus an upload form; the main POST creates one visible
-        // ImageSlide per checked asset; the upload sub-route writes new asset files
-        // (mirroring AdminAssetsRouting.kt) and redirects back to the picker.
+        // Create flow for image slides: a picker for many at once. Each picked asset becomes
+        // its own ImageSlide.
         get("/admin/screen/{slideSet}/new/imageslide") {
             call.respondEither {
                 renderImageSlidesPicker(call.parameterString("slideSet")).bind()
@@ -198,13 +173,17 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
         }
 
         post("/admin/screen/{slideSet}/new/imageslide") {
-            val slideSetName = call.parameterString("slideSet").getOrNull() ?: return@post
+            val slideSetName = call.parameters["slideSet"].orEmpty()
             val params = call.receiveParameters()
-            val picks = (params.getAll("assetImage") ?: emptyList()).filter { it.isNotBlank() }
-            picks.forEach { assetImage ->
-                app.screen.addSlide(slideSetName, ImageSlide(assetImage), makeVisible = true)
+            val result = either {
+                val set = slideSetRow(slideSetName).bind()
+                val picks = (params.getAll("assetImage") ?: emptyList()).filter { it.isNotBlank() }
+                if (picks.isEmpty()) raise(Notice("Select an image first"))
+                picks.forEach { app.screen.addSlide(set.id, ImageSlide(it), makeVisible = true).bind() }
+                if (picks.size == 1) "1 image slide added" else "${picks.size} image slides added"
             }
-            call.respondRedirect("/admin/screen/$slideSetName")
+            val back = if (result.isRight()) "/admin/screen/$slideSetName" else "/admin/screen/$slideSetName/new/imageslide"
+            call.respondToForm(app, result, back, refused = "Not added")
         }
 
         post("/admin/screen/{slideSet}/new/imageslide/upload") {
@@ -213,7 +192,7 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
                 call.receiveMultipart(formFieldLimit = multipartSizeLimit(app.config.maxFileUploadSize)).collect()
             } catch (e: Exception) {
                 call.respondEither {
-                    renderImageSlidesPicker(slideSetName.right(), uploadError = e.message ?: "Upload failed").bind()
+                    renderImageSlidesPicker(slideSetName.right(), uploadError = "The upload stopped: ${e.message}").bind()
                 }
                 return@post
             }
@@ -221,7 +200,7 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
 
             if (uploadedFiles.isEmpty()) {
                 call.respondEither {
-                    renderImageSlidesPicker(slideSetName.right(), uploadError = "No files selected").bind()
+                    renderImageSlidesPicker(slideSetName.right(), uploadError = "Choose the images to upload").bind()
                 }
                 return@post
             }
@@ -232,7 +211,7 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
 
             if (errors.isNotEmpty()) {
                 call.respondEither {
-                    renderImageSlidesPicker(slideSetName.right(), uploadError = errors.joinToString("; ")).bind()
+                    renderImageSlidesPicker(slideSetName.right(), uploadError = errors.joinToString(". ")).bind()
                 }
             } else {
                 call.respondRedirect("/admin/screen/$slideSetName/new/imageslide")
@@ -259,112 +238,124 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
         post("/admin/screen/{slideSet}/{slideId}/imageslide") {
             call.updateSlide<ImageSlide>(app) { s, i, e -> renderSlideEdit(s, i, e) }
         }
-    }
 
-    adminApiRouting {
+        // Auto run, and showing one slide: forms that return to the set
         post("/admin/screen/{slideSet}/start") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val slideSetName = call.parameterString("slideSet").bind()
+            val slideSetName = call.parameters["slideSet"].orEmpty()
+            val result = either {
+                val slides = app.screen.getSlideSet(slideSetRow(slideSetName).bind().id).bind()
+                if (slides.none { it.visible }) raise(Notice("Tick Shown on a slide first"))
                 app.screen.startSlideSet(slideSetName).bind()
+                "Auto run started"
             }
+            call.respondToForm(app, result, "/admin/screen/$slideSetName", refused = "Not started")
         }
 
         post("/admin/screen/{slideSet}/stop") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                app.screen.stopSlideSet()
-            }
+            app.screen.stopSlideSet()
+            call.respondToForm(app, "Auto run paused".right(), "/admin/screen/${call.parameters["slideSet"].orEmpty()}")
         }
 
         post("/admin/screen/{slideSet}/next") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val slideSetName = call.parameterString("slideSet").bind()
+            val slideSetName = call.parameters["slideSet"].orEmpty()
+            val result = either {
                 app.screen.showNextSlideFromSet(slideSetName).bind()
+                "Next slide on screen"
             }
+            call.respondToForm(app, result, "/admin/screen/$slideSetName", refused = "Not shown")
         }
 
         post("/admin/screen/{slideSet}/{slideId}/show") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val slideId = call.parameterUUID("slideId").bind()
-                app.screen.showStoredSlide(slideId).bind()
+            val slideSetName = call.parameters["slideSet"].orEmpty()
+            val result = either {
+                val slide = app.screen.getSlide(call.parameterUUID("slideId").bind()).bind()
+                app.screen.showStoredSlide(slide.id).bind()
+                "${SlideEditData.fromRow(slide).getName()} on screen"
+            }
+            call.respondToForm(app, result, "/admin/screen/$slideSetName", refused = "Not shown")
+        }
+
+        // A slide's tick boxes, saved as they change
+        post("/admin/screen/slides/{id}/state") {
+            val params = call.receiveParameters()
+            var back = "/admin/screen"
+            val result = either {
+                val slide = app.screen.getSlide(call.parameterUUID("id").bind()).bind()
+                back = "/admin/screen/${slide.slideSet}#slide-${slide.id}"
+                app.screen.setVisible(slide.id, params["visible"] != null).bind()
+                app.screen.showOnInfo(slide.id, params["showOnInfo"] != null).bind()
+                "${SlideEditData.fromRow(slide).getName()} saved"
+            }
+            call.respondToForm(app, result, back)
+        }
+
+        post("/admin/screen/{slideSet}/run-order") {
+            val slideSetName = call.parameters["slideSet"].orEmpty()
+            val params = call.receiveParameters()
+            val result = either {
+                val slides = app.screen.getSlideSet(slideSetRow(slideSetName).bind().id).bind()
+                val (order, moved) = reorder(params, slides.map { it.id }).bind()
+                order.forEachIndexed { index, slideId -> app.screen.setRunOrder(slideId, index).bind() }
+                moved?.let { (slideId, words) ->
+                    "${SlideEditData.fromRow(slides.first { it.id == slideId }).getName()} moved $words"
+                } ?: "Running order saved"
+            }
+            val anchor = reorderedId(params)?.let { "#slide-$it" }.orEmpty()
+            call.respondToForm(app, result, "/admin/screen/$slideSetName$anchor", refused = "Not moved")
+        }
+
+        // Deleting a slide without the script: the dialog's question as a page of its own, then the form it holds
+        get("/admin/screen/slides/{id}/delete") {
+            call.respondEither {
+                val slide = app.screen.getSlide(call.parameterUUID("id").bind()).bind()
+                AdminScreenPage.renderDeleteSlide(SlideEditData.fromRow(slide))
             }
         }
 
-        put("/admin/screen/{id}/setVisible/{state}") {
-            call.switchApiUuid { id, visible -> app.screen.setVisible(id, visible) }
+        post("/admin/screen/slides/{id}/delete") {
+            var back = "/admin/screen"
+            val result = either {
+                val slide = app.screen.getSlide(call.parameterUUID("id").bind()).bind()
+                back = "/admin/screen/${slide.slideSet}"
+                if (slide.readOnly) raise(Notice("This slide is made from the party’s own data"))
+                app.screen.delete(slide.id).bind()
+                "${SlideEditData.fromRow(slide).getName()} deleted"
+            }
+            call.respondToForm(app, result, back, refused = "Not deleted")
         }
 
-        put("/admin/screen/{id}/showOnInfo/{state}") {
-            call.switchApiUuid { id, show -> app.screen.showOnInfo(id, show) }
-        }
-
-        post("/admin/screen/{slideSet}/runOrder") {
-            val newOrder = call.receive<List<String>>()
-            call.apiRespond {
-                call.parameterString("slideSet").bind()
-                call.userSession(app).bind()
-                newOrder
-                    .mapIndexed { index, slideId -> app.screen.setRunOrder(UUID.fromString(slideId), index) }
-                    .bindAll()
+        get("/admin/screen/slideset/{id}/delete") {
+            call.respondEither {
+                val set = slideSetRow(call.parameterString("id").bind()).bind()
+                AdminScreenPage.renderDeleteSet(set, app.screen.getSlideSet(set.id).bind().size)
             }
         }
 
-        post("/admin/screen/{slideSet}/presentation/start") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val slideSetName = call.parameterString("slideSet").bind()
-                val slideSet = app.screen.getSlideSet(slideSetName).bind()
-                if (slideSet.isNotEmpty()) {
-                    app.screen.stopSlideSet()
-                    app.screen.showStoredSlide(slideSet.first().id).bind()
-                }
+        post("/admin/screen/slideset/{id}/delete") {
+            val id = call.parameters["id"].orEmpty()
+            val result = either {
+                val set = slideSetRow(id).bind()
+                app.screen.deleteSlideSet(set.id).bind()
+                "${set.name} deleted"
             }
+            val back = if (result.isRight()) "/admin/screen/${SlideSetRow.DEFAULT}" else "/admin/screen/$id"
+            call.respondToForm(app, result, back, refused = "Not deleted")
         }
 
-        post("/admin/screen/{slideSet}/presentation/next") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val slideSetName = call.parameterString("slideSet").bind()
-                val (state) = app.screen.currentState()
-                if (state.slideSet == slideSetName) {
-                    app.screen.stopSlideSet()
-                    app.screen.showNext()
-                }
-            }
-        }
-
-        // Inline editing of the image slide throttle: the number input on the slide set
-        // page PUTs its single value; an empty value means "no limit".
-        put("/admin/screen/slideset/{id}/maxImageSlides") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val id = call.parameterString("id").bind()
-                val raw = call.receive<ValueUpdate>().value.trim()
+        // How many image slides a round of auto run shows: empty is all of them
+        post("/admin/screen/slideset/{id}/images") {
+            val id = call.parameters["id"].orEmpty()
+            val raw = call.receiveParameters()["maxImageSlides"].orEmpty().trim()
+            val result = either {
+                val set = slideSetRow(id).bind()
                 val value = if (raw.isEmpty()) null else {
                     raw.toIntOrNull()?.takeIf { it >= 0 }
-                        ?: InvalidInput("Image slide count must be a non-negative number").left().bind<Int>()
+                        ?: raise(Notice("Write a whole number, or leave it empty to show them all"))
                 }
-                app.screen.setMaxImageSlides(id, value).bind()
+                app.screen.setMaxImageSlides(set.id, value).bind()
+                "Images per round saved"
             }
-        }
-
-        delete("/admin/screen/slideset/{id}") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val id = call.parameterString("id").bind()
-                app.screen.deleteSlideSet(id).bind()
-            }
-        }
-
-        delete("/admin/screen/{slideId}") {
-            call.apiRespond {
-                call.userSession(app).bind()
-                val slideId = call.parameterUUID("slideId").bind()
-                app.screen.delete(slideId).bind()
-            }
+            call.respondToForm(app, result, "/admin/screen/$id")
         }
     }
 }
@@ -382,6 +373,7 @@ suspend inline fun <reified T> ApplicationCall.createSlide(
         { slide ->
             val slideSetName = parameterString("slideSet").bind()
             app.screen.addSlide(slideSetName, slide, makeVisible = true).bind()
+            userSession(app).getOrNull()?.let { app.messages.sendMessage(it.id, MessageType.SUCCESS, "${slide.getName().ifBlank { "Slide" }} added") }
             Redirection("/admin/screen/$slideSetName")
         },
         { form ->
@@ -401,6 +393,7 @@ suspend inline fun <reified T> ApplicationCall.updateSlide(
             val id = parameterUUID("slideId").bind()
             val slideSetName = parameterString("slideSet").bind()
             app.screen.update(id, slide).bind()
+            userSession(app).getOrNull()?.let { app.messages.sendMessage(it.id, MessageType.SUCCESS, "${slide.getName().ifBlank { "Slide" }} saved") }
             Redirection("/admin/screen/$slideSetName")
         },
         { form ->

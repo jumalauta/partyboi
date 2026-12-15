@@ -1,5 +1,6 @@
 package party.jml.partyboi.auth
 
+import party.jml.partyboi.validation.MinLength
 import arrow.core.Either
 import arrow.core.Option
 import arrow.core.raise.either
@@ -52,7 +53,7 @@ class UserService(private val app: AppServices) : Logging() {
         userRepository.updateUser(userId, user)
             .mapLeft {
                 if (it.message.contains("duplicate key value")) {
-                    ValidationError("email", "That email is already registered", user.email)
+                    ValidationError("email", "An account with that email address already exists. Use another address.", user.email)
                 } else it
             }
             .bind()
@@ -261,6 +262,7 @@ data class NewPasswordForm(
         label = "Password",
         presentation = FieldPresentation.secret
     )
+    @MinLength(8) // as at registration
     val password: String,
 
     @Field(
@@ -270,7 +272,7 @@ data class NewPasswordForm(
     val password2: String,
 ) : Validateable<NewPasswordForm> {
     override fun validationErrors(): List<Option<ValidationError.Message>> = listOf(
-        expectEqual("password2", password2, password),
+        expectEqual("password2", password2, password, "Enter the same password again"),
     )
 
     companion object {

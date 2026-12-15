@@ -24,7 +24,7 @@ import party.jml.partyboi.settings.AdminSettingsPage
 import party.jml.partyboi.settings.GeneralSettings
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.system.encodeToStringSafe
-import party.jml.partyboi.templates.Page
+import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.templates.Renderable
 import party.jml.partyboi.templates.respondEither
 import party.jml.partyboi.validation.Validateable
@@ -45,7 +45,7 @@ class TemplateDownload(private val json: String, private val filename: String) :
 // Shared import pipeline, used by both the admin settings routes here and the
 // wizard's import step — only the confirm/continue URLs and error pages differ.
 
-suspend fun Raise<AppError>.renderTemplateSelection(app: AppServices, json: String, confirmUrl: String): Page {
+suspend fun Raise<AppError>.renderTemplateSelection(app: AppServices, json: String, confirmUrl: String): DsPage {
     val template = parsePartyTemplate(json).bind()
     return PartyTemplatePages.renderImportSelectionPage(
         preview = app.partyTemplates.analyze(template).bind(),
@@ -87,7 +87,7 @@ fun decodePayload(payload: String): AppResult<String> =
     }
 
 fun Application.configurePartyTemplateRouting(app: AppServices) {
-    suspend fun renderExportPage(): AppResult<Page> = either {
+    suspend fun renderExportPage(): AppResult<DsPage> = either {
         PartyTemplatePages.renderExportPage(
             generalRules = app.compos.generalRules.get().bind().rules,
             partyDays = app.settings.partyDays.get().bind(),
@@ -99,9 +99,9 @@ fun Application.configurePartyTemplateRouting(app: AppServices) {
         )
     }
 
-    suspend fun renderSettingsPage(uploadForm: Form<TemplateUpload>): AppResult<Page> = either {
+    suspend fun renderSettingsPage(uploadForm: Form<TemplateUpload>): AppResult<DsPage> = either {
         AdminSettingsPage.render(
-            settings = Form(GeneralSettings::class, app.settings.getGeneralSettings().bind(), initial = false),
+            settings = Form(GeneralSettings::class, app.settings.getGeneralSettings().bind(), initial = true),
             templateUpload = uploadForm,
         )
     }

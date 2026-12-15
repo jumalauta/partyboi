@@ -7,8 +7,14 @@ import org.intellij.markdown.parser.MarkdownParser
 import org.jsoup.Jsoup
 import org.jsoup.safety.Safelist
 
-fun FlowContent.markdown(source: String) {
-    div {
+/**
+ * Markdown as HTML. On a design system page pass classes = "prose": running text at the prose size and measure. It is
+ * always someone's own writing, the organisers' or an entrant's, so it is marked data-user-text: the visual tests'
+ * copy check leaves it as written.
+ */
+fun FlowContent.markdown(source: String, classes: String? = null) {
+    div(classes = classes) {
+        attributes["data-user-text"] = ""
         unsafe {
             val fixedSource = source.replace("\r\n", "\n").trim()
             val flavour = CommonMarkFlavourDescriptor()
