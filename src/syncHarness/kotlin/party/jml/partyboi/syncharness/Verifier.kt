@@ -101,30 +101,26 @@ class Verifier(
 
     private data class LogRow(val status: String, val description: String, val errorText: String?)
 
+    /**
+     * The sync page's log is a table under the heading "Log": each row's header is the step, with its error as
+     * small text under it, and the next cell its state (Running, Done or Failed). The states are read as the
+     * harness names them: OK, Error and Running.
+     */
     private suspend fun parseSyncLog(): List<LogRow> {
         val html = remote.getHtml("/sync")
         val doc = Jsoup.parse(html)
-        val rows = doc.select("tr[class^=sync-status-]")
-        val out = mutableListOf<LogRow>()
-        var lastStatus = ""
-        var lastDescription = ""
-        for (row in rows) {
-            val cls = row.attr("class")
-            val cells = row.select("td")
-            if (cls.contains("sync-status-error") && cells.size == 1) {
-                // Continuation row carrying the error message body.
-                if (out.isNotEmpty()) {
-                    val prev = out.removeAt(out.size - 1)
-                    out += prev.copy(errorText = cells[0].text().trim())
-                }
-                continue
+        return doc.select("section[aria-labelledby=log-title] tbody tr").mapNotNull { row ->
+            val step = row.selectFirst("th") ?: return@mapNotNull null
+            val error = step.selectFirst("small")?.text()?.trim()
+            val description = step.ownText().trim()
+            val status = when (row.selectFirst("td")?.text()?.trim()) {
+                "Done" -> "OK"
+                "Failed" -> "Error"
+                "Running" -> "Running"
+                else -> return@mapNotNull null
             }
-            if (cells.size < 2) continue
-            lastStatus = cells[0].text().trim()
-            lastDescription = cells[1].text().trim()
-            out += LogRow(lastStatus, lastDescription, null)
+            LogRow(status, description, error)
         }
-        return out
     }
 
     /**
