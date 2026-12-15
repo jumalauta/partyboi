@@ -21,14 +21,10 @@ class LoginTest : PartyboiTester {
     @Test
     fun testFrontPage() = test {
         it.get("/", HttpStatusCode.OK) {
-            findFirst("main header") {
-                li {
-                    findFirst { text.toBe("Partyboi (test)") }
-                    findSecond { text.toBe("Login") }
-                    findThird { text.toBe("Register") }
-                }
-            }
-            findAll(".page-nav li") { text.toBe("Info Compos Results") }
+            findFirst("body > header > a") { text.toBe("Partyboi (test)") }
+            findFirst("body > header > div > a") { text.toBe("Log in") }
+            findSecond("body > header > div > a") { text.toBe("Register") }
+            findFirst("nav[aria-label=Main]") { text.toBe("Info Compos Results") }
         }
     }
 
@@ -219,11 +215,9 @@ class LoginTest : PartyboiTester {
 
         // Verificate email
         it.get(verificationLink) {
-            findFirst(".snackbars li span") {
-                text.toBe("Your email has been verified.")
-            }
-            findSecond(".snackbars li span") {
-                text.toBe("You have been granted rights to vote.")
+            // Two results of one action are one message in the status line
+            findFirst("[data-ds-status] [role=status]") {
+                text.toBe("Your email has been verified. You have been granted rights to vote.")
             }
             findFirst("a[href='/vote']") {
                 text.toBe("Voting")

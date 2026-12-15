@@ -1,16 +1,19 @@
 package party.jml
 
 import arrow.core.raise.either
+import io.ktor.client.request.get
 import it.skrape.matchers.toBe
 import it.skrape.matchers.toBePresent
 import party.jml.partyboi.auth.UserCredentials
 import party.jml.partyboi.settings.AutomaticVoteKeys
 import party.jml.partyboi.settings.VoteSettings
+import party.jml.partyboi.voting.VOTE_KEY_UNKNOWN
 import party.jml.partyboi.voting.VoteKeyForm
 import party.jml.partyboi.voting.VoteKeyRow
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 
 class VoteKeyTest : PartyboiTester {
@@ -33,22 +36,22 @@ class VoteKeyTest : PartyboiTester {
         // Show vote key registartion for logged-in user
         it.login("user")
         it.get("/vote/register") {
-            findFirst("form header") { text.toBe("Register vote key") }
+            findFirst("h1") { text.toBe("Register vote key") }
         }
 
         // Registration with too short key fails
         it.post("/vote/register", VoteKeyForm("hunter2")) {
-            findFirst(".error") { text.toBe("Vote key needs at least 8 characters") }
+            findFirst("[data-ds-error-summary] li") { text.toBe("Vote key needs at least 8 characters") }
         }
 
         // Registration with too long key fails
         it.post("/vote/register", VoteKeyForm("don't you know who i am")) {
-            findFirst(".error") { text.toBe("Vote key can have at most 8 characters") }
+            findFirst("[data-ds-error-summary] li") { text.toBe("Vote key can have at most 8 characters") }
         }
 
         // Registration with invalid key fails
         it.post("/vote/register", VoteKeyForm("--------")) {
-            findFirst(".error") { text.toBe("The code is invalid or already used") }
+            findFirst("[data-ds-error-summary] li") { text.toBe(VOTE_KEY_UNKNOWN) }
         }
 
         // Registration with correct key works
@@ -56,15 +59,17 @@ class VoteKeyTest : PartyboiTester {
             it.redirectsTo("/vote")
         }
 
-        // Registration again fails
+        // Someone who can vote already is sent to the voting page, by the form and by the page
         it.post("/vote/register", VoteKeyForm(voteKey.key.id!!)) {
-            findFirst(".error") { text.toBe("You already have voting rights.") }
+            it.redirectsTo("/vote")
         }
+        // (The client follows a GET's redirect)
+        assertEquals("/vote", it.client.get("/vote/register").call.request.url.encodedPath)
 
         // Registration by another user with the same key again fails
         it.login("otherUser")
         it.post("/vote/register", VoteKeyForm(voteKey.key.id!!)) {
-            findFirst(".error") { text.toBe("The code is invalid or already used") }
+            findFirst("[data-ds-error-summary] li") { text.toBe(VOTE_KEY_UNKNOWN) }
         }
     }
 
@@ -114,7 +119,7 @@ class VoteKeyTest : PartyboiTester {
             findFirst("a[href='/vote']") {
                 text.toBe("Voting")
             }
-            findFirst(".snackbars li span") {
+            findFirst("[data-ds-status] [role=status]") {
                 text.toBe("You have been granted rights to vote.")
             }
         }

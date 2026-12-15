@@ -286,7 +286,7 @@ data class Event(
     fun formatTime(timeZone: TimeZone): String =
         listOfNotNull(startTime, endTime)
             .map { it.toLocalDateTime(timeZone) }
-            .joinToString("-") {
+            .joinToString("–") { // an en dash in a range
                 it.displayTime()
             }
 

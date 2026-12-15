@@ -18,7 +18,7 @@ class CompoPageTest : PartyboiTester {
         it.get("/compos") {
             relaxed = true
             this.findAll("#generalRules").toBeEmpty
-            this.findFirst("#noCompos") { text.toBe("Compos have not been published.") }
+            this.findFirst("#noCompos") { text.toBe("No compos are published yet.") }
         }
     }
 
@@ -35,14 +35,14 @@ class CompoPageTest : PartyboiTester {
         it.get("/compos") {
             relaxed = true
             findFirst("#generalRules") { text.toBe("General rules Make no harm.") }
-            findFirst("article.compo") {
-                findFirst("header") { text.toBe("Demo") }
-                findFirst("div") { text.toBe("Make a demo about it") }
-                findFirst(".submitEntry") { text.toBe("Submit an entry") }
-                findFirst(".vote").isNotPresent
-                findFirst(".results").isNotPresent
+            findFirst("section[id^=compo-row-]") {
+                findFirst("h2") { text.toBe("Demo") }
+                findFirst(".prose") { text.toBe("Make a demo about it") }
+                findFirst("a[href^='/entries/submit/']") { text.toBe("Submit an entry") }
+                findFirst("a[href='/vote']").isNotPresent
+                findFirst("a[href^='/results']").isNotPresent
             }
-            findSecond("article.compo").isNotPresent
+            findSecond("section[id^=compo-row-]").isNotPresent
         }
     }
 
@@ -58,7 +58,7 @@ class CompoPageTest : PartyboiTester {
 
         it.get("/compos") {
             relaxed = true
-            findFirst("article.compo .submitEntry").isNotPresent
+            findFirst("section[id^=compo-row-] a[href^='/entries/submit/']").isNotPresent
         }
     }
 
@@ -74,7 +74,7 @@ class CompoPageTest : PartyboiTester {
         }
 
         it.get("/compos") {
-            findFirst("article.compo .vote") { text.toBe("Vote") }
+            findFirst("section[id^=compo-row-] a[href='/vote']") { text.toBe("Vote") }
         }
     }
 
@@ -90,7 +90,7 @@ class CompoPageTest : PartyboiTester {
         }
 
         it.get("/compos") {
-            findFirst("article.compo .results") { text.toBe("Results") }
+            findFirst("section[id^=compo-row-] a[href^='/results']") { text.toBe("Results") }
         }
     }
 

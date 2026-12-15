@@ -105,7 +105,7 @@ data class DsPage(
                     tabIndex = "-1"
                     children()
                 }
-                statusRegion(messages.firstOrNull())
+                statusRegion(messages)
             }
         }
     }
@@ -186,14 +186,18 @@ private fun FlowContent.accountMenu(user: User) {
 }
 
 /**
- * The page's one live region and status line, present from page load (the design system's "Status region"). A
- * message the server queued for this user, such as one after a redirect, is in it from the start.
+ * The page's one live region and status line, present from page load (the design system's "Status region"). The
+ * messages the server queued for this user, such as after a redirect, are in it from the start. The line holds one
+ * message, so several results of one action are said as one: "Your email has been verified. You have been granted
+ * rights to vote." An error goes to the alert and leads the tone.
  */
-private fun FlowContent.statusRegion(message: Message?) {
+private fun FlowContent.statusRegion(messages: List<Message>) {
+    val (errors, others) = messages.partition { it.type == MessageType.ERROR }
+    val lead = errors.firstOrNull() ?: others.firstOrNull()
     div {
         div {
             attributes["data-ds-status"] = ""
-            message?.let { attributes["data-tone"] = it.type.tone }
+            lead?.let { attributes["data-tone"] = it.type.tone }
             listOf("info" to "info-circle", "success" to "circle-check", "warning" to "alert-triangle", "danger" to "alert-circle")
                 .forEach { (tone, icon) ->
                     svg(classes = "icon") {
@@ -204,11 +208,11 @@ private fun FlowContent.statusRegion(message: Message?) {
                 }
             p {
                 role = "status"
-                if (message != null && message.type != MessageType.ERROR) +message.text
+                if (errors.isEmpty() && others.isNotEmpty()) +others.joinToString(" ") { it.text }
             }
             p {
                 role = "alert"
-                if (message != null && message.type == MessageType.ERROR) +message.text
+                if (errors.isNotEmpty()) +(errors + others).joinToString(" ") { it.text }
             }
         }
     }

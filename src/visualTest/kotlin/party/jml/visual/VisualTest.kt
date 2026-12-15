@@ -138,11 +138,10 @@ class VisualTest {
         /**
          * What the audit leaves alone, each with its reason. The audit cannot tell whose text it reads: a straight quote
          * in an entry's title is the entrant's, the dash between author and title is the app's. A page that moves marks
-         * the elements that hold only user text with data-user-text; the old pages' Markdown is named by its place.
+         * the elements that hold only user text with data-user-text, as the Markdown helper does everywhere.
          */
         private val ALLOW = """[
-            { check: "copy", selector: "[data-user-text], [data-user-text] *", reason: "the user's or the organisers' own text, marked by the page: an entry's title, author and message, a slide's title" },
-            { check: "copy", selector: "#generalRules > div, article.compo > div, .two-columns-left > article > :is(header, div, p)", reason: "the organisers' own text as they wrote it: general rules, compo rules and info slides on the old pages, which do not mark it" },
+            { check: "copy", selector: "[data-user-text], [data-user-text] *", reason: "the user's or the organisers' own text, marked by the page: an entry's title, author and message, a slide's title, a compo's name and rules, an event's name, the general rules" },
             { check: "copy", selector: ".entry-info", reason: "an entrant's message about their entry, on the old voting and results pages, which do not mark it" },
             { selector: ".screen-preview-container", reason: "a preview of the info screen, which has its own look outside the design system" }
         ]"""

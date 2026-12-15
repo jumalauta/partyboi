@@ -1,6 +1,7 @@
 package party.jml.partyboi.voting
 
 import io.ktor.server.application.*
+import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
 import party.jml.partyboi.AppServices
@@ -31,8 +32,13 @@ fun Application.configureVotingRouting(app: AppServices) {
 
     userRouting {
         get("/vote/register") {
+            // Someone who can vote already has nothing to register: the voting page is where they were going
+            if (call.userSession(app).getOrNull()?.votingEnabled == true) {
+                call.respondRedirect("/vote")
+                return@get
+            }
             call.respondPage(
-                RegisterVoteKeyPage.render(Form.of(VoteKeyForm.Empty))
+                RegisterVoteKeyPage.render(Form(VoteKeyForm::class, VoteKeyForm.Empty, initial = true))
             )
         }
 
@@ -40,7 +46,7 @@ fun Application.configureVotingRouting(app: AppServices) {
             call.processForm<VoteKeyForm>(
                 { data ->
                     val user = call.userSession(app).bind()
-                    if (user.votingEnabled) raise(Unauthorized("You already have voting rights."))
+                    if (user.votingEnabled) return@processForm Redirection("/vote")
 
                     app.voteKeys
                         .registerTicket(user.id, data.code)
@@ -48,7 +54,7 @@ fun Application.configureVotingRouting(app: AppServices) {
                             when (it) {
                                 is NotFound -> ValidationError(
                                     "code",
-                                    "The code is invalid or already used",
+                                    VOTE_KEY_UNKNOWN,
                                     data.code
                                 )
 

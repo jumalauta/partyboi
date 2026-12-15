@@ -123,7 +123,7 @@ class LogoTest : PartyboiTester {
         setupServices { either { } }
         it.get("/", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("header nav a.brand img") { attribute("src").toBe("/logo.svg") }
+            findFirst("body > header > a img") { attribute("src").toBe("/logo.svg") }
             findFirst("link[rel=icon][type='image/svg+xml']") { attribute("href").toBe("/logo.svg") }
         }
     }

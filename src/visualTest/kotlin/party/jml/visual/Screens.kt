@@ -182,20 +182,20 @@ object Screens {
             })
 
             // ------------------------------------------------------------------ the public pages and the shell
-            add(Screen("home", Who.NOBODY, "/"))
-            add(Screen("home-entrant", Who.ENTRANT, "/"))
-            add(Screen("home-live-vote", Who.ENTRANT, "/", before = { liveVote("Combined intro", 2) }, after = { votes.closeLiveVoting() }))
-            add(Screen("home-empty", Who.NOBODY, "/", before = { publish(false) }, after = { publish(true) }))
+            add(Screen("home", Who.NOBODY, "/", enforced = true))
+            add(Screen("home-entrant", Who.ENTRANT, "/", enforced = true))
+            add(Screen("home-live-vote", Who.ENTRANT, "/", enforced = true, before = { liveVote("Combined intro", 2) }, after = { votes.closeLiveVoting() }))
+            add(Screen("home-empty", Who.NOBODY, "/", enforced = true, before = { publish(false) }, after = { publish(true) }))
             add(Screen("profile-saved", Who.ENTRANT, "/profile", enforced = true) { send("form[action='/profile']") })
             add(Screen("account-menu", Who.ENTRANT, "/profile", enforced = true) { openAccountMenu() })
             add(Screen("account-menu-admin", Who.ADMIN, "/profile", enforced = true) { openAccountMenu() })
             // An entrant's five destinations fit the bar. An admin's groups open from the header's menu button below 840 px.
             add(Screen("navigation-open-admin", Who.ADMIN, "/profile", enforced = true, widths = listOf(500, 700)) { openNavigation() })
-            add(Screen("compos", Who.NOBODY, "/compos"))
+            add(Screen("compos", Who.NOBODY, "/compos", enforced = true))
             add(Screen("results", Who.NOBODY, "/results"))
             add(Screen("results-admin", Who.ADMIN, "/results"))
             add(Screen("results-preview", Who.NOBODY, "/results") { openPreview() })
-            add(Screen("schedule", Who.NOBODY, "/schedule"))
+            add(Screen("schedule", Who.NOBODY, "/schedule", enforced = true))
             add(Screen("not-found", Who.ENTRANT, "/entries/0190f000-0000-7000-8000-000000000000", enforced = true, errorPage = true))
             add(Screen("no-page", Who.NOBODY, "/no-such-page", enforced = true, errorPage = true))
             add(Screen("not-allowed", Who.ENTRANT, "/admin/compos", enforced = true, errorPage = true))
@@ -235,8 +235,8 @@ object Screens {
             add(Screen("vote-live", Who.ENTRANT, "/vote", before = { liveVote("PC demo", 3) }, after = { votes.closeLiveVoting() }))
             add(Screen("vote-live-soon", Who.ENTRANT, "/vote", before = { liveVote("PC demo", 0) }, after = { votes.closeLiveVoting() }))
             add(Screen("vote-preview", Who.ENTRANT, "/vote") { openPreview() })
-            add(Screen("vote-register", Who.NEWCOMER, "/vote/register"))
-            add(Screen("vote-register-refused", Who.NEWCOMER, "/vote/register") { fill("input[name=code]", "HARBOUR1"); send("form[action='/vote/register']") })
+            add(Screen("vote-register", Who.NEWCOMER, "/vote/register", enforced = true))
+            add(Screen("vote-register-refused", Who.NEWCOMER, "/vote/register", enforced = true) { fill("input[name=code]", "HARBOUR1"); send("form[action='/vote/register']") })
 
             // ------------------------------------------------------------------ profile
             add(Screen("profile", Who.ENTRANT, "/profile", enforced = true))
