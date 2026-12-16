@@ -57,6 +57,13 @@ Every page is built from the design system, a git submodule in `designsystem/`
 - Outside the design system, each with its own stylesheet: the info screen at `/screen` (`assets/screen/`), the
   vote key print sheet (`assets/votekeys.css`) and emails.
 
+### Usability research
+
+Two of the design system's skills are linked into `.claude/skills/` from the submodule, so they follow its pin:
+`interaction-research` runs a tester agent that has never seen the app through one action at a time and writes
+what it met into `ux/logbook.md` (run reports in `ux/runs/`), and `fix-insights` fixes the logbook's open insights one
+at a time on a `ux-I<n>` branch, retesting each fix. Their instructions are in `designsystem/skills/*/SKILL.md`.
+
 ### Service layer (`AppServices`)
 
 Central dependency container in `AppServices.kt`. All services receive `AppServices` (not individual dependencies).
