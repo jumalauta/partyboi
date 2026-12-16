@@ -76,8 +76,12 @@ fun Application.configureLoginRouting(app: AppServices) {
 
         post("/register") {
             val emailHint = emailHint()
+            val passwordMissing = ValidationError(UserCredentials::password.name, "Enter a password", "")
             call.processForm<UserCredentials>(
                 { newUser ->
+                    // The form allows an empty password, which keeps the current one on the profile. A new account
+                    // needs one: an empty password made an account that could never sign in again.
+                    if (newUser.password.isEmpty()) raise(passwordMissing)
                     app.jmlCaptcha.verify(newUser).bind()
                     app.recaptcha.verify("register", newUser.recaptchaResponse).bind()
                     val session = app.users.addUser(newUser, call.request.origin.remoteAddress).bind()
@@ -85,8 +89,10 @@ fun Application.configureLoginRouting(app: AppServices) {
                     Redirection("/")
                 },
                 { form ->
+                    // Refused for other fields, an empty password is named with them, so all are fixed at once (P10.2)
+                    val refused = if (form.data.password.isEmpty()) form.with(passwordMissing) else form
                     RegistrationPage.render(
-                        form.mapError {
+                        refused.mapError {
                             if (it.message.contains("duplicate key value")) {
                                 Notice("An account with that user name or email address already exists. Log in, or choose another user name.")
                             } else {

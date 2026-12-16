@@ -29,6 +29,8 @@ class ProfilePageTest : PartyboiTester {
         it.login()
         it.get("/profile", HttpStatusCode.OK) {
             h1 { findFirst { text.toBe("Profile") } }
+            // The rule for a new password, and that an empty field keeps the current one
+            findFirst("#password-hint") { text.toBe("At least 8 characters. Leave empty to keep your current password.") }
         }
     }
 

@@ -50,7 +50,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
         UserEditPage.render(
             session = self,
             user = user,
-            credentials = form,
+            credentials = form.withFieldDescription(UserCredentials::password.name, "$PASSWORD_RULE Leave empty to keep the current password."),
             voteKeys = voteKeys,
         )
     }
@@ -75,7 +75,9 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
 
         ProfilePage.render(
             user = user,
-            credentials = form.withFieldDescription(UserCredentials::email.name, emailHint),
+            credentials = form
+                .withFieldDescription(UserCredentials::password.name, "$PASSWORD_RULE Leave empty to keep your current password.")
+                .withFieldDescription(UserCredentials::email.name, emailHint),
             voteKeys = voteKeys,
             unconfirmedEmail = unconfirmed,
             confirmingGivesVote = unconfirmed != null && app.users.confirmingGivesVote(current),

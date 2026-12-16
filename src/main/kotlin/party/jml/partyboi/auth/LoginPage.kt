@@ -57,7 +57,7 @@ object LoginPage {
         val name: String,
         @Label("Password")
         @Presentation(FieldPresentation.secret)
-        @MinLength(8)
+        @MinLength(PASSWORD_MIN_LENGTH)
         val password: String
     ) : Validateable<UserLogin> {
         companion object {

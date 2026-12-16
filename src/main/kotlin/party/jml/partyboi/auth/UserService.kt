@@ -277,9 +277,10 @@ data class NewPasswordForm(
 
     @Field(
         label = "Password",
-        presentation = FieldPresentation.secret
+        presentation = FieldPresentation.secret,
+        description = PASSWORD_RULE,
     )
-    @MinLength(8) // as at registration
+    @MinLength(PASSWORD_MIN_LENGTH)
     val password: String,
 
     @Field(

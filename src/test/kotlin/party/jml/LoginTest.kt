@@ -64,7 +64,40 @@ class LoginTest : PartyboiTester {
             findThird("[data-ds-error-summary] li") { text.toBe("Enter the same password again") }
         }
 
-        // Register with good data -> redirects to entry page
+        // The password's rule is stated at its field before anything is sent (P10.1)
+        it.get("/register") {
+            findFirst("#password-hint") { text.toBe("At least 8 characters.") }
+            findFirst("#password") { attribute("aria-describedby").toBe("password-hint") }
+        }
+
+        // An empty password is refused, and named with the other fields' errors. It used to make an account that
+        // could never sign in again.
+        it.post(
+            "/register",
+            formData {
+                append("name", "")
+                append("password", "")
+                append("password2", "")
+                append("isUpdate", "")
+            }
+        ) {
+            findFirst("[data-ds-error-summary] li") { text.toBe("Enter user name") }
+            findSecond("[data-ds-error-summary] li") { text.toBe("Enter a password") }
+        }
+        it.post(
+            "/register",
+            formData {
+                append("name", userName)
+                append("password", "")
+                append("password2", "")
+                append("isUpdate", "")
+            }
+        ) {
+            findFirst("[data-ds-error-summary] li") { text.toBe("Enter a password") }
+            findFirst("#password-error") { text.toBe("Error: Enter a password") }
+        }
+
+        // Register with good data -> redirects to entry page. The name is free: the refused form made no account.
         it.post(
             "/register",
             formData {
