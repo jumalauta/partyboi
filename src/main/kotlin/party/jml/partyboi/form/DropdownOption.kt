@@ -12,6 +12,10 @@ data class DropdownOption(
     val value: String,
     val label: String,
     val dataFields: Map<String, String?>? = null,
+    /** A word more on the choice, in a radio group: what it changes, or why it can't be chosen. */
+    val description: String? = null,
+    /** The choice can't be chosen now. Its [description] says why. */
+    val disabled: Boolean = false,
 ) : DropdownOptionSupport {
     override fun toDropdownOption(): DropdownOption = this
 

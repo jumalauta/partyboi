@@ -50,6 +50,21 @@ class EmailFieldDescriptionTest {
     }
 
     @Test
+    fun `voting rights for every confirmed address`() {
+        assertEquals(
+            "Optional but recommended: with an email address you can reset a forgotten password, " +
+                    "and the organizers can contact you about your entries. " +
+                    "It also gives you voting rights once you confirm it with the link we send you. " +
+                    "Emails given to Partyboi are never used for any other purpose.",
+            UserCredentials.emailFieldDescription(
+                emailServiceConfigured = true,
+                automaticVoteKeys = AutomaticVoteKeys.PER_VERIFIED_EMAIL,
+                verifiedEmailsOnly = false,
+            )
+        )
+    }
+
+    @Test
     fun `email-based vote keys without email verification`() {
         assertEquals(
             "Optional but recommended: with an email address you can reset a forgotten password, " +

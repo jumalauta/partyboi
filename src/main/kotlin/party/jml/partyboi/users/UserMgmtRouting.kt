@@ -52,6 +52,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
             user = user,
             credentials = form,
             voteKeys = voteKeys,
+            emailServiceConfigured = app.email.isConfigured(),
         )
     }
 
@@ -75,6 +76,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
             credentials = form.withFieldDescription(UserCredentials::email.name, emailHint),
             voteKeys = voteKeys,
             theme = ProfilePage.THEMES.map { it.first }.firstOrNull { it == theme } ?: "device",
+            rules = app.settings.getVotingRules().bind(),
         )
     }
 
@@ -135,12 +137,17 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
             call.respondAndCatchEither({
                 val userId = call.parameterUUID("id").bind()
                 val user = app.users.getById(userId).bind()
-                app.users.sendVerificationEmail(user)?.bind()
+                // Without an email service nothing is sent, and the admin is told so rather than that it went
+                val sent = app.users.sendVerificationEmail(user)?.bind() ?: false
 
                 app.messages.sendMessage(
                     userId = call.userSession(app).bind().id,
-                    type = MessageType.SUCCESS,
-                    text = "A verification email went to ${user.email}"
+                    type = if (sent) MessageType.SUCCESS else MessageType.ERROR,
+                    text = when {
+                        sent -> "A verification email went to ${user.email}"
+                        !app.email.isConfigured() -> "There’s no email service, so no email was sent."
+                        else -> "The user has no email address, so no email was sent."
+                    }
                 ).bind()
                 Redirection("/admin/users/$userId")
             }, {

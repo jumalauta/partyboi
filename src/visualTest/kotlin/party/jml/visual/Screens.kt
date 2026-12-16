@@ -6,6 +6,7 @@ import com.microsoft.playwright.options.WaitForSelectorState
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 import party.jml.partyboi.AppServices
+import party.jml.partyboi.settings.AutomaticVoteKeys
 import party.jml.partyboi.db.exec
 import party.jml.partyboi.db.queryOf
 import party.jml.partyboi.infoscreen.SlideSetRow
@@ -269,6 +270,11 @@ object Screens {
             })
             add(Screen("vote-register", Who.NEWCOMER, "/vote/register", enforced = true))
             add(Screen("vote-register-refused", Who.NEWCOMER, "/vote/register", enforced = true) { fill("input[name=code]", "HARBOUR1"); send("form[action='/vote/register']") })
+            // Without printed tickets, Voting only says how this party gives the right
+            add(Screen("vote-register-no-tickets", Who.NEWCOMER, "/vote/register", enforced = true, before = { tickets(false) }, after = { tickets(true) }))
+            add(Screen("vote-register-confirm-email", Who.NEWCOMER, "/vote/register", enforced = true,
+                before = { settings.automaticVoteKeys.set(AutomaticVoteKeys.PER_VERIFIED_EMAIL).get() },
+                after = { settings.automaticVoteKeys.set(AutomaticVoteKeys.DISABLED).get() }))
 
             // ------------------------------------------------------------------ profile
             add(Screen("profile", Who.ENTRANT, "/profile", enforced = true))
@@ -314,6 +320,7 @@ object Screens {
                 send("form[action$='/send-verification']")
             })
             add(Screen("admin-voting", Who.ADMIN, "/admin/voting", enforced = true))
+            add(Screen("admin-voting-no-tickets", Who.ADMIN, "/admin/voting", enforced = true, before = { tickets(false) }, after = { tickets(true) }))
             add(Screen("admin-voting-generate", Who.ADMIN, "/admin/voting/generate", enforced = true))
             add(Screen("admin-user-rights-saved", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }, enforced = true,
                 after = { users.makeAdmin(c.users.getValue("Kernel Panic Kim").id, false) }) {
@@ -486,6 +493,11 @@ object Screens {
         val compo = c.compo(compoName)
         votes.startLiveVoting(compo.id)
         entries.getEntriesForCompo(compo.id).get().sortedBy { it.runOrder }.take(entryCount).forEach { votes.addEntryToLiveVoting(it) }
+    }
+
+    /** Turns the party's printed tickets on or off. */
+    private suspend fun AppServices.tickets(inUse: Boolean) {
+        settings.voteKeyTickets.set(inUse).get()
     }
 
     private suspend fun AppServices.voting(open: Boolean) {

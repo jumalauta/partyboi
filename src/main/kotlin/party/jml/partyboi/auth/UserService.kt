@@ -107,7 +107,7 @@ class UserService(private val app: AppServices) : Logging() {
                     registerVoteKey(VoteKey.ipAddr(ip))
                 }
 
-                AutomaticVoteKeys.PER_EMAIL -> {
+                AutomaticVoteKeys.PER_EMAIL, AutomaticVoteKeys.PER_VERIFIED_EMAIL -> {
                     createdUser.copy(votingEnabled = processAutomaticVoteKeyByEmail(createdUser.id).bind())
                 }
 
@@ -180,22 +180,26 @@ class UserService(private val app: AppServices) : Logging() {
         }
     }
 
+    /**
+     * Gives the user voting rights by their email address, if the party's rule does so: any confirmed address, or
+     * one on the list (confirmed, if the list asks for it). True when the user got them.
+     */
     suspend fun processAutomaticVoteKeyByEmail(userId: UUID): Either<AppError, Boolean> = either {
         val automaticVoteKeys = app.settings.automaticVoteKeys.get().bind()
-        if (automaticVoteKeys == AutomaticVoteKeys.PER_EMAIL) {
+        if (automaticVoteKeys.needsEmail) {
             val user = userRepository.getUser(userId).bind()
-            val verifiedEmailsOnly = app.settings.verifiedEmailsOnly.get().bind()
 
-            val eligible = either {
-                val emails = app.settings.voteKeyEmailList.get().bind()
-                if (emails.contains(user.email)) {
-                    if (verifiedEmailsOnly) user.emailVerified else true
-                } else {
-                    false
+            val eligible = when (automaticVoteKeys) {
+                AutomaticVoteKeys.PER_VERIFIED_EMAIL -> user.emailVerified
+                else -> {
+                    val emails = app.settings.voteKeyEmailList.get().bind()
+                    val verifiedEmailsOnly = app.settings.verifiedEmailsOnly.get().bind()
+                    emails.contains(user.email) && (user.emailVerified || !verifiedEmailsOnly)
                 }
-            }.bind()
+            }
 
-            if (user.email != null && eligible) {
+            // Someone who can vote already needs no second key, and a second one by the same address would clash
+            if (user.email != null && eligible && !user.votingEnabled) {
                 app.voteKeys.insertVoteKey(userId, VoteKey.email(user.email), null).bind()
                 requestUserSessionReload(userId)
                 true

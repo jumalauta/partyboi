@@ -9,6 +9,8 @@ import party.jml.partyboi.form.hasErrors
 import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.voting.VoteKey
 import party.jml.partyboi.voting.VoteKeyType
+import party.jml.partyboi.voting.HowToVote
+import party.jml.partyboi.voting.VotingRules
 
 /**
  * The user's own profile, on the design system: the account, whether they can vote, and this device's theme.
@@ -23,6 +25,7 @@ object ProfilePage {
         credentials: Form<UserCredentials>,
         voteKeys: List<VoteKey>,
         theme: String,
+        rules: VotingRules,
     ) = DsPage("Profile", error = credentials.hasErrors) {
         h1 { +"Profile" }
         div(classes = "split") {
@@ -45,10 +48,9 @@ object ProfilePage {
                     attributes["aria-labelledby"] = "voting-title"
                     h2 { id = "voting-title"; +"Voting" }
                     if (voteKeys.isEmpty()) {
-                        p {
-                            +"You can’t vote yet. "
-                            a(href = "/vote/register") { +"Register a vote key" }
-                        }
+                        // The way to the right is on this page or at the organizers: only a ticket has a page of its own
+                        p { +"You can’t vote yet. ${HowToVote.of(user, rules).text}" }
+                        if (rules.tickets) p { a(href = "/vote/register") { +"Register a vote key" } }
                     } else {
                         p { +"You can vote." }
                         ul { voteKeys.forEach { li { +it.forUser() } } }

@@ -72,12 +72,18 @@ fun Application.configureVotingRouting(app: AppServices) {
                 call.respondRedirect("/vote")
                 return@get
             }
-            call.respondPage(
-                RegisterVoteKeyPage.render(Form(VoteKeyForm::class, VoteKeyForm.Empty, initial = true))
-            )
+            call.respondEither {
+                RegisterVoteKeyPage.render(
+                    Form(VoteKeyForm::class, VoteKeyForm.Empty, initial = true),
+                    call.userSession(app).bind(),
+                    app.settings.getVotingRules().bind(),
+                )
+            }
         }
 
         post("/vote/register") {
+            // Without printed tickets there is no vote key to enter
+            if (app.settings.voteKeyTickets.get().getOrNull() == false) return@post call.respondPage(NotFound())
             call.processForm<VoteKeyForm>(
                 { data ->
                     val user = call.userSession(app).bind()
@@ -101,7 +107,7 @@ fun Application.configureVotingRouting(app: AppServices) {
 
                     Redirection("/vote")
                 },
-                { RegisterVoteKeyPage.render(it) }
+                { RegisterVoteKeyPage.render(it, call.userSession(app).bind(), app.settings.getVotingRules().bind()) }
             )
         }
     }

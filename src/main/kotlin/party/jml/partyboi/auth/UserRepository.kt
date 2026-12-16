@@ -312,10 +312,14 @@ data class UserCredentials(
                 return "Optional: the organizers can use your email address to contact you about your entries. " +
                         "Emails given to Partyboi are never used for any other purpose."
             }
-            val votingRights = if (automaticVoteKeys == AutomaticVoteKeys.PER_EMAIL) {
-                "It also gives you voting rights: use the email address you registered to the party with" +
-                        (if (verifiedEmailsOnly) ", and confirm it with the link we send you. " else ". ")
-            } else ""
+            val votingRights = when (automaticVoteKeys) {
+                AutomaticVoteKeys.PER_EMAIL ->
+                    "It also gives you voting rights: use the email address you registered to the party with" +
+                            (if (verifiedEmailsOnly) ", and confirm it with the link we send you. " else ". ")
+                AutomaticVoteKeys.PER_VERIFIED_EMAIL ->
+                    "It also gives you voting rights once you confirm it with the link we send you. "
+                else -> ""
+            }
             return "Optional but recommended: with an email address you can reset a forgotten password, " +
                     "and the organizers can contact you about your entries. " +
                     votingRights +

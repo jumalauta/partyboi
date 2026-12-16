@@ -70,7 +70,30 @@ class VoteKeyRepository(app: AppServices) : Service(app) {
         }
     }
 
-    suspend fun grantVotingRightsByEmail() = db.use {
+    /**
+     * Gives voting rights to everyone whose address is on the email list and who can't vote yet. With
+     * [verifiedOnly], only to those who have confirmed their address. Returns the users who got them.
+     */
+    suspend fun grantVotingRightsByEmail(verifiedOnly: Boolean) = grantByEmail(
+        """
+        AND email IN (
+            SELECT jsonb_array_elements_text(value) AS emails
+            FROM property
+            WHERE key = 'SettingsService.voteKeyEmailList'
+        )
+        AND (email_verified OR NOT ?)
+        """,
+        verifiedOnly,
+    )
+
+    /** Gives voting rights to everyone who has confirmed their email address and can't vote yet. */
+    suspend fun grantVotingRightsToVerifiedEmails() = grantByEmail("AND email_verified")
+
+    /**
+     * An email key for every user who can't vote yet and matches [condition]. A key another user already has, by
+     * the same address, is left to them.
+     */
+    private suspend fun grantByEmail(condition: String, vararg params: Any?) = db.use {
         many(
             queryOf(
                 """
@@ -85,17 +108,21 @@ class VoteKeyRepository(app: AppServices) : Service(app) {
                 			FROM votekey
                 			WHERE user_id IS NOT NULL
                         )
-                        AND EMAIL IN (
-                            SELECT jsonb_array_elements_text(value) AS emails
-                            FROM property
-                            WHERE key = 'SettingsService.voteKeyEmailList'
-                        )
+                        AND email IS NOT NULL
+                        $condition
                 )
+                ON CONFLICT (key) DO NOTHING
                 RETURNING user_id
-            """.trimIndent()
+            """.trimIndent(),
+                *params,
             ).map({ it.uuid("user_id") })
         ).map { userIds ->
-            userIds.forEach { userId -> notifyUserOfVotingRights(userId) }
+            userIds.forEach { userId ->
+                notifyUserOfVotingRights(userId)
+                // Their session still says they can't vote: the next request reads it again
+                app.users.requestUserSessionReload(userId)
+            }
+            userIds
         }
     }
 

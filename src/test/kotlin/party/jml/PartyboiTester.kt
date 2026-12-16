@@ -162,6 +162,9 @@ fun <T> ApplicationTestBuilder.setupServices(setupForTest: suspend AppServices.(
             val app = services()
             either {
                 app.settings.automaticVoteKeys.set(AutomaticVoteKeys.DISABLED)
+                app.settings.voteKeyTickets.set(true).bind()
+                app.settings.voteKeyEmailList.set(emptyList()).bind()
+                app.settings.verifiedEmailsOnly.set(true).bind()
                 app.settings.wizardCompleted.set(true).bind()
                 app.settings.partyStartDate.set(null).bind()
                 app.settings.partyDays.set(3).bind()

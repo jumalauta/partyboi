@@ -132,6 +132,22 @@ never duplicated on import. The parsed template travels between the selection an
 base64 form field. Import runs in one `db.transaction` except general rules, which are a property-store write
 after commit (the property store is not tx-capable).
 
+## Voting rights
+
+A user can vote when they hold a row in `votekey`. The settings on `/admin/voting` (`VoteSettings` in
+`settings/SettingsService.kt`) decide how they get one:
+- **Printed tickets** (`voteKeyTickets`, on by default) can be turned off. While off, ticket generating, printing and
+  the vote key form answer 404, and tickets disappear from every page. A ticket already entered still gives the
+  right.
+- **One automatic rule** (`AutomaticVoteKeys`): no one, everyone who registers, the first from each network address,
+  everyone who confirms their email address, or the addresses on a list (optionally only once confirmed).
+- The two email rules have `needsEmail`. Without an email service (`app.email.isConfigured()`), they and the list's
+  fields are disabled with the reason. The save refuses them and keeps the stored list as it was.
+- `VoteService` grants on the `propertyUpdated` signal of the rule, the list or "verified only", so choosing a rule
+  reaches users who already qualify. `saveSettings` stores the rule last for that reason.
+- A user who can't vote still has Voting in the navigation. It leads to `/vote/register`, which says how to get the
+  right (`HowToVote`, `voting/HowToVote.kt`) and shows the vote key form only while tickets are on.
+
 ## Info screen image slide throttling
 
 Image slides are low priority: `slideset.max_image_slides` (NULL = unlimited) caps how many image slides show

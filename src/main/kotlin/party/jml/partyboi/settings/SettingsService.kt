@@ -18,9 +18,12 @@ import party.jml.partyboi.templates.Accents
 import party.jml.partyboi.templates.Theme
 import party.jml.partyboi.validation.Min
 import party.jml.partyboi.validation.Validateable
+import party.jml.partyboi.voting.VotingRules
 
 class SettingsService(app: AppServices) : Service(app) {
     val automaticVoteKeys = property("automaticVoteKeys", AutomaticVoteKeys.DISABLED)
+    // Vote keys printed on tickets, which a user types in. On by default, so a party that had them keeps them.
+    val voteKeyTickets = property("voteKeyTickets", true)
     val voteKeyEmailList = property("voteKeyEmailList", emptyList<String>())
     val verifiedEmailsOnly = property("verifiedEmailsOnly", true)
     val resultsFileHeader = property("resultsFileHeader", "")
@@ -64,9 +67,20 @@ class SettingsService(app: AppServices) : Service(app) {
 
     suspend fun getVoteSettings() = either {
         VoteSettings(
+            tickets = voteKeyTickets.get().bind(),
             automaticVoteKeys = automaticVoteKeys.get().bind(),
             listOfEmails = voteKeyEmailList.get().bind().joinToString("\n"),
             verifiedEmailsOnly = verifiedEmailsOnly.get().bind()
+        )
+    }
+
+    /** The rules that decide who can vote, for the pages that explain them to a user who can't vote yet. */
+    suspend fun getVotingRules(): AppResult<VotingRules> = either {
+        VotingRules(
+            automatic = automaticVoteKeys.get().bind(),
+            verifiedEmailsOnly = verifiedEmailsOnly.get().bind(),
+            tickets = voteKeyTickets.get().bind(),
+            emailServiceConfigured = app.email.isConfigured(),
         )
     }
 
@@ -87,25 +101,22 @@ class SettingsService(app: AppServices) : Service(app) {
     }
 
     suspend fun saveSettings(settings: VoteSettings) = either {
-        if (settings.automaticVoteKeys == AutomaticVoteKeys.PER_EMAIL && !app.email.isConfigured()) {
-            raise(
-                ValidationError(
-                    "automaticVoteKeys",
-                    "Requires a configured email service",
-                    ""
-                )
-            )
-        }
+        val emailServiceConfigured = app.email.isConfigured()
+        settings.refusalWithoutEmail(emailServiceConfigured)?.let { raise(it) }
 
-        listOf(
-            automaticVoteKeys.set(settings.automaticVoteKeys),
-            voteKeyEmailList.set(
+        // Each one saved signals VoteService to grant the rights it gives. The rule goes last, so no grant runs on
+        // an older, looser "verified only" or list. Without an email service their fields are disabled and the
+        // browser doesn't send them: they keep what they held, ready for when there is one.
+        listOfNotNull(
+            if (emailServiceConfigured) verifiedEmailsOnly.set(settings.verifiedEmailsOnly) else null,
+            if (emailServiceConfigured) voteKeyEmailList.set(
                 settings.listOfEmails
                     .split(Regex("\\s+"))
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }
-            ),
-            verifiedEmailsOnly.set(settings.verifiedEmailsOnly),
+            ) else null,
+            voteKeyTickets.set(settings.tickets),
+            automaticVoteKeys.set(settings.automaticVoteKeys),
         ).bindAll()
     }
 }
@@ -125,7 +136,9 @@ data class GeneralSettings(
 ) : Validateable<GeneralSettings>
 
 data class VoteSettings(
-    @Label("Who can vote without a vote key")
+    @Label("Vote keys on printed tickets")
+    val tickets: Boolean,
+    @Label("Who gets voting rights automatically")
     val automaticVoteKeys: AutomaticVoteKeys,
     @Field(
         label = "Email list",
@@ -135,11 +148,24 @@ data class VoteSettings(
     val listOfEmails: String,
     @Label("Only once the email address is verified")
     val verifiedEmailsOnly: Boolean,
-) : Validateable<VoteSettings>
+) : Validateable<VoteSettings> {
+    /** A rule that works by email can't be chosen when the party has no email service to confirm addresses with. */
+    fun refusalWithoutEmail(emailServiceConfigured: Boolean): ValidationError? =
+        if (automaticVoteKeys.needsEmail && !emailServiceConfigured)
+            ValidationError("automaticVoteKeys", NEEDS_EMAIL_SERVICE, automaticVoteKeys.name)
+        else null
 
-enum class AutomaticVoteKeys(val label: String) {
-    DISABLED("No one: everyone needs a vote key"),
+    companion object {
+        /** Why an option that works by email can't be chosen. */
+        const val NEEDS_EMAIL_SERVICE = "Needs an email service, and this party has none"
+    }
+}
+
+/** Who gets voting rights without anyone handing them out. The values are stored by name. */
+enum class AutomaticVoteKeys(val label: String, val needsEmail: Boolean = false) {
+    DISABLED("No one automatically"),
     PER_USER("Everyone who registers"),
     PER_IP_ADDRESS("The first to register from each network address"),
-    PER_EMAIL("Those whose email address is on the list"),
+    PER_VERIFIED_EMAIL("Everyone who confirms their email address", needsEmail = true),
+    PER_EMAIL("Those whose email address is on the list", needsEmail = true),
 }

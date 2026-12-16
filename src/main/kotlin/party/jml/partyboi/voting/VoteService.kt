@@ -27,14 +27,9 @@ class VoteService(app: AppServices) : Service(app) {
     suspend fun start() {
         app.signals.flow.collect { signal ->
             try {
-                if (signal.type == SignalType.propertyUpdated && signal.target == "SettingsService.voteKeyEmailList") {
-                    app.settings.automaticVoteKeys.get().onRight { autoKeys ->
-                        if (autoKeys == AutomaticVoteKeys.PER_EMAIL) {
-                            app.voteKeys.grantVotingRightsByEmail().onLeft {
-                                log.error("Failed to grant voting rights by email: {}", it.message)
-                            }
-                        }
-                    }
+                // A rule chosen, or the list or its "verified only" changed: give the right to those who now qualify
+                if (signal.type == SignalType.propertyUpdated && signal.target in EMAIL_RULE_PROPERTIES) {
+                    grantByEmailRule()
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -44,6 +39,18 @@ class VoteService(app: AppServices) : Service(app) {
                 log.error("Vote signal handling failed for signal {}", signal, error)
             }
         }
+    }
+
+    private suspend fun grantByEmailRule() {
+        val granted = either {
+            when (app.settings.automaticVoteKeys.get().bind()) {
+                AutomaticVoteKeys.PER_VERIFIED_EMAIL -> app.voteKeys.grantVotingRightsToVerifiedEmails().bind()
+                AutomaticVoteKeys.PER_EMAIL ->
+                    app.voteKeys.grantVotingRightsByEmail(app.settings.verifiedEmailsOnly.get().bind()).bind()
+                else -> emptyList()
+            }
+        }
+        granted.onLeft { log.error("Failed to grant voting rights by email: {}", it.message) }
     }
 
     suspend fun castVote(user: User, entryId: UUID, points: Int): AppResult<Unit> =
@@ -58,7 +65,7 @@ class VoteService(app: AppServices) : Service(app) {
                 }
             }
         } else {
-            Unauthorized("Register a vote key to vote").left()
+            Unauthorized("You can’t vote yet").left()
         }
 
     suspend fun startLiveVoting(compoId: UUID) {
@@ -160,6 +167,13 @@ class VoteService(app: AppServices) : Service(app) {
         // to voting zero against them.
         const val MEAN_POINTS = (MIN_POINTS + MAX_POINTS) / 2
         val POINT_RANGE = MIN_POINTS..MAX_POINTS
+
+        /** The settings that decide who gets voting rights by email. */
+        private val EMAIL_RULE_PROPERTIES = setOf(
+            "SettingsService.automaticVoteKeys",
+            "SettingsService.voteKeyEmailList",
+            "SettingsService.verifiedEmailsOnly",
+        )
     }
 }
 

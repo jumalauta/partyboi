@@ -6,10 +6,10 @@ import party.jml.partyboi.voting.VoteKeyType
 /** A kind of vote key, as the admin pages group them. */
 val VoteKeyType.adminGroup: String
     get() = when (this) {
-        VoteKeyType.TICKET -> "Tickets"
+        VoteKeyType.TICKET -> "From a ticket"
         VoteKeyType.USER -> "Given at registration"
         VoteKeyType.IP -> "Given to a network address"
-        VoteKeyType.EMAIL -> "From the email list"
+        VoteKeyType.EMAIL -> "By email address"
         VoteKeyType.MANUAL -> "Given by an admin"
         VoteKeyType.OTHER -> "Added to the database by hand"
     }
@@ -19,7 +19,7 @@ fun VoteKey.forAdmin(): String = when (keyType) {
     VoteKeyType.TICKET -> "From the ticket ${id ?: ""}".trim()
     VoteKeyType.USER -> "Given at registration"
     VoteKeyType.IP -> "Given to the network address ${id ?: ""}".trim()
-    VoteKeyType.EMAIL -> "From the email list, for ${id ?: ""}".trim()
+    VoteKeyType.EMAIL -> "By the email address ${id ?: ""}".trim()
     VoteKeyType.MANUAL -> "Given by an admin"
     VoteKeyType.OTHER -> "Added to the database by hand"
 }

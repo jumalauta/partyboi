@@ -39,7 +39,7 @@ object Navigation {
     fun adminGroups(screenViews: List<NavItem>): List<Pair<String, List<NavItem>>> = listOf(
         "Admin" to listOf(
             NavItem("/admin/settings", "Settings", icon = "settings"),
-            NavItem("/admin/voting", "Vote keys", icon = "key"),
+            NavItem("/admin/voting", "Voting rights", icon = "key"),
             NavItem("/admin/users", "Users", icon = "users"),
             NavItem("/admin/compos", "Compos", icon = "trophy"),
             NavItem("/admin/schedule", "Schedule", icon = "calendar"),

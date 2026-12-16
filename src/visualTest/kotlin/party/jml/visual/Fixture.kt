@@ -209,6 +209,9 @@ object Fixture {
 
         // Settings, then the party template: compos, schedule with triggers, slide sets, rules, time zone
         app.settings.automaticVoteKeys.set(AutomaticVoteKeys.DISABLED).get()
+        app.settings.voteKeyTickets.set(true).get()
+        app.settings.voteKeyEmailList.set(emptyList()).get()
+        app.settings.verifiedEmailsOnly.set(true).get()
         app.settings.wizardCompleted.set(true).get()
         app.settings.partyStartDate.set(VisualApp.partyStart).get()
         app.settings.partyDays.set(3).get()

@@ -157,6 +157,7 @@ class LoginTest : PartyboiTester {
         setupServices {
             settings.saveSettings(
                 VoteSettings(
+                    tickets = true,
                     automaticVoteKeys = AutomaticVoteKeys.PER_EMAIL,
                     listOfEmails = emailAddr,
                     verifiedEmailsOnly = true

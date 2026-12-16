@@ -83,6 +83,7 @@ class VoteKeyTest : PartyboiTester {
         )
 
         val voteSettings = VoteSettings(
+            tickets = true,
             automaticVoteKeys = AutomaticVoteKeys.PER_EMAIL,
             listOfEmails = "",
             verifiedEmailsOnly = false

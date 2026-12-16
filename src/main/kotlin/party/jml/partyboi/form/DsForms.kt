@@ -25,7 +25,8 @@ val Form<*>.hasErrors: Boolean
 /**
  * A whole form from its data class. [errorSummary] is the summary's heading, saying what didn't happen, such as
  * "The account wasn’t created". [autocomplete] gives a field's autocomplete value by its name: personal data
- * takes its real value, and every other field "off".
+ * takes its real value, and every other field "off". [unavailable] gives the fields that can't be used now, by
+ * name, with the reason: such a field is disabled, and the reason is its hint.
  */
 fun <T : Validateable<T>> FlowContent.dsForm(
     url: String,
@@ -35,6 +36,7 @@ fun <T : Validateable<T>> FlowContent.dsForm(
     options: Map<String, List<DropdownOptionSupport>> = emptyMap(),
     autocomplete: Map<String, String> = emptyMap(),
     dayOptions: Map<String, List<LocalDate>> = emptyMap(),
+    unavailable: Map<String, String> = emptyMap(),
     formId: String? = null,
     submitButton: (DIV.() -> Unit)? = null,
     actions: (DIV.() -> Unit)? = null,
@@ -48,7 +50,7 @@ fun <T : Validateable<T>> FlowContent.dsForm(
         form.forEach { data ->
             val days = dayOptions[data.key]
             if (days != null) dsDayTime(data, days, "$idPrefix${data.key}")
-            else dsField(data, options[data.key], autocomplete[data.key] ?: "off", idPrefix)
+            else dsField(data, options[data.key], autocomplete[data.key] ?: "off", idPrefix, unavailable[data.key])
         }
         // Fields the form lays out itself, such as a group of choices, after the ones it describes
         more?.invoke(this)
@@ -108,23 +110,39 @@ const val RADIO_GROUP_LIMIT = 8
 /** A list longer than this is a select the user can type to filter: the design system's Combobox. */
 const val COMBOBOX_FROM = 20
 
-/** One field, in the control its data asks for. */
-fun FlowContent.dsField(data: Form.FieldData, options: List<DropdownOptionSupport>?, autocomplete: String = "off", idPrefix: String = "") {
+/**
+ * One field, in the control its data asks for. A field that is [unavailable] is disabled, and that reason takes the
+ * place of its hint.
+ */
+fun FlowContent.dsField(
+    fieldData: Form.FieldData,
+    options: List<DropdownOptionSupport>?,
+    autocomplete: String = "off",
+    idPrefix: String = "",
+    unavailable: String? = null,
+) {
+    val data = if (unavailable != null) fieldData.copy(description = unavailable) else fieldData
     // A second form on a page gives its fields a prefix, so every id on the page is its own.
     val key = "$idPrefix${data.key}"
     when {
         data.type == InputType.hidden -> hiddenInput(name = data.key) { value = data.value }
-        options != null && options.size <= RADIO_GROUP_LIMIT -> dsRadioGroup(data, options.map { it.toDropdownOption() }, key)
+        options != null && options.size <= RADIO_GROUP_LIMIT ->
+            dsRadioGroup(data, options.map { it.toDropdownOption() }, key, allDisabled = unavailable != null)
         data.type == InputType.checkBox -> label {
             input(type = InputType.checkBox, name = data.key) {
                 id = key
                 checked = data.value.isNotEmpty()
+                if (unavailable != null) disabled = true
                 data.error?.let {
                     attributes["aria-invalid"] = "true"
                     attributes["aria-describedby"] = "$key-error"
                 }
             }
-            span { +data.label }
+            // A choice that needs a word more says it inside its words (the design system's Checkbox)
+            span {
+                +data.label
+                unavailable?.let { small { +it } }
+            }
         }
         else -> div {
             label { htmlFor = key; +data.label }
@@ -138,6 +156,7 @@ fun FlowContent.dsField(data: Form.FieldData, options: List<DropdownOptionSuppor
                 id = key
                 if (describedBy.isNotEmpty()) attributes["aria-describedby"] = describedBy
                 if (data.error != null) attributes["aria-invalid"] = "true"
+                if (unavailable != null) attributes["disabled"] = "disabled"
             }
             when {
                 options != null -> select {
@@ -236,8 +255,9 @@ private fun FlowContent.dsDayTime(data: Form.FieldData, days: List<LocalDate>, k
  * for each choice. Short labels sit on a line as chips. The first radio button carries the field's id, so the
  * error summary's link lands on the group.
  */
-private fun FlowContent.dsRadioGroup(data: Form.FieldData, options: List<DropdownOption>, key: String) {
-    val chips = options.all { it.label.length <= 12 }
+private fun FlowContent.dsRadioGroup(data: Form.FieldData, options: List<DropdownOption>, key: String, allDisabled: Boolean = false) {
+    // A choice that needs a word more takes a line of its own, never a chip
+    val chips = options.all { it.label.length <= 12 && it.description == null }
     fieldSet(classes = if (chips) "row" else null) {
         val describedBy = listOfNotNull(
             data.description?.let { "$key-hint" },
@@ -253,9 +273,13 @@ private fun FlowContent.dsRadioGroup(data: Form.FieldData, options: List<Dropdow
                     if (i == 0) id = key
                     value = opt.value
                     checked = opt.value == data.value
+                    if (allDisabled || opt.disabled) disabled = true
                     if (data.error != null) attributes["aria-invalid"] = "true"
                 }
-                span { +opt.label }
+                span {
+                    +opt.label
+                    opt.description?.let { small { +it } }
+                }
             }
         }
     }

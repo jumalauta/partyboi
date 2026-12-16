@@ -10,13 +10,17 @@ import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.voting.VoteKey
 import party.jml.partyboi.voting.admin.forAdmin
 
-/** An admin's view of a user: their account, their rights, their vote keys and their email address. */
+/** An admin's view of a user: their account, their rights, where their voting rights came from and their email. */
 object UserEditPage {
+    /** Why no verification email can be sent. */
+    const val NO_EMAIL_SERVICE = "This party has no email service, so no email can be sent."
+
     fun render(
         session: User,
         user: User,
         credentials: Form<UserCredentials>,
         voteKeys: List<VoteKey>,
+        emailServiceConfigured: Boolean,
     ) = DsPage(user.name, error = credentials.hasErrors) {
         val self = session.id == user.id
         h1 { +user.name }
@@ -48,7 +52,7 @@ object UserEditPage {
                                 checkBoxInput(name = "voting") { id = "right-voting"; checked = user.votingEnabled }
                                 span {
                                     +"Can vote"
-                                    if (user.votingEnabled) small { +"Taking it away removes every vote key the user has" }
+                                    if (user.votingEnabled) small { +"Taking it away removes all of the user’s voting rights" }
                                 }
                             }
                             label {
@@ -67,7 +71,7 @@ object UserEditPage {
                 }
                 section {
                     attributes["aria-labelledby"] = "keys-title"
-                    h2 { id = "keys-title"; +"Vote keys" }
+                    h2 { id = "keys-title"; +"Voting rights" }
                     if (voteKeys.isEmpty()) p { +"None yet." } else ul { voteKeys.forEach { li { +it.forAdmin() } } }
                 }
                 section {
@@ -82,7 +86,17 @@ object UserEditPage {
                         }
                         if (!user.emailVerified) {
                             form(action = "/admin/users/${user.id}/send-verification", method = FormMethod.post) {
-                                button(type = ButtonType.submit) { +"Send a verification email" }
+                                // Without an email service the button stays, and says why it can't send (P10.9)
+                                button(type = ButtonType.submit) {
+                                    if (!emailServiceConfigured) {
+                                        attributes["aria-disabled"] = "true"
+                                        attributes["aria-describedby"] = "send-verification-reason"
+                                    }
+                                    +"Send a verification email"
+                                }
+                                if (!emailServiceConfigured) {
+                                    small { id = "send-verification-reason"; +NO_EMAIL_SERVICE }
+                                }
                             }
                         }
                     }
