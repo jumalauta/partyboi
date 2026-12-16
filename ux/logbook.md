@@ -1,0 +1,282 @@
+# Interaction research logbook
+
+This is Partyboi, a demoparty competition and info screen management system.
+
+Surveyed at `5065c5e` on 2026-12-15.
+
+## Running it for a test
+
+- **Start:** from the repository's root, with the database below running:
+
+  ```sh
+  PORT=8130 DB_PORT=5436 DB_DATABASE=partyboi FILES=$PWD/build/ux-data/files SHARED_FILES=$PWD/build/ux-data/shared ./gradlew run -Pdevelopment -q
+  ```
+
+  Then http://127.0.0.1:8130/. `-Pdevelopment` allows the default admin account. Without `--offline` the first build fetches what Gradle lacks.
+- **Known state:** an empty party. Only the admin account exists, with no compos, no schedule and no slides. To put it back, stop the app and make a new database held in memory, apart from the dev database on 5432 and the design system's checks on 5435:
+
+  ```sh
+  docker image inspect partyboi-ds-db >/dev/null 2>&1 || docker build -q -t partyboi-ds-db db-dev
+  docker rm -f partyboi-ux; docker run -d --name partyboi-ux -p 127.0.0.1:5436:5432 -e POSTGRES_PASSWORD=password -e POSTGRES_USER=postgres -e POSTGRES_DB=partyboi --tmpfs /var/lib/postgresql partyboi-ds-db
+  until docker exec partyboi-ux pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done
+  rm -rf build/ux-data && mkdir -p build/ux-data/files build/ux-data/shared
+  ```
+
+  The app migrates the new database when it starts. There is no fuller state yet: see the actions marked **Needs**. On 2026-12-15 the owner agreed to a Gradle task that starts the app with the visual tests' `Fixture`, a full party. It comes in a later round, and then the actions it can start lose their **Needs**.
+- **Checking a result:** `docker exec partyboi-ux psql -U postgres -d partyboi -c "select name, email, is_admin, email_verified from appuser"`
+- **Accounts:**
+
+  | Role | User | Password |
+  |---|---|---|
+  | Organiser | `admin` | `password` |
+
+- **Files for uploads:** none yet. `ux/files/` gets them when an action that needs one can be tested.
+- **Locale:** en-GB.
+- **Email:** off. With `BREVO_APIKEY` unset the app uses its mock email service, so nothing is sent.
+
+## Roles
+
+| Role | Who they are | Starts |
+|---|---|---|
+| Visitor | Coming to the party, has heard it has a website | Signed out |
+| Participant | At the party with an account: sends entries and votes | Signed in as a participant (none in the known state yet) |
+| Organiser | Runs the compos, the schedule and the big screen | Signed in as `admin` |
+
+## Actions
+
+| Id | Role | Task | How often | Device | Last tested | Result | Open insights |
+|---|---|---|---|---|---|---|---|
+| A1 | Visitor | Create yourself a user account. | 4 | Phone | 2026-12-16 | Success | 5 |
+| A2 | Participant | Find out when the demo compo starts. | 5 | Phone | | Needs | |
+| A3 | Participant | Give your votes in the demo compo. | 5 | Phone | | Needs | |
+| A4 | Participant | Get the right to vote with the key on your ticket. | 4 | Phone | | Needs | |
+| A5 | Visitor | See who won the demo compo. | 4 | Phone | | Needs | |
+| A6 | Participant | Send your demo to the demo compo. | 3 | Desktop | | Needs | |
+| A7 | Organiser | Tell everyone in the hall that pizza has arrived. | 3 | Desktop | | Untested | |
+| A8 | Organiser | Show a ten-minute countdown before the next compo. | 3 | Desktop | | Untested | |
+| A9 | Organiser | Show the demo compo's entries in the hall, one after another. | 3 | Desktop | | Needs | |
+| A10 | Organiser | Let people vote in the demo compo. | 3 | Desktop | | Needs | |
+| A11 | Organiser | Move the demo compo half an hour later. | 3 | Desktop | | Needs | |
+| A12 | Participant | Put the final version of your demo in place of the one you sent. | 2 | Desktop | | Needs | |
+| A13 | Organiser | Add a compo for 4k intros. | 2 | Desktop | | Untested | |
+| A14 | Organiser | Put the opening ceremony on the schedule. | 2 | Desktop | | Untested | |
+| A15 | Organiser | Make vote keys for 100 visitors. | 2 | Desktop | | Untested | |
+| A16 | Organiser | Make the demo compo's results public. | 2 | Desktop | | Needs | |
+| A17 | Organiser | Give the party its name and dates. | 1 | Desktop | | Untested | |
+| A18 | Organiser | Let a fellow organiser run the party with you. | 1 | Desktop | | Needs | |
+
+### A1. Create yourself a user account
+
+- **Task:** Create yourself a user account. Call yourself "Sanna". Your email address is sanna@example.com, and the password is yours to choose.
+- **Role:** Visitor. **Starts at:** `/`, signed out. **Device:** phone.
+- **How often:** 4. Every attendee does it once a party, often on arrival.
+- **Done when:** a user named "Sanna" exists, and the browser is signed in as her.
+- **Touches:** `/register`, `/login`, `/profile`, `auth/RegistrationPage.kt`, `auth/AuthRouting.kt`, `auth/UserRepository.kt`, `templates/DsPage.kt`
+- **Status:** tested
+
+**Runs**
+
+- 2026-12-15 at `5065c5e`: success, 9 commands, no wrong turns. [Report](runs/2026-12-15-A1.md)
+- 2026-12-16 on `ux-I3` at `5065c5e` with changes: success, 9 commands, no wrong turns. A retest watching I3. [Report](runs/2026-12-16-A1.md)
+
+**Insights**
+
+- **I1. Signing up ends on a note that says the account isn't finished.** Severity 2, open, seen in 2 of 2 runs.
+  - *What happened:* after the form was sent, the tester was signed in, but the only feedback was "To finish creating your account, verify your email using the instructions sent to sanna@example.com". It said the account "felt half-done", and went to the profile to find out (steps 7 to 9).
+  - *Why:* the note speaks of creating the account as unfinished, though the account works and the email was marked optional. Nothing says the account is ready, or what verifying adds.
+  - *Change:* "Welcome, Sanna. Your account is ready." Then, on its own: "We sent a link to sanna@example.com to confirm the address."
+  - *Belongs to:* app copy.
+- **I2. The profile doesn't say whether the email is verified, and can't send the link again.** Severity 2, open, seen in 2 of 2 runs.
+  - *What happened:* the tester looked for the verification on the profile and found neither its state nor the note, which had gone (step 9).
+  - *Why:* the note after signing up is the only place that mentions verifying. Only an admin can send the link again (`/admin/users/{id}/send-verification`).
+  - *Change:* under Email on the profile, say "Not confirmed yet" with a button that sends the link again.
+  - *Belongs to:* app flow.
+- **I3. Two "Register" buttons on the sign-up page.** Severity 2, fixed on 2026-12-16 ([run](runs/2026-12-16-A1.md)), seen in 1 of 2 runs.
+  - *What happened:* the tester hesitated over which "Register" sends the form: the header's or the one under the form (step 7).
+  - *Why:* the header keeps offering "Register" on the register page itself, and the form's button has the same word.
+  - *Change:* name the form's button for its outcome, "Create account", and leave "Register" out of the header on this page.
+  - *Belongs to:* app copy. Rule: P9.8 (buttons name the outcome).
+  - *Attempts:* 2026-12-16 on `ux-I3`: the form's button says "Create account", and the design system's header shows an action that leads to the current page as a plain label, with no pill (owner's choice, from a header that drops the link, a rename alone, and this). Retested on 2026-12-16: the stumble didn't come back, and the tester tapped "Create account" without hesitating. The owner called it resolved.
+- **I4. The password's rule isn't stated.** Severity 1, open, seen in 1 of 2 runs.
+  - *What happened:* the tester saw no rules and "just hoped" its password was good enough (step 4). It was long enough, so this run cost nothing.
+  - *Why:* the password must be at least 8 characters (`@EmptyOrMinLength(8)` in `UserCredentials`), and the field says nothing until the form is refused.
+  - *Change:* help text at the field: "At least 8 characters."
+  - *Belongs to:* app copy. Rule: P10.1 (rules are stated before submission).
+- **I5. "Register" means both creating an account and using a vote key.** Severity 1, open, seen in 1 of 2 runs.
+  - *What happened:* on the profile, "Register a vote key" made the tester wonder whether it was the same kind of thing as creating an account.
+  - *Why:* one word for two different acts.
+  - *Change:* "Use a vote key", or "Enter your vote key".
+  - *Belongs to:* app copy.
+- **I6. The note about verifying shows once, at the foot of a phone screen.** Severity 1, open, seen in 1 of 2 runs.
+  - *What happened:* after signing up, the tester read the note, but said it "sat low on the screen, just above the bottom tab bar, far from where my eyes were", easy to miss on a phone. On the next page it was gone (step 7, 2026-12-16).
+  - *Why:* the app sends an unverified email, a standing condition the person must act on, to the status line as a one-time message (`UserService.kt`). The status line is for what just happened. On a phone it sits at the foot of the screen, and it clears on the next page.
+  - *Change:* keep "Your account is ready" in the status line, and say "Your email isn't confirmed yet" as a note at the top of the profile until it is. That is the design system's Note, and P11.8 (a message that must be read never disappears on its own). One change could answer I2 too.
+  - *Belongs to:* app flow. Rule: P11.8.
+
+### A2. Find out when the demo compo starts
+
+- **Task:** Find out on which day and at what time the demo compo starts.
+- **Role:** Participant. **Starts at:** `/`. **Device:** phone.
+- **How often:** 5. Most attendees check the schedule many times during the party.
+- **Done when:** the tester names the day and time the schedule has for the demo compo.
+- **Touches:** `/`, `/schedule`, `schedule/`, `frontpage/`
+- **Needs:** a schedule with a demo compo
+- **Status:** untested
+
+### A3. Give your votes in the demo compo
+
+- **Task:** Give your votes in the demo compo. "Cube Dance" was the best, and "Night Drive" second.
+- **Role:** Participant with the right to vote. **Starts at:** `/`. **Device:** phone.
+- **How often:** 5. Most attendees vote in several compos each party.
+- **Done when:** the participant's votes in the demo compo rank "Cube Dance" highest and "Night Drive" second.
+- **Touches:** `/vote`, `/vote/{entry}`, `voting/`
+- **Needs:** a participant with voting rights, and a demo compo with those entries, open for voting
+- **Status:** untested
+
+### A4. Get the right to vote with the key on your ticket
+
+- **Task:** Your ticket has the vote key on it. Use it so that you can vote.
+- **Role:** Participant without voting rights. **Starts at:** `/`. **Device:** phone.
+- **How often:** 4. Every attendee who votes does it once a party.
+- **Done when:** the participant has voting rights.
+- **Touches:** `/vote/register`, `voting/`
+- **Needs:** a participant account, and an unused vote key to give the tester
+- **Status:** untested
+
+### A5. See who won the demo compo
+
+- **Task:** See who won the demo compo, and how many points they got.
+- **Role:** Visitor. **Starts at:** `/`, signed out. **Device:** phone.
+- **How often:** 4. Most attendees, and people who weren't there, after the party.
+- **Done when:** the tester names the winner and their points as the results show them.
+- **Touches:** `/results`, `/results.txt`, `compos/`
+- **Needs:** published results for a demo compo
+- **Status:** untested
+
+### A6. Send your demo to the demo compo
+
+- **Task:** Send your demo "Cube Dance" by Sanna to the demo compo. The file is cubedance.zip.
+- **Role:** Participant. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. Some attendees, once or a few times a party.
+- **Done when:** an entry "Cube Dance" by Sanna with the file cubedance.zip is in the demo compo.
+- **Touches:** `/entries`, `/entries/submit`, `/entries/submit/{compoId}`, `entries/`
+- **Needs:** a participant account, a demo compo open for entries, and cubedance.zip in `ux/files/`
+- **Status:** untested
+
+### A7. Tell everyone in the hall that pizza has arrived
+
+- **Task:** The pizza has arrived. Put a message for everyone in the hall on the big screen: "Pizza has arrived at the info desk".
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. A few organisers, often during the party.
+- **Done when:** the big screen (`/screen`) shows the message.
+- **Touches:** `/admin/screen`, `/admin/screen/adhoc`, `infoscreen/`
+- **Status:** untested
+
+### A8. Show a ten-minute countdown before the next compo
+
+- **Task:** The next compo starts in ten minutes. Show a countdown to it on the big screen.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. A few organisers, before every compo.
+- **Done when:** the big screen shows a timer counting down from about ten minutes.
+- **Touches:** `/admin/screen/timer`, `timer/`
+- **Status:** untested
+
+### A9. Show the demo compo's entries in the hall, one after another
+
+- **Task:** The demo compo starts now. Show its entries on the big screen one after another, and move to the next entry when one has been shown.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. A few organisers, for every compo.
+- **Done when:** the big screen has shown the first entry and then the second.
+- **Touches:** `/admin/compos/{id}/run`, `/admin/screen/compos`, `compos/admin/`, `infoscreen/`
+- **Needs:** a demo compo with entries
+- **Status:** untested
+
+### A10. Let people vote in the demo compo
+
+- **Task:** The demo compo has been shown. Let people vote in it now.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. A few organisers, after every compo.
+- **Done when:** voting is open in the demo compo.
+- **Touches:** `/admin/compos/{id}`, `/admin/compos/{id}/setVoting/{state}`, `compos/admin/`
+- **Needs:** a demo compo with entries
+- **Status:** untested
+
+### A11. Move the demo compo half an hour later
+
+- **Task:** The demo compo is late. Move it half an hour later, so that the schedule people see is right.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. A few organisers, several times a party.
+- **Done when:** the demo compo's start in the schedule is 30 minutes later than it was.
+- **Touches:** `/admin/schedule`, `/admin/schedule/events/{id}`, `/admin/schedule/events/{id}/shift`, `schedule/admin/`
+- **Needs:** a schedule with a demo compo
+- **Status:** untested
+
+### A12. Put the final version of your demo in place of the one you sent
+
+- **Task:** You fixed a bug in "Cube Dance". Put the fixed version, cubedance-final.zip, in place of the file you sent.
+- **Role:** Participant. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 2. Some entrants, now and then before the deadline.
+- **Done when:** the entry "Cube Dance" has the file cubedance-final.zip.
+- **Touches:** `/entries`, `/entries/{id}`, `entries/`
+- **Needs:** a participant with the entry "Cube Dance" in a demo compo still open for entries, and cubedance-final.zip in `ux/files/`
+- **Status:** untested
+
+### A13. Add a compo for 4k intros
+
+- **Task:** Add a compo for 4k intros, and let people send their entries to it.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 2. A few organisers, when they prepare a party.
+- **Done when:** a compo for 4k intros exists, and it is open for entries.
+- **Touches:** `/admin/compos`, `/admin/compos/{id}`, `compos/admin/`
+- **Status:** untested
+
+### A14. Put the opening ceremony on the schedule
+
+- **Task:** Put the opening ceremony on the schedule, on Friday at 18:00.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 2. A few organisers, when they prepare a party.
+- **Done when:** the schedule people see has the opening ceremony on Friday at 18:00.
+- **Touches:** `/admin/schedule`, `/admin/schedule/events`, `schedule/admin/`
+- **Status:** untested
+
+### A15. Make vote keys for 100 visitors
+
+- **Task:** Make vote keys for 100 visitors, ready to print.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 2. One organiser, once a party.
+- **Done when:** 100 unused vote keys exist, and the tester has reached the page that prints them.
+- **Touches:** `/admin/voting`, `/admin/voting/generate`, `/admin/voting/print/{set}`, `voting/admin/`
+- **Status:** untested
+
+### A16. Make the demo compo's results public
+
+- **Task:** Voting in the demo compo is over. Make its results public.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 2. A few organisers, once a compo, at the end of the party.
+- **Done when:** the demo compo's results are on the public results page.
+- **Touches:** `/admin/compos/{id}`, `/admin/compos/{id}/publishResults`, `/results`, `compos/admin/`
+- **Needs:** a demo compo with votes, voting closed
+- **Status:** untested
+
+### A17. Give the party its name and dates
+
+- **Task:** This year's party is "Winter Jam", from Friday 12 to Sunday 14 February 2027. Give the site that name and those dates.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 1. One organiser, once a party.
+- **Done when:** the site shows the name "Winter Jam", and its settings hold those dates.
+- **Touches:** `/admin/settings`, `/wizard`, `settings/`, `wizard/`
+- **Status:** untested
+
+### A18. Let a fellow organiser run the party with you
+
+- **Task:** Your friend Mikko has made himself an account. Let him run the party with you, with the same rights you have.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 1. One organiser, a few times a party.
+- **Done when:** the user Mikko is an admin.
+- **Touches:** `/admin/users`, `/admin/users/{id}`, `users/`
+- **Needs:** a user named Mikko
+- **Status:** untested
+
+## Removed actions
+
+None yet.

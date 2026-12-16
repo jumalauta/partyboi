@@ -17,11 +17,11 @@ object RegistrationPage {
             dsForm(
                 url = "/register",
                 form = formData,
-                submitLabel = "Register",
+                submitLabel = "Create account",
                 errorSummary = "The account wasn’t created",
                 autocomplete = mapOf("name" to "username", "password" to "new-password", "password2" to "new-password", "email" to "email"),
                 formId = "register",
-                submitButton = recaptcha?.let { config -> { dsRecaptchaSubmitButton("register", "Register", config) } },
+                submitButton = recaptcha?.let { config -> { dsRecaptchaSubmitButton("register", "Create account", config) } },
             )
         }
 }
