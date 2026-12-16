@@ -104,7 +104,9 @@ class AdminAssetsTest : PartyboiTester {
         it.post("/admin/assets/delete/gone.dat", formData { }) { it.redirectsTo("/admin/assets") }
         it.get("/admin/assets", HttpStatusCode.OK) {
             relaxed = true
-            findFirst("main") { assert(!text.contains("gone.dat")) { "gone.dat should be deleted" } }
+            // The page opens with what was done, and the file is no longer listed
+            findFirst("main > [role=note]:first-child") { assert(text.startsWith("gone.dat")) { "the page should say gone.dat was deleted: $text" } }
+            findAll("main table") { forEach { table -> assert(!table.text.contains("gone.dat")) { "gone.dat should be deleted" } } }
         }
 
         // A folder that isn't there has no question to ask

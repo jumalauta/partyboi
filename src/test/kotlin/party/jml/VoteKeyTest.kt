@@ -119,7 +119,7 @@ class VoteKeyTest : PartyboiTester {
             findFirst("a[href='/vote']") {
                 text.toBe("Voting")
             }
-            findFirst("[data-ds-status] [role=status]") {
+            findFirst("main > [role=note]:first-child") {
                 text.toBe("You have been granted rights to vote.")
             }
         }

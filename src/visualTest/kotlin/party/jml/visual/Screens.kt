@@ -172,6 +172,14 @@ object Screens {
             add(Screen("register-taken", Who.NOBODY, "/register", enforced = true) {
                 fill("input[name=name]", "Pixelmancer"); fill("input[name=password]", Fixture.PASSWORD); fill("input[name=password2]", Fixture.PASSWORD); send()
             })
+            // Signed up: the welcome arrives with the next page, as a note at its top (ux/logbook.md, I8). Each width
+            // signs up anew, so each needs a name of its own.
+            var newcomers = 0
+            add(Screen("register-done", Who.NOBODY, "/register", enforced = true) {
+                newcomers++
+                fill("input[name=name]", "Seagull $newcomers"); fill("input[name=password]", Fixture.PASSWORD); fill("input[name=password2]", Fixture.PASSWORD)
+                fill("input[name=email]", "seagull$newcomers@example.com"); send()
+            })
             add(Screen("reset-password", Who.NOBODY, "/reset-password", enforced = true))
             add(Screen("reset-password-expired", Who.NOBODY, "/reset-password/not-a-valid-code", enforced = true))
             add(Screen("reset-password-sent", Who.NOBODY, "/reset-password-sent", enforced = true))

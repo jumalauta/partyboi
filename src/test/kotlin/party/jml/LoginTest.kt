@@ -113,7 +113,10 @@ class LoginTest : PartyboiTester {
         // User can see the entry page now, and is told the account is ready. With no address given, no link is spoken of.
         it.get("/entries") {
             findFirst("h1") { text.toBe("Entries") }
-            findFirst("[data-ds-status] [role=status]") { text.toBe("Welcome, foobar. Your account is ready to use.") }
+            // The result of signing up arrives with the page, at its top before the heading, not in the status line (I8)
+            findFirst("main > [role=note]:first-child") { text.toBe("Welcome, foobar. Your account is ready to use.") }
+            findFirst("main > [role=note]:first-child") { attribute("data-tone").toBe("success") }
+            findFirst("[data-ds-status] [role=status]") { text.toBe("") }
         }
 
         // Register with same username again -> shows an error
@@ -228,7 +231,7 @@ class LoginTest : PartyboiTester {
         // Expect that we cannot vote yet, and are told the account is ready, that a link went to the address and
         // what confirming it gives
         it.get("/") {
-            findFirst("[data-ds-status] [role=status]") {
+            findFirst("main > [role=note]:first-child") {
                 text.toBe(
                     "Welcome, zorro. Your account is ready to use. We sent a link to zorro@email.com to confirm the address is yours. " +
                             "Confirming it gives you the right to vote."
@@ -257,7 +260,7 @@ class LoginTest : PartyboiTester {
         // Verificate email
         it.get(verificationLink) {
             // Two results of one action are one message in the status line
-            findFirst("[data-ds-status] [role=status]") {
+            findFirst("main > [role=note]:first-child") {
                 text.toBe("Your email address is confirmed. You have been granted rights to vote.")
             }
             findFirst("a[href='/vote']") {

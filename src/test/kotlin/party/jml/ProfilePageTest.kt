@@ -51,7 +51,7 @@ class ProfilePageTest : PartyboiTester {
             it.redirectsTo("/")
         }
         it.get("/") {
-            findFirst("[data-ds-status] [role=status]") {
+            findFirst("main > [role=note]:first-child") {
                 text.toBe("Welcome, Sanna. Your account is ready to use. We sent a link to sanna@example.com to confirm the address is yours.")
             }
         }
@@ -72,7 +72,7 @@ class ProfilePageTest : PartyboiTester {
             htmlDocument(emails.last().content) { findFirst("a") { attribute("href").replace("localhost", "") } }
         }
         it.get("/profile") {
-            findFirst("[data-ds-status] [role=status]") { text.toBe("We sent a new link to sanna@example.com.") }
+            findFirst("main > [role=note]:first-child") { text.toBe("We sent a new link to sanna@example.com.") }
         }
 
         it.get(link) {}

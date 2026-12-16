@@ -16,7 +16,9 @@ import party.jml.partyboi.messages.MessageType
  *
  * [error] starts the document title with "Error: ", for a page that shows a form's errors, so a screen reader
  * says so first. [status] is the HTTP status the page is sent with. [task] is for a page of one short task, such as
- * signing in: its column sits in the middle of the window (the design system's main.task).
+ * signing in: its column sits in the middle of the window (the design system's main.task). [mainAttributes] go on the
+ * page's main, such as the design system's data-ds-refresh. A page sets them here and never on main in [children]:
+ * the result of the action that led to the page is written into main first, and after that main can't change.
  *
  * The theme follows the device unless this device keeps another in the design system's ds-theme cookie, which
  * the profile page's theme switch sets. respondPage passes the cookie in, so the page is sent in its theme.
@@ -26,6 +28,7 @@ data class DsPage(
     val error: Boolean = false,
     val status: HttpStatusCode = HttpStatusCode.OK,
     val task: Boolean = false,
+    val mainAttributes: Map<String, String> = emptyMap(),
     val children: MAIN.() -> Unit,
 ) : Renderable, Themeable, Messaging {
     override fun statusCode(): HttpStatusCode = status
@@ -109,9 +112,11 @@ data class DsPage(
                 main(classes = if (task) "task" else null) {
                     id = "main"
                     tabIndex = "-1"
+                    attributes.putAll(mainAttributes)
+                    arrivalNote(messages)
                     children()
                 }
-                statusRegion(messages)
+                statusRegion()
             }
         }
     }
@@ -192,37 +197,53 @@ private fun FlowContent.accountMenu(user: User) {
 }
 
 /**
- * The page's one live region and status line, present from page load (the design system's "Status region"). The
- * messages the server queued for this user, such as after a redirect, are in it from the start. The line holds one
- * message, so several results of one action are said as one: "Your email has been verified. You have been granted
- * rights to vote." An error goes to the alert and leads the tone.
+ * The result of the action that led to this page, which the server queued for the user before a redirect, such as
+ * "Welcome, Sanna. Your account is ready to use.": a note at the very top of the page, before its heading (the design
+ * system's Note). After a page change the eyes start at the top, and on a phone the status line at the foot was missed
+ * (ux/logbook.md, I8). Several results of one action are said as one: "Your email has been verified. You have been
+ * granted rights to vote." An error leads, and gives the tone. It is gone on the next page.
  */
-private fun FlowContent.statusRegion(messages: List<Message>) {
+private fun FlowContent.arrivalNote(messages: List<Message>) {
+    if (messages.isEmpty()) return
     val (errors, others) = messages.partition { it.type == MessageType.ERROR }
-    val lead = errors.firstOrNull() ?: others.firstOrNull()
+    val said = errors + others
+    val tone = said.first().type.tone
+    div {
+        attributes["role"] = "note"
+        attributes["data-tone"] = tone
+        dsIcon(TONE_ICONS.getValue(tone))
+        div { p { +said.joinToString(" ") { it.text } } }
+    }
+}
+
+/**
+ * The page's one live region and status line, present and empty from page load (the design system's "Status region").
+ * It says what happens on the page the user is on, such as an autosave. What arrives with a page is its arrival note.
+ */
+private fun FlowContent.statusRegion() {
     div {
         div {
             attributes["data-ds-status"] = ""
-            lead?.let { attributes["data-tone"] = it.type.tone }
-            listOf("info" to "info-circle", "success" to "circle-check", "warning" to "alert-triangle", "danger" to "alert-circle")
-                .forEach { (tone, icon) ->
-                    svg(classes = "icon") {
-                        attributes["data-tone"] = tone
-                        attributes["aria-hidden"] = "true"
-                        unsafe { +"""<use href="${BuildInfo.ds("dist/icons.svg")}#$icon"/>""" }
-                    }
+            TONE_ICONS.forEach { (tone, icon) ->
+                svg(classes = "icon") {
+                    attributes["data-tone"] = tone
+                    attributes["aria-hidden"] = "true"
+                    unsafe { +"""<use href="${BuildInfo.ds("dist/icons.svg")}#$icon"/>""" }
                 }
-            p {
-                role = "status"
-                if (errors.isEmpty() && others.isNotEmpty()) +others.joinToString(" ") { it.text }
             }
-            p {
-                role = "alert"
-                if (errors.isNotEmpty()) +(errors + others).joinToString(" ") { it.text }
-            }
+            p { role = "status" }
+            p { role = "alert" }
         }
     }
 }
+
+/** Each tone's icon, as the design system's status line and note have them. */
+private val TONE_ICONS = linkedMapOf(
+    "info" to "info-circle",
+    "success" to "circle-check",
+    "warning" to "alert-triangle",
+    "danger" to "alert-circle",
+)
 
 private val MessageType.tone: String
     get() = when (this) {
