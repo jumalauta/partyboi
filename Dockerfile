@@ -4,7 +4,9 @@ RUN mkdir -p /home/gradle/cache_home
 ENV GRADLE_USER_HOME=/home/gradle/cache_home
 COPY build.gradle.* /home/gradle/app/
 WORKDIR /home/gradle/app
-RUN gradle clean build -i --stacktrace
+# Only Gradle's caches are wanted here. The visual tests run in CI's Tests job, so their Chromium isn't installed:
+# Playwright's own node needs libatomic, which this image doesn't have.
+RUN gradle clean build -x visualTest -x installChromium -i --stacktrace
 
 # Stage 2: Build Application
 FROM gradle:jdk21-noble AS build
