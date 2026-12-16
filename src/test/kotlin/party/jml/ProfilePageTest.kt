@@ -7,8 +7,11 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import it.skrape.matchers.toBe
 import it.skrape.selects.html5.h1
+import it.skrape.core.htmlDocument
+import party.jml.partyboi.email.EmailMessage
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ProfilePageTest : PartyboiTester {
@@ -27,6 +30,53 @@ class ProfilePageTest : PartyboiTester {
         it.get("/profile", HttpStatusCode.OK) {
             h1 { findFirst { text.toBe("Profile") } }
         }
+    }
+
+    // Until the address is confirmed the profile says so in a note, with a way to have the link sent again. The note
+    // goes once the link is opened.
+    @Test
+    fun testUnconfirmedEmailNote() = test {
+        it.post(
+            "/register",
+            formData {
+                append("name", "Sanna")
+                append("password", "password")
+                append("password2", "password")
+                append("email", "sanna@example.com")
+                append("isUpdate", "")
+            }
+        ) {
+            it.redirectsTo("/")
+        }
+        it.get("/") {
+            findFirst("[data-ds-status] [role=status]") {
+                text.toBe("Welcome, Sanna. Your account is ready to use. We sent a link to sanna@example.com to confirm the address is yours.")
+            }
+        }
+        it.get("/profile") {
+            findFirst("#account-title + [role=note] p") {
+                text.toBe("Your email address isn’t confirmed yet. Open the link we sent to sanna@example.com.")
+            }
+            findFirst("[role=note] form[action='/profile/send-verification'] button") { text.toBe("Send the link again") }
+        }
+
+        val mailsBefore = it.getJson<List<EmailMessage>, _>("/test/mock-emails") { emails -> emails.size }
+        val resend = it.client.submitForm("/profile/send-verification", parameters {})
+        assertEquals(HttpStatusCode.Found, resend.status)
+        assertEquals("/profile", resend.headers[HttpHeaders.Location])
+        val link = it.getJson<List<EmailMessage>, _>("/test/mock-emails") { emails ->
+            assertEquals(mailsBefore + 1, emails.size, "the link went again")
+            assertEquals("sanna@example.com", emails.last().recipient)
+            htmlDocument(emails.last().content) { findFirst("a") { attribute("href").replace("localhost", "") } }
+        }
+        it.get("/profile") {
+            findFirst("[data-ds-status] [role=status]") { text.toBe("We sent a new link to sanna@example.com.") }
+        }
+
+        it.get(link) {}
+        val profile = it.client.get("/profile").bodyAsText()
+        assertFalse("isn’t confirmed yet" in profile, "the note goes once the address is confirmed")
+        assertFalse("/profile/send-verification" in profile)
     }
 
     // With scripting off the theme switch posts. The answer keeps the theme in the design system's ds-theme cookie,

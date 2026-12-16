@@ -43,6 +43,8 @@ enum class Who(val userName: String?) {
     ENTRANT("Pixelmancer"),
     /** A visitor who has just registered: no entries, no vote key, no email. */
     NEWCOMER("Jaakko Korhonen"),
+    /** A visitor whose email address isn't confirmed yet. */
+    UNCONFIRMED("Kernel Panic Kim"),
 }
 
 /** What the screens need to find in the fixture. */

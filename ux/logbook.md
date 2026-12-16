@@ -2,17 +2,17 @@
 
 This is Partyboi, a demoparty competition and info screen management system.
 
-Surveyed at `5065c5e` on 2026-12-15.
+Surveyed at `5065c5e` on 2026-12-15, and again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16.
 
 ## Running it for a test
 
 - **Start:** from the repository's root, with the database below running:
 
   ```sh
-  PORT=8130 DB_PORT=5436 DB_DATABASE=partyboi FILES=$PWD/build/ux-data/files SHARED_FILES=$PWD/build/ux-data/shared ./gradlew run -Pdevelopment -q
+  PORT=8130 DB_PORT=5436 DB_DATABASE=partyboi FILES=$PWD/build/ux-data/files SHARED_FILES=$PWD/build/ux-data/shared ./gradlew run -Pdevelopment -q --args="-P:email.mock=true"
   ```
 
-  Then http://127.0.0.1:8130/. `-Pdevelopment` allows the default admin account. Without `--offline` the first build fetches what Gradle lacks.
+  Then http://127.0.0.1:8130/. `-Pdevelopment` allows the default admin account. `-P:email.mock=true` turns on the mock email service (see Email). Without `--offline` the first build fetches what Gradle lacks.
 - **Known state:** an empty party. Only the admin account exists, with no compos, no schedule and no slides. To put it back, stop the app and make a new database held in memory, apart from the dev database on 5432 and the design system's checks on 5435:
 
   ```sh
@@ -23,7 +23,7 @@ Surveyed at `5065c5e` on 2026-12-15.
   ```
 
   The app migrates the new database when it starts. There is no fuller state yet: see the actions marked **Needs**. On 2026-12-15 the owner agreed to a Gradle task that starts the app with the visual tests' `Fixture`, a full party. It comes in a later round, and then the actions it can start lose their **Needs**.
-- **Checking a result:** `docker exec partyboi-ux psql -U postgres -d partyboi -c "select name, email, is_admin, email_verified from appuser"`
+- **Checking a result:** `docker exec partyboi-ux psql -U postgres -d partyboi -c "select name, email, is_admin, email_verified from appuser"`. The mails the app sent: `curl -s http://127.0.0.1:8130/test/mock-emails`.
 - **Accounts:**
 
   | Role | User | Password |
@@ -32,7 +32,7 @@ Surveyed at `5065c5e` on 2026-12-15.
 
 - **Files for uploads:** none yet. `ux/files/` gets them when an action that needs one can be tested.
 - **Locale:** en-GB.
-- **Email:** off. With `BREVO_APIKEY` unset the app uses its mock email service, so nothing is sent.
+- **Email:** the mock service, as a deployed party that sends email. It keeps the mails in memory, so nothing leaves the machine. Until 2026-12-16 this record said the mock was on without the `-P:email.mock=true` above, but with `BREVO_APIKEY` unset the app then has no email service at all: both A1 runs of 2026-12-15 and 2026-12-16 saw that. The owner chose the mock for every run from then on.
 
 ## Roles
 
@@ -46,7 +46,7 @@ Surveyed at `5065c5e` on 2026-12-15.
 
 | Id | Role | Task | How often | Device | Last tested | Result | Open insights |
 |---|---|---|---|---|---|---|---|
-| A1 | Visitor | Create yourself a user account. | 4 | Phone | 2026-12-16 | Success | 5 |
+| A1 | Visitor | Create yourself a user account. | 4 | Phone | 2026-12-16 | Success | 3 |
 | A2 | Participant | Find out when the demo compo starts. | 5 | Phone | | Needs | |
 | A3 | Participant | Give your votes in the demo compo. | 5 | Phone | | Needs | |
 | A4 | Participant | Get the right to vote with the key on your ticket. | 4 | Phone | | Needs | |
@@ -64,6 +64,7 @@ Surveyed at `5065c5e` on 2026-12-15.
 | A16 | Organiser | Make the demo compo's results public. | 2 | Desktop | | Needs | |
 | A17 | Organiser | Give the party its name and dates. | 1 | Desktop | | Untested | |
 | A18 | Organiser | Let a fellow organiser run the party with you. | 1 | Desktop | | Needs | |
+| A19 | Participant | Get a new email to confirm your address. | 2 | Phone | | Needs | |
 
 ### A1. Create yourself a user account
 
@@ -78,40 +79,59 @@ Surveyed at `5065c5e` on 2026-12-15.
 
 - 2026-12-15 at `5065c5e`: success, 9 commands, no wrong turns. [Report](runs/2026-12-15-A1.md)
 - 2026-12-16 on `ux-I3` at `5065c5e` with changes: success, 9 commands, no wrong turns. A retest watching I3. [Report](runs/2026-12-16-A1.md)
+- 2026-12-16 on `ux-I1-I2-I6` at `91b852a` with changes, with the mock email: success, 7 commands, no wrong turns. A retest watching I1, I2 and I6. [Report](runs/2026-12-16-A1-2.md)
+- 2026-12-16 on `ux-I1-I2-I6` at `91b852a` with changes (the second try), with the mock email: success, 7 commands, no wrong turns. A retest watching I1 and I7. [Report](runs/2026-12-16-A1-3.md)
 
 **Insights**
 
-- **I1. Signing up ends on a note that says the account isn't finished.** Severity 2, open, seen in 2 of 2 runs.
+- **I1. Signing up ends on a note that says the account isn't finished.** Severity 2, fixed on 2026-12-16 ([run](runs/2026-12-16-A1-3.md)), seen in 2 of 4 runs.
   - *What happened:* after the form was sent, the tester was signed in, but the only feedback was "To finish creating your account, verify your email using the instructions sent to sanna@example.com". It said the account "felt half-done", and went to the profile to find out (steps 7 to 9).
   - *Why:* the note speaks of creating the account as unfinished, though the account works and the email was marked optional. Nothing says the account is ready, or what verifying adds.
   - *Change:* "Welcome, Sanna. Your account is ready." Then, on its own: "We sent a link to sanna@example.com to confirm the address."
   - *Belongs to:* app copy.
-- **I2. The profile doesn't say whether the email is verified, and can't send the link again.** Severity 2, open, seen in 2 of 2 runs.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, with I2 and I6: after signing up the status line says "Welcome, Sanna. Your account is ready. We sent a link to sanna@example.com to confirm your address.", and while the address isn't confirmed the profile's Account section opens with a note and "Send the link again" (owner's choice, from also landing on the profile, and words only). It also fixes a bug found on the way: with no email service the note said a link was sent when none was. The email and the confirmation say "confirm" too. Retested on 2026-12-16 ([run](runs/2026-12-16-A1-2.md)): the tester read "Your account is ready" and was sure, with a smaller doubt left about what the link is for (I7). The owner said it needs more work.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, a second try building on the first, with I7: the message says "Your account is ready to use. We sent a link to sanna@example.com to confirm the address is yours." (owner's choice, from also landing on the profile, and showing the status line under the header on a phone). Retested on 2026-12-16 ([run](runs/2026-12-16-A1-3.md)): the tester was sure the account was made and raised no doubt about the link. The owner called it resolved.
+- **I2. The profile doesn't say whether the email is verified, and can't send the link again.** Severity 2, fixed on 2026-12-16, seen in 2 of 4 runs. No tester has reached the note since: the app's tests and the visual screen `profile-unconfirmed` show it, and A19 will test it.
   - *What happened:* the tester looked for the verification on the profile and found neither its state nor the note, which had gone (step 9).
   - *Why:* the note after signing up is the only place that mentions verifying. Only an admin can send the link again (`/admin/users/{id}/send-verification`).
   - *Change:* under Email on the profile, say "Not confirmed yet" with a button that sends the link again.
   - *Belongs to:* app flow.
-- **I3. Two "Register" buttons on the sign-up page.** Severity 2, fixed on 2026-12-16 ([run](runs/2026-12-16-A1.md)), seen in 1 of 2 runs.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, with I1 and I6: see I1. Retested on 2026-12-16: not reached, since the tester was sure from the message and never went to the profile. The app's tests and the visual screen `profile-unconfirmed` show the note and its resend. The owner said it needs more work.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, the second try (see I1): the owner called the group resolved.
+- **I3. Two "Register" buttons on the sign-up page.** Severity 2, fixed on 2026-12-16 ([run](runs/2026-12-16-A1.md)), seen in 1 of 4 runs.
   - *What happened:* the tester hesitated over which "Register" sends the form: the header's or the one under the form (step 7).
   - *Why:* the header keeps offering "Register" on the register page itself, and the form's button has the same word.
   - *Change:* name the form's button for its outcome, "Create account", and leave "Register" out of the header on this page.
   - *Belongs to:* app copy. Rule: P9.8 (buttons name the outcome).
   - *Attempts:* 2026-12-16 on `ux-I3`: the form's button says "Create account", and the design system's header shows an action that leads to the current page as a plain label, with no pill (owner's choice, from a header that drops the link, a rename alone, and this). Retested on 2026-12-16: the stumble didn't come back, and the tester tapped "Create account" without hesitating. The owner called it resolved.
-- **I4. The password's rule isn't stated.** Severity 1, open, seen in 1 of 2 runs.
-  - *What happened:* the tester saw no rules and "just hoped" its password was good enough (step 4). It was long enough, so this run cost nothing.
+- **I4. The password's rule isn't stated.** Severity 2, open, seen in 3 of 4 runs.
+  - *What happened:* the tester saw no rules and "just hoped" its password was good enough (step 4). It was long enough, so this run cost nothing. On 2026-12-16 (second run) a tester "hesitated briefly because nothing said what the password had to look like" (step 4), so the severity went up to 2.
   - *Why:* the password must be at least 8 characters (`@EmptyOrMinLength(8)` in `UserCredentials`), and the field says nothing until the form is refused.
   - *Change:* help text at the field: "At least 8 characters."
   - *Belongs to:* app copy. Rule: P10.1 (rules are stated before submission).
-- **I5. "Register" means both creating an account and using a vote key.** Severity 1, open, seen in 1 of 2 runs.
+- **I5. "Register" means both creating an account and using a vote key.** Severity 1, open, seen in 1 of 4 runs.
   - *What happened:* on the profile, "Register a vote key" made the tester wonder whether it was the same kind of thing as creating an account.
   - *Why:* one word for two different acts.
   - *Change:* "Use a vote key", or "Enter your vote key".
   - *Belongs to:* app copy.
-- **I6. The note about verifying shows once, at the foot of a phone screen.** Severity 1, open, seen in 1 of 2 runs.
+- **I6. The note about verifying shows once, at the foot of a phone screen.** Severity 1, fixed on 2026-12-16 ([run](runs/2026-12-16-A1-2.md)), seen in 1 of 4 runs. Where the status line sits is I8.
   - *What happened:* after signing up, the tester read the note, but said it "sat low on the screen, just above the bottom tab bar, far from where my eyes were", easy to miss on a phone. On the next page it was gone (step 7, 2026-12-16).
   - *Why:* the app sends an unverified email, a standing condition the person must act on, to the status line as a one-time message (`UserService.kt`). The status line is for what just happened. On a phone it sits at the foot of the screen, and it clears on the next page.
   - *Change:* keep "Your account is ready" in the status line, and say "Your email isn't confirmed yet" as a note at the top of the profile until it is. That is the design system's Note, and P11.8 (a message that must be read never disappears on its own). One change could answer I2 too.
   - *Belongs to:* app flow. Rule: P11.8.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, with I1 and I2: see I1. The design system's section now keeps a note a group gap from what follows it. Retested on 2026-12-16: the instruction no longer lives only in the status line, but the tester again found the message at the foot of the screen easy to miss, which is I8. The owner said it needs more work.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, the second try (see I1): the owner called the group resolved.
+- **I7. The message after signing up doesn't say whether the account needs the link first.** Severity 1, fixed on 2026-12-16 ([run](runs/2026-12-16-A1-3.md)), seen in 1 of 4 runs.
+  - *What happened:* the tester was sure the account was made, but wondered "whether I must click the email link before I can enter a compo. The message only said a link was sent" (2026-12-16, second run, step 7).
+  - *Why:* the message says a link went to the address, and nothing says the account works without it. Confirming changes nothing for the person unless the party gives voting rights by an email list, and then the message says so.
+  - *Change:* "Welcome, Sanna. Your account is ready to use. We sent a link to sanna@example.com to confirm the address is yours."
+  - *Belongs to:* app copy.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, with I1: see I1's second try. Retested on 2026-12-16: the doubt didn't come back. The owner called it resolved.
+- **I8. On a phone, the message after signing up sits at the foot of the screen.** Severity 2, open, seen in 3 of 4 runs, the first of them logged as I6.
+  - *What happened:* "The welcome message appeared at the very bottom of the screen, just above the tab bar, far from the button I had tapped in the middle. I only spotted it because I looked over the whole screen." The header's name had told it the same (2026-12-16, second run, step 7). The 2026-12-16 first run said the same of the old note (I6). In the third run of 2026-12-16 the tester said the same, and that, since the page behind it was the Info page it had started from, "at first it looked as if nothing had happened", so the severity went up to 2. It suggested "showing the welcome message nearer the top, or landing somewhere new after signing up".
+  - *Why:* the design system's status line sits at the bottom of the window, above the navigation bar on a compact one (`components/README.md`, Status region: "The status line stays in view"). After a page change, the eyes start at the top. Bottom is also where Android shows a snackbar, so the place is a platform convention, not an oversight.
+  - *Change:* none in the app. If it comes back where it costs something, the design system could weigh a message that arrives with a new page showing under the header on a compact window.
+  - *Belongs to:* design system: the Status region, on a compact window. Rule: P11.8 decides that it stays, not where.
 
 ### A2. Find out when the demo compo starts
 
@@ -276,6 +296,16 @@ Surveyed at `5065c5e` on 2026-12-15.
 - **Touches:** `/admin/users`, `/admin/users/{id}`, `users/`
 - **Needs:** a user named Mikko
 - **Status:** untested
+
+### A19. Get a new email to confirm your address
+
+- **Task:** You never got the email that confirms your address, or you deleted it. Get a new one.
+- **Role:** Participant whose email address isn't confirmed. **Starts at:** `/`. **Device:** phone.
+- **How often:** 2. Some attendees, once, when the first mail went astray.
+- **Done when:** a second mail to confirm the address went to the participant (`/test/mock-emails`).
+- **Touches:** `/profile`, `/profile/send-verification`, `users/ProfilePage.kt`, `users/UserMgmtRouting.kt`, `auth/UserService.kt`
+- **Needs:** a participant account whose email address isn't confirmed
+- **Status:** untested. Added on 2026-12-16, when the profile gained the way to do it.
 
 ## Removed actions
 

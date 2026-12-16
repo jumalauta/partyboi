@@ -10,13 +10,13 @@ object EmailTemplates {
     fun emailVerification(recipient: User, verificationCode: String, instanceName: String, hostName: String) =
         EmailMessage.build(
             recipient = requireNotNull(recipient.email) { "Cannot send verification email to user without email address" },
-            subject = "Verify your $instanceName email address",
+            subject = "Confirm your $instanceName email address",
         ) {
             p { +"Hi, ${recipient.name}!" }
-            p { +"Thanks for signing up to $instanceName! Verify your email address with the link below:" }
+            p { +"Thanks for signing up to $instanceName! Confirm your email address with the link below:" }
             p {
                 a(href = "$hostName/verify/${recipient.id}/$verificationCode") {
-                    +"\uD83D\uDC49 Verify email"
+                    +"\uD83D\uDC49 Confirm email address"
                 }
             }
             p { +"If you didn't request this, you can safely ignore this message." }

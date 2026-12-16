@@ -2,6 +2,7 @@ package party.jml.partyboi.auth
 
 import party.jml.partyboi.validation.MinLength
 import arrow.core.Either
+import arrow.core.getOrElse
 import arrow.core.Option
 import arrow.core.raise.either
 import kotlinx.coroutines.runBlocking
@@ -64,7 +65,7 @@ class UserService(private val app: AppServices) : Logging() {
             if (sendVerificationEmail(updatedUser)?.bind() == true) {
                 app.messages.sendMessage(
                     userId, MessageType.INFO,
-                    "To finish updating your email, verify it using the instructions sent to ${updatedUser.email}"
+                    "We sent a link to ${updatedUser.email} to confirm your new address."
                 )
             }
         }
@@ -114,18 +115,27 @@ class UserService(private val app: AppServices) : Logging() {
                 else -> createdUser
             }
 
-            sendVerificationEmail(assignedUser)?.let { result ->
-                if (result.isRight()) {
-                    app.messages.sendMessage(
-                        assignedUser.id, MessageType.INFO,
-                        "To finish creating your account, verify your email using the instructions sent to ${assignedUser.email}"
-                    )
-                } else {
-                    app.messages.sendMessage(
-                        assignedUser.id, MessageType.WARNING,
-                        "Sending verification email failed. Some features may not be enabled. Contact the organizers."
-                    )
-                }
+            // One message for the one action. The account can be used whether or not the address is confirmed, so
+            // the message says so first, and says what the link is for: a tester otherwise wondered whether it had
+            // to be opened before entering a compo. It speaks of a link only when one left: with no address, or no email
+            // service, none did. Until the address is confirmed the profile says so in a note, with a way to have
+            // the link sent again.
+            val ready = "Welcome, ${assignedUser.name}. Your account is ready to use."
+            val sent = sendVerificationEmail(assignedUser)
+            when {
+                sent == null || sent.getOrNull() == false ->
+                    app.messages.sendMessage(assignedUser.id, MessageType.SUCCESS, ready)
+
+                sent.isRight() -> app.messages.sendMessage(
+                    assignedUser.id, MessageType.SUCCESS,
+                    "$ready We sent a link to ${assignedUser.email} to confirm the address is yours." +
+                            (if (confirmingGivesVote(assignedUser)) " Confirming it gives you the right to vote." else "")
+                )
+
+                else -> app.messages.sendMessage(
+                    assignedUser.id, MessageType.WARNING,
+                    "$ready The link to confirm ${assignedUser.email} couldn’t be sent. You can send it again from your profile."
+                )
             }
 
             assignedUser
@@ -167,7 +177,7 @@ class UserService(private val app: AppServices) : Logging() {
             app.messages.sendMessage(
                 userId,
                 MessageType.SUCCESS,
-                "Your email has been verified."
+                "Your email address is confirmed."
             )
             processAutomaticVoteKeyByEmail(userId).bind()
         } else {
@@ -204,6 +214,13 @@ class UserService(private val app: AppServices) : Logging() {
             false
         }
     }
+
+    /** Whether confirming the user's email address would give them the right to vote, by the party's email list. */
+    suspend fun confirmingGivesVote(user: User): Boolean =
+        !user.votingEnabled && user.email != null &&
+                app.settings.automaticVoteKeys.get().getOrNull() == AutomaticVoteKeys.PER_EMAIL &&
+                app.settings.verifiedEmailsOnly.get().getOrElse { true } &&
+                app.settings.voteKeyEmailList.get().getOrElse { emptyList() }.contains(user.email)
 
     fun requestUserSessionReload(userId: UUID) {
         userSessionReloadRequests.add(userId)

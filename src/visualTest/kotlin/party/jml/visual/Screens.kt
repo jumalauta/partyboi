@@ -273,6 +273,8 @@ object Screens {
             // ------------------------------------------------------------------ profile
             add(Screen("profile", Who.ENTRANT, "/profile", enforced = true))
             add(Screen("profile-newcomer", Who.NEWCOMER, "/profile", enforced = true))
+            // The note that the address isn't confirmed yet, with the way to have its link sent again
+            add(Screen("profile-unconfirmed", Who.UNCONFIRMED, "/profile", enforced = true))
             add(Screen("profile-admin", Who.ADMIN, "/profile", enforced = true))
             // Dark picked on a light device: the theme switch applies it at once and keeps it
             add(Screen("profile-theme-dark", Who.ENTRANT, "/profile", enforced = true) { pickTheme("dark") })

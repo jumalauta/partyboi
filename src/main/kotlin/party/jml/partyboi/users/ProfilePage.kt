@@ -7,6 +7,7 @@ import party.jml.partyboi.form.Form
 import party.jml.partyboi.form.dsForm
 import party.jml.partyboi.form.hasErrors
 import party.jml.partyboi.templates.DsPage
+import party.jml.partyboi.templates.dsIcon
 import party.jml.partyboi.voting.VoteKey
 import party.jml.partyboi.voting.VoteKeyType
 
@@ -23,6 +24,8 @@ object ProfilePage {
         credentials: Form<UserCredentials>,
         voteKeys: List<VoteKey>,
         theme: String,
+        unconfirmedEmail: String? = null,
+        confirmingGivesVote: Boolean = false,
     ) = DsPage("Profile", error = credentials.hasErrors) {
         h1 { +"Profile" }
         div(classes = "split") {
@@ -30,6 +33,25 @@ object ProfilePage {
                 section {
                     attributes["aria-labelledby"] = "account-title"
                     h2 { id = "account-title"; +"Account" }
+                    // Until the address is confirmed the account says so, with the way to have the link sent again.
+                    // It is a standing condition, so a note in the page and not a passing message (P11.8): testers
+                    // came here to look for it after the message about the link had gone.
+                    unconfirmedEmail?.let { email ->
+                        div {
+                            attributes["data-tone"] = "info"
+                            attributes["role"] = "note"
+                            dsIcon("info-circle")
+                            div {
+                                p {
+                                    +"Your email address isn’t confirmed yet. Open the link we sent to $email."
+                                    if (confirmingGivesVote) +" Confirming it gives you the right to vote."
+                                }
+                                form(action = "/profile/send-verification", method = FormMethod.post) {
+                                    button(type = ButtonType.submit) { +"Send the link again" }
+                                }
+                            }
+                        }
+                    }
                     dsForm(
                         url = "/profile",
                         form = credentials,
