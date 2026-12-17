@@ -19,6 +19,7 @@ import org.junit.jupiter.api.TestFactory
 import java.io.File
 import java.nio.file.Path
 import kotlin.test.assertTrue
+import party.jml.fixture.Who
 
 /**
  * Every screen of the app, at one window width in each width class, through the design system's audit

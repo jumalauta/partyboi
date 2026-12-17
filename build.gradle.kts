@@ -179,6 +179,29 @@ sourceSets {
         compileClasspath += sourceSets["main"].output
         runtimeClasspath += sourceSets["main"].output
     }
+    // The party fixture (src/fixture): a demoparty at any stage, for the visual tests and for ./fixture
+    create("fixture") {
+        compileClasspath += sourceSets["main"].output
+        runtimeClasspath += sourceSets["main"].output
+    }
+}
+
+configurations["fixtureImplementation"].extendsFrom(configurations["implementation"])
+configurations["fixtureRuntimeOnly"].extendsFrom(configurations["runtimeOnly"])
+dependencies { "visualTestImplementation"(sourceSets["fixture"].output) }
+
+// ./fixture <stage> [options] sets up a local Partyboi as a demoparty at a given stage (FixtureCli.kt). The script runs
+// Java itself, for its own exit status, input and Ctrl+C: this task builds the fixture and tells it the Java and the
+// classpath, one on each line.
+tasks.register("fixtureLaunch") {
+    description = "Builds ./fixture and prints its Java and classpath."
+    val classpath = sourceSets["fixture"].runtimeClasspath
+    dependsOn(classpath)
+    val java = "${System.getProperty("java.home")}/bin/java"
+    doLast {
+        println(java)
+        println(classpath.asPath)
+    }
 }
 
 val syncHarnessImplementation: Configuration by configurations.getting {

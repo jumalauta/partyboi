@@ -1,0 +1,9 @@
+#!/bin/sh
+# Sets up a local Partyboi as a demoparty at a given stage. ./fixture --help says how.
+cd "$(dirname "$0")" || exit 1
+launch=$(./gradlew -q --console=plain fixtureLaunch) || exit 1
+java=$(echo "$launch" | sed -n 1p)
+classpath=$(echo "$launch" | sed -n 2p)
+# Numbers and dates in English whatever the machine's locale, as in the visual tests and the app's image
+exec "$java" -Duser.language=en -Duser.country=US -Dlogback.configurationFile=logback-fixture.xml \
+    -cp "$classpath" party.jml.fixture.FixtureCliKt "$@"

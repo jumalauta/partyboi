@@ -1,4 +1,4 @@
-package party.jml.visual
+package party.jml.fixture
 
 import java.awt.BasicStroke
 import java.awt.Color

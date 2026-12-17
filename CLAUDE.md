@@ -29,6 +29,22 @@ docker compose -f docker-compose-dev.yml up
 
 The dev server runs on port 8124 (mapped to container port 8123). Default admin credentials: admin/password.
 
+### A party to work with (`./fixture`)
+
+`./fixture <stage> [options]` replaces the dev database and files with a demoparty, Harbour Lights 2026, at a stage:
+`empty` (a new install, the setup wizard waiting), `ready` (set up a week ahead, only the organiser), `open`,
+`entries`, `deadline`, `voting`, `midparty`, `ended`.
+`--rule none|everyone|network|confirmed|list` and `--no-tickets` choose how people get voting rights, `--start` the
+party's first day (by default the stage falls on today), and `--serve` goes on serving it on port 8130 (mock email,
+or `--no-email`). Without `--serve`, restart the dev app afterwards: it caches settings. `./fixture --help` says the
+rest. It only runs against a database on this machine.
+
+- The party is `src/fixture` (`Party.kt`), a source set of its own. The visual tests' fixture is the same party at
+  `midparty`, plus what only screens need (a sync log, errors, tasks, a duplicate from the fallback instance).
+- `FixtureCli.kt` starts the app as the visual tests do, but on `application.yaml` and the real clock, with the work
+  queue off while it sets up. The entries' audio and video files are made-up bytes, so it drops the media jobs they
+  queue. The script asks Gradle for the classpath (`fixtureLaunch`) and runs Java itself.
+
 ## Architecture
 
 **Server-side rendered Kotlin/Ktor app** — no frontend framework. HTML is generated using kotlinx.html DSL. Pages are
