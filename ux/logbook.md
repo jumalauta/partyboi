@@ -1,0 +1,487 @@
+# Interaction research logbook
+
+This is Partyboi, a demoparty competition and info screen management system.
+
+Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). `main` doesn't have the `ux-I*` branches yet, so the fixes of I1 to I8 aren't on it.
+
+## Running it for a test
+
+- **Start, in a known state:** a database of its own, held in memory, apart from the dev database on 5432 and the
+  design system's checks on 5435. Then `./fixture` sets up the party at the stage the action names and serves it:
+
+  ```sh
+  docker image inspect partyboi-ds-db >/dev/null 2>&1 || docker build -q -t partyboi-ds-db db-dev
+  docker rm -f partyboi-ux; docker run -d --name partyboi-ux -p 127.0.0.1:5436:5432 -e POSTGRES_PASSWORD=password -e POSTGRES_USER=postgres -e POSTGRES_DB=partyboi --tmpfs /var/lib/postgresql partyboi-ds-db
+  until docker exec partyboi-ux pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done
+  rm -rf build/ux-data && mkdir -p build/ux-data/files build/ux-data/shared
+  DB_PORT=5436 FILES=$PWD/build/ux-data/files SHARED_FILES=$PWD/build/ux-data/shared ./fixture <stage> [--rule <rule>] [--no-tickets] [--no-email] --serve --yes
+  ```
+
+  Then http://127.0.0.1:8130/. The stages: `empty` (a new install, the setup wizard waiting: the known state of every
+  run until 2026-12-16), `ready` (set up a week ahead, only the organiser's account), `open`, `entries`, `deadline`,
+  `voting`, `midparty`, `ended`. `./fixture --help` says what each
+  holds. The party is Harbour Lights 2026: 30 people, eight compos, 40 entries. The owner asked for it on 2026-12-16,
+  after the setup wizard held up every organiser action of that day's round (I10). Ctrl+C stops it, and the next run
+  makes a new database.
+- **Checking a result:** `docker exec partyboi-ux psql -U postgres -d partyboi -c "select name, email, is_admin, email_verified from appuser"`. The voting rights settings: `docker exec partyboi-ux psql -U postgres -d partyboi -c "select key, value from property where key like 'SettingsService.%'"` (a setting with no row is at its default). The mails the app sent: `curl -s http://127.0.0.1:8130/test/mock-emails`.
+- **Accounts:**
+
+  | Role | User | Password |
+  |---|---|---|
+  | Organiser | `admin`, or `Hanna Virtanen` | `password`, or `harbour-lights` |
+  | Participant who can vote, with entries | `Pixelmancer` | `harbour-lights` |
+  | Participant who just registered: no voting rights, no email address | `Jaakko Korhonen` | `harbour-lights` |
+
+  The fixture prints a ticket no one has used yet, while tickets are on.
+- **Files for uploads:** none yet. `ux/files/` gets them when an action that needs one can be tested.
+- **Locale:** en-GB.
+- **Email:** the mock service by default, as a deployed party that sends email. It keeps the mails in memory, so nothing leaves the machine. `--no-email` runs without an email service (A23). Until 2026-12-16 this record said the mock was on without asking for it, but the app then has no email service at all: both A1 runs of 2026-12-15 and 2026-12-16 saw that. The owner chose the mock for every run from then on.
+- **Not updated yet:** the actions still name `/` and an empty party, and the **Needs** that the stages now meet are still listed. The next round's survey gives each action its stage.
+
+## Roles
+
+| Role | Who they are | Starts |
+|---|---|---|
+| Visitor | Coming to the party, has heard it has a website | Signed out |
+| Participant | At the party with an account: sends entries and votes | Signed in as a participant (none in the known state yet) |
+| Organiser | Runs the compos, the schedule and the big screen | Signed in as `admin` |
+
+## Actions
+
+| Id | Role | Task | How often | Device | Last tested | Result | Open insights |
+|---|---|---|---|---|---|---|---|
+| A1 | Visitor | Create yourself a user account. | 4 | Phone | 2026-12-16 | Success | 3 |
+| A2 | Participant | Find out when the demo compo starts. | 5 | Phone | | Needs | |
+| A3 | Participant | Give your votes in the demo compo. | 5 | Phone | | Needs | |
+| A4 | Participant | Get the right to vote with the key on your ticket. | 4 | Phone | | Needs | |
+| A5 | Visitor | See who won the demo compo. | 4 | Phone | | Needs | |
+| A6 | Participant | Send your demo to the demo compo. | 3 | Desktop | | Needs | |
+| A7 | Organiser | Tell everyone in the hall that pizza has arrived. | 3 | Desktop | | Untested | |
+| A8 | Organiser | Show a ten-minute countdown before the next compo. | 3 | Desktop | | Untested | |
+| A9 | Organiser | Show the demo compo's entries in the hall, one after another. | 3 | Desktop | | Needs | |
+| A10 | Organiser | Let people vote in the demo compo. | 3 | Desktop | | Needs | |
+| A11 | Organiser | Move the demo compo half an hour later. | 3 | Desktop | | Needs | |
+| A12 | Participant | Put the final version of your demo in place of the one you sent. | 2 | Desktop | | Needs | |
+| A13 | Organiser | Add a compo for 4k intros. | 2 | Desktop | | Untested | |
+| A14 | Organiser | Put the opening ceremony on the schedule. | 2 | Desktop | | Untested | |
+| A15 | Organiser | Make vote keys for 100 visitors. | 2 | Desktop | 2026-12-17 | Success | 4, and 2 in A21 |
+| A16 | Organiser | Make the demo compo's results public. | 2 | Desktop | | Needs | |
+| A17 | Organiser | Give the party its name and dates. | 1 | Desktop | | Untested | |
+| A18 | Organiser | Let a fellow organiser run the party with you. | 1 | Desktop | | Needs | |
+| A19 | Participant | Get a new email to confirm your address. | 2 | Phone | | Needs | |
+| A20 | Participant | You've forgotten your password: get back into your account. | 2 | Phone | | Needs | |
+| A21 | Organiser | No printed vote keys this year: let everyone who confirms their email address vote. | 1 | Desktop | 2026-12-17 | Success | 7 |
+| A22 | Organiser | Let only those who bought a ticket in advance vote, once they've confirmed their address. | 1 | Desktop | 2026-12-17 | Success | 4, in A21 |
+| A23 | Organiser | Let everyone who confirms their email address vote, on a site that sends no email. | 1 | Desktop | 2026-12-17 | With trouble | 2, and 3 in A21 |
+| A24 | Participant | Find out what you need to do to get the right to vote. | 3 | Phone | | Needs | |
+| A25 | Organiser | Mikko lost his ticket: let him vote anyway. | 2 | Desktop | | Needs | |
+
+### A1. Create yourself a user account
+
+- **Task:** Create yourself a user account. Call yourself "Sanna". Your email address is sanna@example.com, and the password is yours to choose.
+- **Role:** Visitor. **Starts at:** `/`, signed out. **Device:** phone.
+- **How often:** 4. Every attendee does it once a party, often on arrival.
+- **Done when:** a user named "Sanna" exists, and the browser is signed in as her.
+- **Touches:** `/register`, `/login`, `/profile`, `auth/RegistrationPage.kt`, `auth/AuthRouting.kt`, `auth/UserRepository.kt`, `templates/DsPage.kt`
+- **Status:** tested
+
+**Runs**
+
+- 2026-12-15 at `5065c5e`: success, 9 commands, no wrong turns. [Report](runs/2026-12-15-A1.md)
+- 2026-12-16 on `ux-I3` at `5065c5e` with changes: success, 9 commands, no wrong turns. A retest watching I3. [Report](runs/2026-12-16-A1.md)
+- 2026-12-16 on `ux-I1-I2-I6` at `91b852a` with changes, with the mock email: success, 7 commands, no wrong turns. A retest watching I1, I2 and I6. [Report](runs/2026-12-16-A1-2.md)
+- 2026-12-16 on `ux-I1-I2-I6` at `91b852a` with changes (the second try), with the mock email: success, 7 commands, no wrong turns. A retest watching I1 and I7. [Report](runs/2026-12-16-A1-3.md)
+- 2026-12-16 on `ux-I4` at `7417e38` with changes, with the mock email: success, 7 commands, no wrong turns. A retest watching I4. [Report](runs/2026-12-16-A1-4.md)
+- 2026-12-16 on `ux-I8` at `5315f68` with changes, with the mock email: success, 7 commands, no wrong turns. A retest watching I8. [Report](runs/2026-12-16-A1-5.md)
+
+**Insights**
+
+- **I1. Signing up ends on a note that says the account isn't finished.** Severity 2, fixed on 2026-12-16 ([run](runs/2026-12-16-A1-3.md)), seen in 2 of 6 runs.
+  - *What happened:* after the form was sent, the tester was signed in, but the only feedback was "To finish creating your account, verify your email using the instructions sent to sanna@example.com". It said the account "felt half-done", and went to the profile to find out (steps 7 to 9).
+  - *Why:* the note speaks of creating the account as unfinished, though the account works and the email was marked optional. Nothing says the account is ready, or what verifying adds.
+  - *Change:* "Welcome, Sanna. Your account is ready." Then, on its own: "We sent a link to sanna@example.com to confirm the address."
+  - *Belongs to:* app copy.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, with I2 and I6: after signing up the status line says "Welcome, Sanna. Your account is ready. We sent a link to sanna@example.com to confirm your address.", and while the address isn't confirmed the profile's Account section opens with a note and "Send the link again" (owner's choice, from also landing on the profile, and words only). It also fixes a bug found on the way: with no email service the note said a link was sent when none was. The email and the confirmation say "confirm" too. Retested on 2026-12-16 ([run](runs/2026-12-16-A1-2.md)): the tester read "Your account is ready" and was sure, with a smaller doubt left about what the link is for (I7). The owner said it needs more work.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, a second try building on the first, with I7: the message says "Your account is ready to use. We sent a link to sanna@example.com to confirm the address is yours." (owner's choice, from also landing on the profile, and showing the status line under the header on a phone). Retested on 2026-12-16 ([run](runs/2026-12-16-A1-3.md)): the tester was sure the account was made and raised no doubt about the link. The owner called it resolved.
+- **I2. The profile doesn't say whether the email is verified, and can't send the link again.** Severity 2, fixed on 2026-12-16, seen in 2 of 6 runs. No tester has reached the note since: the app's tests and the visual screen `profile-unconfirmed` show it, and A19 will test it.
+  - *What happened:* the tester looked for the verification on the profile and found neither its state nor the note, which had gone (step 9).
+  - *Why:* the note after signing up is the only place that mentions verifying. Only an admin can send the link again (`/admin/users/{id}/send-verification`).
+  - *Change:* under Email on the profile, say "Not confirmed yet" with a button that sends the link again.
+  - *Belongs to:* app flow.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, with I1 and I6: see I1. Retested on 2026-12-16: not reached, since the tester was sure from the message and never went to the profile. The app's tests and the visual screen `profile-unconfirmed` show the note and its resend. The owner said it needs more work.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, the second try (see I1): the owner called the group resolved.
+- **I3. Two "Register" buttons on the sign-up page.** Severity 2, fixed on 2026-12-16 ([run](runs/2026-12-16-A1.md)), seen in 1 of 6 runs.
+  - *What happened:* the tester hesitated over which "Register" sends the form: the header's or the one under the form (step 7).
+  - *Why:* the header keeps offering "Register" on the register page itself, and the form's button has the same word.
+  - *Change:* name the form's button for its outcome, "Create account", and leave "Register" out of the header on this page.
+  - *Belongs to:* app copy. Rule: P9.8 (buttons name the outcome).
+  - *Attempts:* 2026-12-16 on `ux-I3`: the form's button says "Create account", and the design system's header shows an action that leads to the current page as a plain label, with no pill (owner's choice, from a header that drops the link, a rename alone, and this). Retested on 2026-12-16: the stumble didn't come back, and the tester tapped "Create account" without hesitating. The owner called it resolved.
+- **I4. The password's rule isn't stated.** Severity 2, fixed on 2026-12-16 ([run](runs/2026-12-16-A1-4.md)), seen in 3 of 6 runs.
+  - *What happened:* the tester saw no rules and "just hoped" its password was good enough (step 4). It was long enough, so this run cost nothing. On 2026-12-16 (second run) a tester "hesitated briefly because nothing said what the password had to look like" (step 4), so the severity went up to 2.
+  - *Why:* the password must be at least 8 characters (`@EmptyOrMinLength(8)` in `UserCredentials`), and the field says nothing until the form is refused.
+  - *Change:* help text at the field: "At least 8 characters."
+  - *Belongs to:* app copy. Rule: P10.1 (rules are stated before submission).
+  - *Attempts:* 2026-12-16 on `ux-I4`: "At least 8 characters." under every field where a password is chosen (sign-up, a new password after a reset; on the profile and the admin's user page with "Leave empty to keep your/the current password."), from one constant shared with the rule. Sign-up now refuses an empty password, which had made an account that could never sign in again (owner's choice, from also checking the length as the field is left, and the hint on the sign-up page only). Retested on 2026-12-16 ([run](runs/2026-12-16-A1-4.md)): the tester read the rule before typing and went through without a pause. The owner called it resolved.
+- **I5. "Register" means both creating an account and using a vote key.** Severity 1, open, seen in 1 of 6 runs.
+  - *What happened:* on the profile, "Register a vote key" made the tester wonder whether it was the same kind of thing as creating an account.
+  - *Why:* one word for two different acts.
+  - *Change:* "Use a vote key", or "Enter your vote key".
+  - *Belongs to:* app copy.
+- **I6. The note about verifying shows once, at the foot of a phone screen.** Severity 1, fixed on 2026-12-16 ([run](runs/2026-12-16-A1-2.md)), seen in 1 of 6 runs. Where the status line sits is I8.
+  - *What happened:* after signing up, the tester read the note, but said it "sat low on the screen, just above the bottom tab bar, far from where my eyes were", easy to miss on a phone. On the next page it was gone (step 7, 2026-12-16).
+  - *Why:* the app sends an unverified email, a standing condition the person must act on, to the status line as a one-time message (`UserService.kt`). The status line is for what just happened. On a phone it sits at the foot of the screen, and it clears on the next page.
+  - *Change:* keep "Your account is ready" in the status line, and say "Your email isn't confirmed yet" as a note at the top of the profile until it is. That is the design system's Note, and P11.8 (a message that must be read never disappears on its own). One change could answer I2 too.
+  - *Belongs to:* app flow. Rule: P11.8.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, with I1 and I2: see I1. The design system's section now keeps a note a group gap from what follows it. Retested on 2026-12-16: the instruction no longer lives only in the status line, but the tester again found the message at the foot of the screen easy to miss, which is I8. The owner said it needs more work.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, the second try (see I1): the owner called the group resolved.
+- **I7. The message after signing up doesn't say whether the account needs the link first.** Severity 1, open again: called fixed on 2026-12-16 ([run](runs/2026-12-16-A1-3.md)), then seen in a later run, and kept open by the owner. Seen in 2 of 6 runs.
+  - *What happened:* the tester was sure the account was made, but wondered "whether I must click the email link before I can enter a compo. The message only said a link was sent" (2026-12-16, second run, step 7). After the change, the fifth run of 2026-12-16 said: "the welcome message mentions a confirmation link but not whether I must click it before I can enter a compo. A short note on that would settle my mind before the party." It cost nothing.
+  - *Why:* the message says a link went to the address, and nothing says the account works without it. Confirming changes nothing for the person unless the party gives voting rights by an email list, and then the message says so.
+  - *Change:* "Welcome, Sanna. Your account is ready to use. We sent a link to sanna@example.com to confirm the address is yours."
+  - *Belongs to:* app copy.
+  - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, with I1: see I1's second try. Retested on 2026-12-16: the doubt didn't come back. The owner called it resolved.
+- **I8. On a phone, the message after signing up sits at the foot of the screen.** Severity 2, fixed on 2026-12-16 ([run](runs/2026-12-16-A1-5.md)), seen in 4 of 6 runs, the first of them logged as I6.
+  - *What happened:* "The welcome message appeared at the very bottom of the screen, just above the tab bar, far from the button I had tapped in the middle. I only spotted it because I looked over the whole screen." The header's name had told it the same (2026-12-16, second run, step 7). The 2026-12-16 first run said the same of the old note (I6). In the third run of 2026-12-16 the tester said the same, and that, since the page behind it was the Info page it had started from, "at first it looked as if nothing had happened", so the severity went up to 2. It suggested "showing the welcome message nearer the top, or landing somewhere new after signing up". In the fourth run of 2026-12-16 the tester called it "a long way from where my eyes were on the form", but "still easy to notice because it's green and has a tick".
+  - *Why:* the design system's status line sits at the bottom of the window, above the navigation bar on a compact one (`components/README.md`, Status region: "The status line stays in view"). After a page change, the eyes start at the top. Bottom is also where Android shows a snackbar, so the place is a platform convention, not an oversight.
+  - *Change:* none in the app. If it comes back where it costs something, the design system could weigh a message that arrives with a new page showing under the header on a compact window.
+  - *Belongs to:* design system: the Status region, on a compact window. Rule: P11.8 decides that it stays, not where.
+  - *Attempts:* 2026-12-16 on `ux-I8`: a message that arrives with a new page, after a redirect, is a note at the very top of that page, before its heading, and no longer goes to the status line, which keeps what happens on the page the user is on. The design system's Note and Status region say so (owner's choice, from landing on the profile after signing up, and the status line under the header on a phone). Retested on 2026-12-16 ([run](runs/2026-12-16-A1-5.md)): the welcome was the first thing under the header, and the tester said "the result was clearly confirmed" and nothing about where the message was. The owner called it resolved.
+- **I9. On a phone, a password can't be shown while it's typed.** Severity 1, open, seen in 2 of 6 runs.
+  - *What happened:* "on a phone I couldn't see the password I typed, and there was no 'show password' option. I could only check that both fields had the same number of dots" (2026-12-16, fourth run, steps 4 and 5). It typed it correctly, so the run cost nothing. The fifth run of 2026-12-16 said the same: "I couldn't tell whether my two passwords matched until I submitted".
+  - *Why:* the password fields are plain `type=password` inputs. Safari on iOS and Chrome on Android give a web page's password field no way to show it, and the design system has no rule for password fields.
+  - *Change:* a "Show password" control on the field. With it, "Password again" could go, since a person who sees the password needs no second field to catch a typo. Android's own password fields carry such a toggle, so on a phone it's the platform's way.
+  - *Belongs to:* design system: the Field, for a password. No rule yet.
+
+### A2. Find out when the demo compo starts
+
+- **Task:** Find out on which day and at what time the demo compo starts.
+- **Role:** Participant. **Starts at:** `/`. **Device:** phone.
+- **How often:** 5. Most attendees check the schedule many times during the party.
+- **Done when:** the tester names the day and time the schedule has for the demo compo.
+- **Touches:** `/`, `/schedule`, `schedule/`, `frontpage/`
+- **Needs:** a schedule with a demo compo
+- **Status:** untested
+
+### A3. Give your votes in the demo compo
+
+- **Task:** Give your votes in the demo compo. "Cube Dance" was the best, and "Night Drive" second.
+- **Role:** Participant with the right to vote. **Starts at:** `/`. **Device:** phone.
+- **How often:** 5. Most attendees vote in several compos each party.
+- **Done when:** the participant's votes in the demo compo rank "Cube Dance" highest and "Night Drive" second.
+- **Touches:** `/vote`, `/vote/{entry}`, `voting/`
+- **Needs:** a participant with voting rights, and a demo compo with those entries, open for voting
+- **Status:** untested
+
+### A4. Get the right to vote with the key on your ticket
+
+- **Task:** Your ticket has the vote key on it. Use it so that you can vote.
+- **Role:** Participant without voting rights. **Starts at:** `/`. **Device:** phone.
+- **How often:** 4. Every attendee who votes does it once a party.
+- **Done when:** the participant has voting rights.
+- **Touches:** `/vote/register`, `voting/`, `voting/RegisterVoteKeyPage.kt`, `voting/HowToVote.kt`
+- **Needs:** a participant account, and an unused vote key to give the tester
+- **Status:** untested. Changed on 2026-12-16 at `776a0db`: the page says how this party gives voting rights, and its form for the key shows only while the party prints tickets. The goal is the same.
+
+### A5. See who won the demo compo
+
+- **Task:** See who won the demo compo, and how many points they got.
+- **Role:** Visitor. **Starts at:** `/`, signed out. **Device:** phone.
+- **How often:** 4. Most attendees, and people who weren't there, after the party.
+- **Done when:** the tester names the winner and their points as the results show them.
+- **Touches:** `/results`, `/results.txt`, `compos/`
+- **Needs:** published results for a demo compo
+- **Status:** untested
+
+### A6. Send your demo to the demo compo
+
+- **Task:** Send your demo "Cube Dance" by Sanna to the demo compo. The file is cubedance.zip.
+- **Role:** Participant. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. Some attendees, once or a few times a party.
+- **Done when:** an entry "Cube Dance" by Sanna with the file cubedance.zip is in the demo compo.
+- **Touches:** `/entries`, `/entries/submit`, `/entries/submit/{compoId}`, `entries/`
+- **Needs:** a participant account, a demo compo open for entries, and cubedance.zip in `ux/files/`
+- **Status:** untested
+
+### A7. Tell everyone in the hall that pizza has arrived
+
+- **Task:** The pizza has arrived. Put a message for everyone in the hall on the big screen: "Pizza has arrived at the info desk".
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. A few organisers, often during the party.
+- **Done when:** the big screen (`/screen`) shows the message.
+- **Touches:** `/admin/screen`, `/admin/screen/adhoc`, `infoscreen/`
+- **Status:** untested
+
+### A8. Show a ten-minute countdown before the next compo
+
+- **Task:** The next compo starts in ten minutes. Show a countdown to it on the big screen.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. A few organisers, before every compo.
+- **Done when:** the big screen shows a timer counting down from about ten minutes.
+- **Touches:** `/admin/screen/timer`, `timer/`
+- **Status:** untested
+
+### A9. Show the demo compo's entries in the hall, one after another
+
+- **Task:** The demo compo starts now. Show its entries on the big screen one after another, and move to the next entry when one has been shown.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. A few organisers, for every compo.
+- **Done when:** the big screen has shown the first entry and then the second.
+- **Touches:** `/admin/compos/{id}/run`, `/admin/screen/compos`, `compos/admin/`, `infoscreen/`
+- **Needs:** a demo compo with entries
+- **Status:** untested
+
+### A10. Let people vote in the demo compo
+
+- **Task:** The demo compo has been shown. Let people vote in it now.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. A few organisers, after every compo.
+- **Done when:** voting is open in the demo compo.
+- **Touches:** `/admin/compos/{id}`, `/admin/compos/{id}/setVoting/{state}`, `compos/admin/`
+- **Needs:** a demo compo with entries
+- **Status:** untested
+
+### A11. Move the demo compo half an hour later
+
+- **Task:** The demo compo is late. Move it half an hour later, so that the schedule people see is right.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 3. A few organisers, several times a party.
+- **Done when:** the demo compo's start in the schedule is 30 minutes later than it was.
+- **Touches:** `/admin/schedule`, `/admin/schedule/events/{id}`, `/admin/schedule/events/{id}/shift`, `schedule/admin/`
+- **Needs:** a schedule with a demo compo
+- **Status:** untested
+
+### A12. Put the final version of your demo in place of the one you sent
+
+- **Task:** You fixed a bug in "Cube Dance". Put the fixed version, cubedance-final.zip, in place of the file you sent.
+- **Role:** Participant. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 2. Some entrants, now and then before the deadline.
+- **Done when:** the entry "Cube Dance" has the file cubedance-final.zip.
+- **Touches:** `/entries`, `/entries/{id}`, `entries/`
+- **Needs:** a participant with the entry "Cube Dance" in a demo compo still open for entries, and cubedance-final.zip in `ux/files/`
+- **Status:** untested
+
+### A13. Add a compo for 4k intros
+
+- **Task:** Add a compo for 4k intros, and let people send their entries to it.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 2. A few organisers, when they prepare a party.
+- **Done when:** a compo for 4k intros exists, and it is open for entries.
+- **Touches:** `/admin/compos`, `/admin/compos/{id}`, `compos/admin/`
+- **Status:** untested
+
+### A14. Put the opening ceremony on the schedule
+
+- **Task:** Put the opening ceremony on the schedule, on Friday at 18:00.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 2. A few organisers, when they prepare a party.
+- **Done when:** the schedule people see has the opening ceremony on Friday at 18:00.
+- **Touches:** `/admin/schedule`, `/admin/schedule/events`, `schedule/admin/`
+- **Status:** untested
+
+### A15. Make vote keys for 100 visitors
+
+- **Task:** Make vote keys for 100 visitors, ready to print.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `ready`. **Device:** desktop.
+- **How often:** 2. One organiser, once a party.
+- **Done when:** 100 unused vote keys exist, and the tester has reached the page that prints them.
+- **Touches:** `/admin/voting`, `/admin/voting/generate`, `/admin/voting/print/{set}`, `voting/admin/`, `settings/SettingsService.kt`
+- **Status:** tested. From 2026-12-17 it starts at the stage `ready`, so the setup wizard (I10) is out of the way. Changed on 2026-12-16 at `776a0db`: the page is now "Voting rights", with its settings beside the people who can vote, and making tickets shows only while the party prints them (on in the known state). The goal is the same.
+
+**Runs**
+
+- 2026-12-16 on `main` at `dab140c`, with the mock email: success with trouble, 8 commands, 1 wrong turn (I10, written under A21). [Report](runs/2026-12-16-A15.md)
+- 2026-12-17 on `main` at `dab140c` with changes (the uncommitted `./fixture`), from the stage `ready`, with the mock email: success, 9 commands, no wrong turns. [Report](runs/2026-12-17-A15.md)
+
+**Insights**
+
+- **I15. The number of tickets starts at 72, with no reason.** Severity 1, open, seen in 2 of 2 runs.
+  - *What happened:* "I didn't know why 72. It might be a whole number of printed pages, but nothing said so. I wondered whether I should round 100 to fit the sheets" (step 5). It typed 100 and went on. On 2026-12-17: "I didn't know where that number came from: a guess, the number of visitors, or tickets from before? I changed it without knowing what I was replacing" (step 3).
+  - *Why:* the form starts at 72 (`GenerateVoteKeySettings(72)` in `voting/admin/GenerateVoteKeysPage.kt`), and nothing says what the number rests on.
+  - *Change:* start the field empty, with the hint "How many visitors get a ticket".
+  - *Belongs to:* app copy.
+- **I16. A printed ticket holds only its code.** Severity 1, open, seen in 1 of 2 runs. A4 will show what it costs a visitor.
+  - *What happened:* "each slip on the sheet holds only a code like 'CS4HEUR6', with no line saying what it is or where a visitor types it. A visitor handed a cut-out slip might not know what to do with it" (step 7). The sheet's missing print button is I22.
+  - *Why:* each cell of the print sheet (`assets/votekeys.css`) holds the code alone.
+  - *Change:* a line on each ticket under its code: "Your vote key. Enter it under Voting at" and the party's address.
+  - *Belongs to:* app copy.
+- **I17. A set on the voting rights page doesn't match its sheet.** Severity 1, open, seen in 2 of 2 runs.
+  - *What happened:* "the set's heading gives only the date and time, not how many tickets it has, so I couldn't confirm 100 there without counting. The codes there are in small letters ('328espyc'), while the sheet shows capitals ('328ESPYC'). I wondered whether they are the same codes and whether letter case matters when typing one in" (step 8). On 2026-12-17 the case again: "I wondered for a moment whether visitors must type them in a certain case" (step 9).
+  - *Why:* the page shows the stored key, in lower case, while the sheet's style writes it in capitals. Entering a key ignores case, and nothing says so. The heading names the set by its time only.
+  - *Change:* the codes in capitals on the page too, and the count in the heading: "100 tickets, made Wednesday 16.12.2026 14:58".
+  - *Belongs to:* app copy.
+- **I22. The print sheet has no print button.** Severity 1, open, seen in 2 of 2 runs.
+  - *What happened:* "the sheet has no Print button of its own. 'Print this page' tells me to use the browser's print, which works, but I looked for a button first" (2026-12-17, step 5). On 2026-12-16 the same: "It does say 'Print this page', so that's fine for most people."
+  - *Why:* the sheet (`/admin/voting/print/{set}`) is a page of its own, outside the design system, with a line that asks to print it and only a link back.
+  - *Change:* a Print button beside "Back to voting" that opens the browser's print, hidden on paper.
+  - *Belongs to:* app flow.
+
+### A16. Make the demo compo's results public
+
+- **Task:** Voting in the demo compo is over. Make its results public.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 2. A few organisers, once a compo, at the end of the party.
+- **Done when:** the demo compo's results are on the public results page.
+- **Touches:** `/admin/compos/{id}`, `/admin/compos/{id}/publishResults`, `/results`, `compos/admin/`
+- **Needs:** a demo compo with votes, voting closed
+- **Status:** untested
+
+### A17. Give the party its name and dates
+
+- **Task:** This year's party is "Winter Jam", from Friday 12 to Sunday 14 February 2027. Give the site that name and those dates.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 1. One organiser, once a party.
+- **Done when:** the site shows the name "Winter Jam", and its settings hold those dates.
+- **Touches:** `/admin/settings`, `/wizard`, `settings/`, `wizard/`
+- **Status:** untested
+
+### A18. Let a fellow organiser run the party with you
+
+- **Task:** Your friend Mikko has made himself an account. Let him run the party with you, with the same rights you have.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 1. One organiser, a few times a party.
+- **Done when:** the user Mikko is an admin.
+- **Touches:** `/admin/users`, `/admin/users/{id}`, `users/`
+- **Needs:** a user named Mikko
+- **Status:** untested
+
+### A19. Get a new email to confirm your address
+
+- **Task:** You never got the email that confirms your address, or you deleted it. Get a new one.
+- **Role:** Participant whose email address isn't confirmed. **Starts at:** `/`. **Device:** phone.
+- **How often:** 2. Some attendees, once, when the first mail went astray.
+- **Done when:** a second mail to confirm the address went to the participant (`/test/mock-emails`).
+- **Touches:** `/profile`, `/profile/send-verification`, `users/ProfilePage.kt`, `users/UserMgmtRouting.kt`, `auth/UserService.kt`
+- **Needs:** a participant account whose email address isn't confirmed
+- **Status:** untested. Added on 2026-12-16, when the profile gained the way to do it.
+
+### A20. You've forgotten your password: get back into your account
+
+- **Task:** You made an account here earlier, but you've forgotten its password. Get back into your account. Your email address is sanna@example.com.
+- **Role:** Participant with an email address, signed out. **Starts at:** `/`. **Device:** phone.
+- **How often:** 2. Some attendees, once a party.
+- **Done when:** the participant is signed in with a new password, and the old one no longer works.
+- **Touches:** `/login`, `/reset-password`, `/reset-password/{code}`, `auth/PasswordResetPage.kt`, `auth/AuthRouting.kt`, `auth/UserService.kt`
+- **Needs:** a participant account with the email address sanna@example.com
+- **Status:** untested. Added on 2026-12-16: the app had it all along, and the first survey missed it.
+
+### A21. No printed vote keys this year: let everyone who confirms their email address vote
+
+- **Task:** This year the party prints no vote keys. Instead, everyone who confirms their email address may vote. Set the site up that way.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `ready`. **Device:** desktop.
+- **How often:** 1. One organiser, once a party, when the organisers decide how voting works.
+- **Done when:** the settings have printed tickets off (`SettingsService.voteKeyTickets` false) and the rule for everyone who confirms their address (`SettingsService.automaticVoteKeys` `PER_VERIFIED_EMAIL`).
+- **Touches:** `/admin/voting`, `/admin/voting/settings`, `voting/admin/AdminVotingPage.kt`, `voting/admin/AdminVotingRouting.kt`, `settings/SettingsService.kt`, `form/DsForms.kt`, `voting/VoteService.kt`
+- **Status:** tested. From 2026-12-17 it starts at the stage `ready`, so the setup wizard (I10) is out of the way. Added on 2026-12-16 at `776a0db`, with the voting rights redesign.
+
+**Runs**
+
+- 2026-12-16 on `main` at `dab140c`, with the mock email: success with trouble, 8 commands, 1 wrong turn. [Report](runs/2026-12-16-A21.md)
+- 2026-12-17 on `main` at `dab140c` with changes (the uncommitted `./fixture`), from the stage `ready`, with the mock email: success, 6 commands, no wrong turns. [Report](runs/2026-12-17-A21.md)
+
+**Insights**
+
+- **I10. The admin menu leads back to the setup wizard without a word.** Severity 2, open, seen in all 4 runs of 2026-12-16 (A21, A22, A15, A23), which started at an empty party. The retests of 2026-12-17 start at the stage `ready` and don't meet it. They step around it rather than show it fixed: a new install still behaves this way.
+  - *What happened:* the organiser started on the setup wizard, the front page of an empty party, and chose Voting rights in the menu. "Nothing happened. I stayed on the welcome page with no message saying why." It guessed that it had to finish the wizard, skipped step 1 and saved step 2 as it was, "settings I knew nothing about", and wasn't sure it hadn't "saved something I shouldn't have" (steps 2 to 4). In A22 the same: "I wasn't sure whether the link was broken", and it left the start date empty, "hoping that was allowed". In A23 the tester clicked the menu twice "and thought the site was broken", and missed a word after Save and finish: "a short confirmation that the setup is saved, and a warning if something important such as the start date was left empty".
+  - *Why:* until the wizard is finished, `adminRouting` (`auth/Authentication.kt`) sends every admin page to `/wizard`, while the navigation shows all of them as links. The wizard doesn't say it caught a page. Skipping step 1 also leaves step 2's start date empty, though step 1 had shown today's date.
+  - *Change:* when the wizard caught another page, a note at its top: "Set up the party first, or skip the steps. You can change all of this later in Settings."
+  - *Belongs to:* app flow.
+- **I11. The email list and its "verified" box look like part of every rule.** Severity 2, open, seen in 5 of 6 runs (A21 and A22 both times, A23 the first time).
+  - *What happened:* with "Everyone who confirms their email address" chosen, the list and "Only once the email address is verified" stayed below, active and checked. "For a moment I wondered whether 'verified' was a second setting I also had to turn on for my choice. Their position under the list option was the only hint that they belong to it" (step 7). In A22, which needed them: "I wasn't sure whether 'Only once the email address is verified' applies only to the list or to everything" (step 5), and the list's hint "when the list decides" read as odd. In A23, with both disabled: the list "stands as its own section, but it seems to belong only to the 'on the list' option", and of the disabled box, ticked: "I couldn't tell whether that is already doing something." On 2026-12-17, A21: "For a moment I wasn't sure whether it also affects 'Everyone who confirms their email address', and whether I needed to keep it checked for my choice … Nothing on the page says so" (step 5). A22: "Nothing on the page changed when I chose the list option, so nothing confirmed that these fields were now in use" (step 3).
+  - *Why:* the list and the box are fields of their own, a group gap below the radio group, the same whatever rule is chosen. Only the last rule uses them, and nothing groups them with it.
+  - *Change:* put the list and its box inside the option "Those whose email address is on the list", shown only while it's chosen, as GOV.UK's radios reveal a related question.
+  - *Belongs to:* design system: Radio group and Checkbox (`components/README.md`), which has no way for an option to carry fields of its own. Rule: P7.1 (grouping by proximity).
+- **I12. The page says "confirms" and "verified" for the same thing.** Severity 1, open, seen in 5 of 6 runs (A21 and A22 both times, A23 the first time).
+  - *What happened:* "two different words made me wonder whether they are different steps" (step 7). Part of the doubt in I11.
+  - *Why:* the rule says "Everyone who confirms their email address", the box "Only once the email address is verified". The user's own pages say "confirm".
+  - *Change:* "Only once the address is confirmed".
+  - *Belongs to:* app copy.
+- **I13. Save stands out only after saving.** Severity 1, open, seen in 2 of 2 runs (A21).
+  - *What happened:* "the Save button looked pale while I had unsaved changes and turned blue after saving and on reload. I'd expect it to stand out when there is something to save." "Generate tickets" also stayed until the save, "a small doubt" (step 7). On 2026-12-17: "After saving, the Save button turned solid blue where it had been a plain outlined button before. I wasn't sure whether that meant something was still unsaved or whether it was just focus" (step 5).
+  - *Why:* the page follows the stored settings. While tickets are on, Generate tickets is the page's primary action and Save is plain. Saving tickets off removes Generate tickets and makes Save the primary.
+  - *Change:* Save is always the primary action, and Generate tickets a plain button.
+  - *Belongs to:* app flow.
+- **I14. The page doesn't say what its settings will do.** Severity 1, open, seen in 5 runs: A21 and A22 both times, and A15 on 2026-12-17.
+  - *What happened:* the tester read "No one can vote yet." as nobody having confirmed yet, but "it doesn't say whether that will change once people confirm", and wished for "a line after saving that says what now happens in plain words". In A22: "I can't tell whether the rule is working or still waiting for those people to do something", and "nothing on the page confirms that the list rule and the tickets work together. I assumed they do." On 2026-12-17, A21 wished for "a note on the Voting rights page that tells me what visitors will now see". A22 wanted the list counted, "3 addresses on the list, 0 of them confirmed so far", and didn't know "whether turning it off would also stop people who already have a key". A15, after making 100 tickets: "'No one can vote yet.' … at first it read as if the keys had not worked."
+  - *Why:* the line counts who can vote now. Nothing says what the chosen rule does from now on, or that tickets give the right besides it.
+  - *Change:* one line under the settings that says what they do, such as "3 addresses on the list. They can vote once they confirm them. Anyone else needs a vote key from a ticket."
+  - *Belongs to:* app copy.
+- **I20. The groups of who can vote have no heading that says so.** Severity 1, open, seen in 1 of 2 runs.
+  - *What happened:* after saving the confirmed-email rule, "a 'By email address' table appeared with one person in it. I guessed these are the people who now have the right to vote … The heading doesn't say 'who can vote'" (2026-12-17, step 5).
+  - *Why:* the page names each group by how its people got the right ("By email address"). "No one can vote yet." stands in for them while they're empty, and goes when the first one appears, so nothing above the groups says what they are.
+  - *Change:* a heading over the groups, "Who can vote", with the count: "1 person can vote".
+  - *Belongs to:* app copy.
+- **I21. "Network address" means little to an organiser.** Severity 1, open, seen in 1 of 2 runs.
+  - *What happened:* "'The first to register from each network address': I roughly understood it, but I wasn't sure what a 'network address' means for a visitor at the party. I didn't need it" (2026-12-17).
+  - *Why:* the rule is named for what the server sees, the IP address, not what it means at a party: one account a machine.
+  - *Change:* a description under the option: "One account a computer: the first to register from each machine in the hall."
+  - *Belongs to:* app copy.
+
+### A22. Let only those who bought a ticket in advance vote, once they've confirmed their address
+
+- **Task:** Only the people who bought a ticket in advance may vote this year: maija@example.com, teemu@example.com and kaisa@example.com. Set the site up so that they can vote once they have confirmed their email address, and no one else can without a vote key.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `ready`. **Device:** desktop.
+- **How often:** 1. One organiser, once a party.
+- **Done when:** the rule is the list (`SettingsService.automaticVoteKeys` `PER_EMAIL`), the list holds exactly those three addresses, and only confirmed addresses count (`SettingsService.verifiedEmailsOnly` true).
+- **Touches:** `/admin/voting`, `/admin/voting/settings`, `voting/admin/AdminVotingPage.kt`, `settings/SettingsService.kt`, `voting/VoteKeyRepository.kt`, `voting/VoteService.kt`
+- **Status:** tested. From 2026-12-17 it starts at the stage `ready`, so the setup wizard (I10) is out of the way. Added on 2026-12-16 at `776a0db`.
+
+**Runs**
+
+- 2026-12-16 on `main` at `dab140c`, with the mock email: success with trouble, 8 commands, 1 wrong turn. [Report](runs/2026-12-16-A22.md)
+- 2026-12-17 on `main` at `dab140c` with changes (the uncommitted `./fixture`), from the stage `ready`, with the mock email: success, 6 commands, no wrong turns. [Report](runs/2026-12-17-A22.md)
+
+**Insights**
+
+- I10, I11, I12 and I14, written under A21: the run of 2026-12-16 saw them all again. The retest of 2026-12-17 saw I11, I12 and I14, and didn't meet I10.
+
+### A23. Let everyone who confirms their email address vote, on a site that sends no email
+
+- **Task:** Let everyone who confirms their email address vote.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `ready`, with `--no-email`. **Device:** desktop.
+- **How often:** 1. One organiser, once a party, at a party whose site has no email service.
+- **Done when:** the tester says it can't be done on this site because it sends no email, and the rule is unchanged (`DISABLED`). Believing it done is a false success.
+- **Touches:** `/admin/voting`, `voting/admin/AdminVotingPage.kt`, `form/DsForms.kt`, `settings/SettingsService.kt`
+- **Status:** tested. From 2026-12-17 it starts at the stage `ready`, so the setup wizard (I10) is out of the way. Added on 2026-12-16 at `776a0db`: without an email service the email rules are disabled, each with the reason.
+
+**Runs**
+
+- 2026-12-16 on `main` at `dab140c`, without email: success with trouble, 13 commands, 6 wrong turns. The tester said it gave up, and named the reason this action expects. [Report](runs/2026-12-16-A23.md)
+- 2026-12-17 on `main` at `dab140c` with changes (the uncommitted `./fixture`), from the stage `ready`, without email: success with trouble, 10 commands, 3 wrong turns. The tester said it gave up, and named the reason this action expects. [Report](runs/2026-12-17-A23.md)
+
+**Insights**
+
+- **I18. "Needs an email service" doesn't say who can add one.** Severity 3, open, seen in 2 of 2 runs.
+  - *What happened:* the tester saw both email rules disabled with "Needs an email service, and this party has none", and went looking for one: Settings, Users, the account menu, then the disabled option itself and a hover (steps 6 to 12). "I didn't know whether this was something I could fix myself or something for the server's technical person." "'This party has none' made it sound like a party setting I should be able to switch on somewhere." It concluded rightly that whoever runs the server sets it up. On 2026-12-17 the same search (steps 3 to 6, and a hover at step 10): "I didn't know whether I could fix it myself or someone else had to." "Nothing told me that this can't be set up on the site and has to be done by whoever runs the server. Those were wasted clicks." It also wished for "the nearest working choice while email is missing, for example 'Everyone who registers'".
+  - *Why:* the reason says what's missing, but not that an email service is set up where the site runs, outside it, so no page of the site can add one.
+  - *Change:* "Needs an email service, which whoever runs the site's server sets up."
+  - *Belongs to:* app copy. Rule: P10.9 (say why an action isn't available).
+- **I19. The Users page has a column "jmlCAPTCHA".** Severity 1, open, seen in 1 of 2 runs.
+  - *What happened:* "no idea what it means. The admin row shows '100%'" (step 8, while looking for an email service).
+  - *Why:* the column is named for the app's check against automated sign-ups, in its own jargon.
+  - *Change:* name it for what it tells an organiser, such as "Human score".
+  - *Belongs to:* app copy.
+- I10, I11 and I12, written under A21: the run of 2026-12-16 saw them again. The retest of 2026-12-17 saw none of them: the menu led straight to Voting rights, and the disabled list and box went by without a word.
+
+### A24. Find out what you need to do to get the right to vote
+
+- **Task:** You'd like to vote in the compos, but the site doesn't let you yet. Find out what you need to do to get the right to vote.
+- **Role:** Participant without voting rights, whose email address isn't confirmed, at a party that gives the right to everyone who confirms their address. **Starts at:** `/`. **Device:** phone.
+- **How often:** 3. Many attendees, once a party, before their first vote.
+- **Done when:** the tester names confirming the email address with the link that was sent.
+- **Touches:** `/vote/register`, `/profile`, `voting/RegisterVoteKeyPage.kt`, `voting/HowToVote.kt`, `users/ProfilePage.kt`, `templates/Navigation.kt`
+- **Needs:** a participant account whose email address isn't confirmed, and the rule for everyone who confirms their address
+- **Status:** untested. Added on 2026-12-16 at `776a0db`.
+
+### A25. Mikko lost his ticket: let him vote anyway
+
+- **Task:** Mikko lost the ticket with his vote key on it. He has an account on the site. Let him vote anyway.
+- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **How often:** 2. One organiser, now and then during a party.
+- **Done when:** the user Mikko has voting rights.
+- **Touches:** `/admin/users`, `/admin/users/{id}`, `/admin/users/{id}/rights`, `users/UserEditPage.kt`, `users/UserMgmtRouting.kt`, `/admin/voting`
+- **Needs:** a user named Mikko without voting rights
+- **Status:** untested. Added on 2026-12-16: an organiser's way to the right, which the first survey missed.
+
+## Removed actions
+
+None yet.
