@@ -113,8 +113,11 @@ class Verifier(
         }
     }
 
-    /** The page's status line: the messages that were waiting for the admin. */
-    private fun statusOf(doc: org.jsoup.nodes.Document): String = doc.select("[data-ds-status]").text()
+    /**
+     * The messages that were waiting for the admin: the note at the top of the page they arrive with (the design
+     * system's Note, `arrivalNote` in DsPage.kt), no longer the status line.
+     */
+    private fun statusOf(doc: org.jsoup.nodes.Document): String = doc.select("main > [role=note]").text()
 
     private fun checkNotice(direction: String, status: String, notice: Notice): Boolean {
         if (status.contains(notice.failed)) throw Failure("[$direction] the sync said: $status")
