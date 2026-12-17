@@ -48,6 +48,7 @@ class PasswordResetTest : PartyboiTester {
 
         // The link opens the new password form, which changes the password and logs the user in
         val code = it.get(resetLink) {
+            findFirst("#password-hint") { text.toBe("At least 8 characters.") }
             findFirst("input[name='code']") { attribute("value") }
         }
         it.post("/reset-password/change", formData {

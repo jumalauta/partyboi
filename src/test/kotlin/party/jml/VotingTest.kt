@@ -123,7 +123,7 @@ class VotingTest : PartyboiTester {
 
         // Live voting is active but no entries can be voted yet
         it.get("/vote") {
-            findFirst("main [role=note]") { text.toBe("Live voting for Demo compo begins soon. The entries appear here as they are shown.") }
+            findFirst("main > header ~ [role=note]") { text.toBe("Live voting for Demo compo begins soon. The entries appear here as they are shown.") }
         }
         it.buttonClickFails("/vote/${entry!!.id}/3")
 

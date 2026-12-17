@@ -73,6 +73,7 @@ class AdminUsersTest : PartyboiTester {
 
         it.get("/admin/users/${admin!!.id}") {
             findFirst("#right-admin") { attribute("disabled").toBe("disabled") }
+            findFirst("#password-hint") { text.toBe("At least 8 characters. Leave empty to keep the current password.") }
         }
     }
 }

@@ -64,7 +64,40 @@ class LoginTest : PartyboiTester {
             findThird("[data-ds-error-summary] li") { text.toBe("Enter the same password again") }
         }
 
-        // Register with good data -> redirects to entry page
+        // The password's rule is stated at its field before anything is sent (P10.1)
+        it.get("/register") {
+            findFirst("#password-hint") { text.toBe("At least 8 characters.") }
+            findFirst("#password") { attribute("aria-describedby").toBe("password-hint") }
+        }
+
+        // An empty password is refused, and named with the other fields' errors. It used to make an account that
+        // could never sign in again.
+        it.post(
+            "/register",
+            formData {
+                append("name", "")
+                append("password", "")
+                append("password2", "")
+                append("isUpdate", "")
+            }
+        ) {
+            findFirst("[data-ds-error-summary] li") { text.toBe("Enter user name") }
+            findSecond("[data-ds-error-summary] li") { text.toBe("Enter a password") }
+        }
+        it.post(
+            "/register",
+            formData {
+                append("name", userName)
+                append("password", "")
+                append("password2", "")
+                append("isUpdate", "")
+            }
+        ) {
+            findFirst("[data-ds-error-summary] li") { text.toBe("Enter a password") }
+            findFirst("#password-error") { text.toBe("Error: Enter a password") }
+        }
+
+        // Register with good data -> redirects to entry page. The name is free: the refused form made no account.
         it.post(
             "/register",
             formData {
@@ -77,9 +110,13 @@ class LoginTest : PartyboiTester {
             it.redirectsTo("/")
         }
 
-        // User can see the entry page now
+        // User can see the entry page now, and is told the account is ready. With no address given, no link is spoken of.
         it.get("/entries") {
             findFirst("h1") { text.toBe("Entries") }
+            // The result of signing up arrives with the page, at its top before the heading, not in the status line (I8)
+            findFirst("main > [role=note]:first-child") { text.toBe("Welcome, foobar. Your account is ready to use.") }
+            findFirst("main > [role=note]:first-child") { attribute("data-tone").toBe("success") }
+            findFirst("[data-ds-status] [role=status]") { text.toBe("") }
         }
 
         // Register with same username again -> shows an error
@@ -192,8 +229,15 @@ class LoginTest : PartyboiTester {
             it.redirectsTo("/")
         }
 
-        // Expect that we cannot vote yet
+        // Expect that we cannot vote yet, and are told the account is ready, that a link went to the address and
+        // what confirming it gives
         it.get("/") {
+            findFirst("main > [role=note]:first-child") {
+                text.toBe(
+                    "Welcome, zorro. Your account is ready to use. We sent a link to zorro@email.com to confirm the address is yours. " +
+                            "Confirming it gives you the right to vote."
+                )
+            }
             // The navigation's Voting opens the page that registers a vote key until the user can vote
             findFirst("a[href='/vote/register']") {
                 text.toBe("Voting")
@@ -204,7 +248,7 @@ class LoginTest : PartyboiTester {
         val verificationLink = it.getJson<List<EmailMessage>, _>("/test/mock-emails") { emails ->
             emails.last().let {
                 it.recipient.toBe(emailAddr)
-                it.subject.toBe("Verify your Partyboi (test) email address")
+                it.subject.toBe("Confirm your Partyboi (test) email address")
                 // Scrape the verification link
                 htmlDocument(it.content) {
                     findFirst("a") {
@@ -217,8 +261,8 @@ class LoginTest : PartyboiTester {
         // Verificate email
         it.get(verificationLink) {
             // Two results of one action are one message in the status line
-            findFirst("[data-ds-status] [role=status]") {
-                text.toBe("Your email has been verified. You have been granted rights to vote.")
+            findFirst("main > [role=note]:first-child") {
+                text.toBe("Your email address is confirmed. You have been granted rights to vote.")
             }
             findFirst("a[href='/vote']") {
                 text.toBe("Voting")

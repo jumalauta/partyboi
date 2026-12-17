@@ -257,6 +257,10 @@ data class User(
     }
 }
 
+/** The rule for a password someone chooses, and the words that state it at the field, kept together (P10.1). */
+const val PASSWORD_MIN_LENGTH = 8
+const val PASSWORD_RULE = "At least $PASSWORD_MIN_LENGTH characters."
+
 data class UserCredentials(
     @Label("User name")
     @NotEmpty
@@ -265,7 +269,8 @@ data class UserCredentials(
 
     @Label("Password")
     @Presentation(FieldPresentation.secret)
-    @EmptyOrMinLength(8)
+    @Description(PASSWORD_RULE)
+    @EmptyOrMinLength(PASSWORD_MIN_LENGTH) // empty keeps the current password on the profile; sign-up refuses it
     val password: String,
 
     @Label("Password again")

@@ -50,7 +50,7 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
         UserEditPage.render(
             session = self,
             user = user,
-            credentials = form,
+            credentials = form.withFieldDescription(UserCredentials::password.name, "$PASSWORD_RULE Leave empty to keep the current password."),
             voteKeys = voteKeys,
             emailServiceConfigured = app.email.isConfigured(),
         )
@@ -70,11 +70,18 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
             verifiedEmailsOnly = app.settings.verifiedEmailsOnly.get().getOrElse { true },
         )
         val voteKeys = app.voteKeys.getUserVoteKeys(user.id).bind()
+        // From the database, not the session: the address may have been confirmed since the user signed in
+        val current = app.users.getById(user.id).bind()
+        val unconfirmed = current.email?.takeIf { !current.emailVerified && app.email.isConfigured() }
 
         ProfilePage.render(
             user = user,
-            credentials = form.withFieldDescription(UserCredentials::email.name, emailHint),
+            credentials = form
+                .withFieldDescription(UserCredentials::password.name, "$PASSWORD_RULE Leave empty to keep your current password.")
+                .withFieldDescription(UserCredentials::email.name, emailHint),
             voteKeys = voteKeys,
+            unconfirmedEmail = unconfirmed,
+            confirmingGivesVote = unconfirmed != null && app.users.confirmingGivesVote(current),
             theme = ProfilePage.THEMES.map { it.first }.firstOrNull { it == theme } ?: "device",
             rules = app.settings.getVotingRules().bind(),
         )
@@ -103,6 +110,23 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                 app.messages.sendMessage(user.id, MessageType.SUCCESS, "Theme saved")
             }
             call.respondRedirect("/profile")
+        }
+
+        // The user's own way to have the link that confirms their email address sent again, from the profile's note
+        post("/profile/send-verification") {
+            call.respondEither {
+                val user = app.users.getById(call.userSession(app).bind().id).bind()
+                if (user.email != null && !user.emailVerified) {
+                    if (app.users.sendVerificationEmail(user)?.getOrNull() == true) {
+                        app.messages.sendMessage(user.id, MessageType.SUCCESS, "We sent a new link to ${user.email}.").bind()
+                    } else {
+                        app.messages.sendMessage(
+                            user.id, MessageType.WARNING, "The link couldn’t be sent. Try again later, or ask the organizers."
+                        ).bind()
+                    }
+                }
+                Redirection("/profile")
+            }
         }
 
         post("/profile") {

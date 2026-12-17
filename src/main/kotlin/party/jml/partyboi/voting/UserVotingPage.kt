@@ -19,9 +19,13 @@ object UserVotingPage {
         entries: List<VotableEntry>,
         previews: List<Preview>,
         liveVote: LiveVoteState?,
-    ) = DsPage("Voting") {
-        attributes["data-ds-refresh"] = "/signals/${SignalType.vote} /signals/${SignalType.liveVote}"
-        attributes["data-ds-refresh-said"] = "The entries to vote on changed."
+    ) = DsPage(
+        "Voting",
+        mainAttributes = mapOf(
+            "data-ds-refresh" to "/signals/${SignalType.vote} /signals/${SignalType.liveVote}",
+            "data-ds-refresh-said" to "The entries to vote on changed.",
+        ),
+    ) {
 
         header { h1 { +"Voting" } }
 
