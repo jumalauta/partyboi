@@ -45,7 +45,7 @@ fun Application.configureVotingRouting(app: AppServices) {
                 val points = call.receiveParameters()["points"]?.toIntOrNull()
                     ?: raise(Notice("Choose the points"))
                 app.votes.castVote(user, entryId.bind(), points).bind()
-                user
+                VoteService.saved(points, app.entries.getById(entryId.bind()).bind().title)
             }
             val back = entryId.fold({ "/vote" }, { "/vote#entry-$it" })
             when {
@@ -58,7 +58,7 @@ fun Application.configureVotingRouting(app: AppServices) {
                     call.userSession(app).getOrNull()?.let { user ->
                         result.fold(
                             { app.messages.sendMessage(user.id, MessageType.ERROR, "Not saved: ${it.message}") },
-                            { app.messages.sendMessage(user.id, MessageType.SUCCESS, "Vote saved") },
+                            { saved -> app.messages.sendMessage(user.id, MessageType.SUCCESS, saved) },
                         )
                     }
                     call.respondRedirect(back)

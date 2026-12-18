@@ -168,6 +168,9 @@ class VoteService(app: AppServices) : Service(app) {
         const val MEAN_POINTS = (MIN_POINTS + MAX_POINTS) / 2
         val POINT_RANGE = MIN_POINTS..MAX_POINTS
 
+        /** What a saved vote says: its points and its entry, so each vote is told from the one before it. */
+        fun saved(points: Int, title: String) = "$points ${if (points == 1) "point" else "points"} to $title."
+
         /** The settings that decide who gets voting rights by email. */
         private val EMAIL_RULE_PROPERTIES = setOf(
             "SettingsService.automaticVoteKeys",

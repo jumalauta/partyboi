@@ -95,7 +95,6 @@ object UserVotingPage {
             div {
                 form(method = FormMethod.post, action = "/vote/${entry.entryId}") {
                     attributes["data-ds-autosave"] = "send"
-                    attributes["data-ds-autosave-saved"] = "Vote saved."
                     fieldSet(classes = "row") {
                         legend(classes = "visually-hidden") { attributes["data-user-text"] = ""; +"Points for ${entry.title}" }
                         for (points in VoteService.POINT_RANGE) {
@@ -104,6 +103,8 @@ object UserVotingPage {
                                     id = "entry-${entry.entryId}-$points"
                                     value = "$points"
                                     checked = entry.points == points
+                                    // Each option says what it saved, so a second vote doesn't read as the first
+                                    attributes["data-ds-autosave-saved"] = VoteService.saved(points, entry.title)
                                 }
                                 span { +"$points" }
                             }

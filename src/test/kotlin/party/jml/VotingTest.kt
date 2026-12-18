@@ -60,6 +60,9 @@ class VotingTest : PartyboiTester {
             findFirst(".sheet h3") { text.toBe("1. fr004: action") }
             findFirst(".sheet small") { text.toBe("Friction") }
             findAll(".sheet input[type=radio]").map { it.attribute("value") }.joinToString(" ").toBe("1 2 3 4 5")
+            // Each option says what it saves, so one vote is told from the next
+            findAll(".sheet input[type=radio]").map { it.attribute("data-ds-autosave-saved") }.first().toBe("1 point to fr004: action.")
+            findAll(".sheet input[type=radio]").map { it.attribute("data-ds-autosave-saved") }.last().toBe("5 points to fr004: action.")
         }
 
         // Test that vote casting works
@@ -94,6 +97,9 @@ class VotingTest : PartyboiTester {
         }.apply {
             assertEquals(HttpStatusCode.Found, status)
             assertEquals("/vote#entry-$entryId", headers[HttpHeaders.Location])
+        }
+        it.get("/vote") {
+            findFirst("main > [role=note]") { text.toBe("5 points to fr004: action.") }
         }
 
         // Casting invalid points fails
