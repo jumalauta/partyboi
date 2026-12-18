@@ -10,9 +10,9 @@ import party.jml.partyboi.templates.components.dsPreview
 import party.jml.partyboi.templates.dsIcon
 
 /**
- * Voting, on the design system: each compo open for voting as a sheet of its entries, with the points as a row
- * of chips that saves as soon as one is chosen. The page refreshes itself when voting opens or closes, or a
- * live vote shows a new entry, keeping the voter's place.
+ * Voting, on the design system: each compo open for voting as a sheet of its entries, under a line that says the
+ * scale, with the points as a row of chips that saves as soon as one is chosen. The page refreshes itself when
+ * voting opens or closes, or a live vote shows a new entry, keeping the voter's place.
  */
 object UserVotingPage {
     fun render(
@@ -48,6 +48,9 @@ object UserVotingPage {
                     section {
                         attributes["aria-labelledby"] = "compo-$compoId"
                         h2 { id = "compo-$compoId"; attributes["data-user-text"] = ""; +compoName }
+                        // The scale where each compo's voting starts, wherever the voter lands. A party's results are
+                        // places, where 1 is the best, so the chips alone can read the wrong way round.
+                        p { +"Give each entry ${VoteService.MIN_POINTS} (worst) to ${VoteService.MAX_POINTS} (best) points." }
                         div(classes = "sheet") {
                             compoEntries.forEachIndexed { index, entry ->
                                 val number = if (isLiveVote) compoEntries.size - index else index + 1
@@ -64,7 +67,7 @@ object UserVotingPage {
                     attributes["aria-labelledby"] = "how-voting-works"
                     h2 { id = "how-voting-works"; +"How voting works" }
                     ul {
-                        li { +"Give each entry from ${VoteService.MIN_POINTS} (worst) to ${VoteService.MAX_POINTS} (best) points. The vote is saved as soon as you choose." }
+                        li { +"The vote is saved as soon as you choose." }
                         li { +"You can change a vote while voting is open." }
                         li { +"Once you vote on any entry in a compo, every other entry there gets ${VoteService.MEAN_POINTS} points from you. Skipping an entry isn’t voting against it." }
                         li { +"Vote on nothing in a compo and you give it no points." }

@@ -2,7 +2,7 @@
 
 This is Partyboi, a demoparty competition and info screen management system.
 
-Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change.
+Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change. Surveyed again at `cdcf7cd` on `main` on 2026-12-18: the I10 change was committed as surveyed, and a dependency update changed no page. Every action now names the fixture's stage it starts at, and the ones whose details the party didn't hold use its own people and entries. Surveyed again the same day at `cdcf7cd` with the uncommitted changes on `ux-I26`: the voting page says the scale under each compo's heading, and "How voting works" no longer does. A3 is marked for a retest.
 
 ## Running it for a test
 
@@ -23,6 +23,12 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   holds. The party is Harbour Lights 2026: 30 people, eight compos, 40 entries. The owner asked for it on 2026-12-16,
   after the setup wizard held up every organiser action of that day's round (I10). Ctrl+C stops it, and the next run
   makes a new database.
+- **The stages fall on today:** `ready` is a week before the party, `open` and `entries` its first day, `deadline`,
+  `voting` and `midparty` its second, `ended` its third. The schedule's dates and weekdays follow the day of the test,
+  so a task names the party's day, not a weekday. The schedule's triggers run on the real clock: an event whose time
+  passes during a test does what it does, such as the PC demo deadline at 21:00 and its compo at 22:00 on the second day.
+- **The party's compos:** Pixel graphics, Fast music, Tracked music, Combined intro, PC demo (the demo compo), Photo,
+  Wild, and Shader showdown, which is hidden.
 - **Checking a result:** `docker exec partyboi-ux psql -U postgres -d partyboi -c "select name, email, is_admin, email_verified from appuser"`. The voting rights settings: `docker exec partyboi-ux psql -U postgres -d partyboi -c "select key, value from property where key like 'SettingsService.%'"` (a setting with no row is at its default). The mails the app sent: `curl -s http://127.0.0.1:8130/test/mock-emails`.
 - **Accounts:**
 
@@ -31,19 +37,22 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   | Organiser | `admin`, or `Hanna Virtanen` | `password`, or `harbour-lights` |
   | Participant who can vote, with entries | `Pixelmancer` | `harbour-lights` |
   | Participant who just registered: no voting rights, no email address | `Jaakko Korhonen` | `harbour-lights` |
+  | Participant who can vote, and at `voting` hasn't voted in the PC demo yet | `Tsunami` | `harbour-lights` |
+  | Participant whose email address isn't confirmed | `Kernel Panic Kim` | `harbour-lights` |
+  | Participant with a confirmed address (sanna.leinonen@example.fi), and entries in other compos than the PC demo | `Sanna Leinonen` | `harbour-lights` |
+  | Participants with no voting rights, after `ready` with the default rule | `Juho`, `MarkusTheTrackerWizard` | `harbour-lights` |
 
-  The fixture prints a ticket no one has used yet, while tickets are on.
+  While tickets are on, the fixture prints a ticket no one has used yet: `7MYC2F64`, the same on every run.
 - **Files for uploads:** none yet. `ux/files/` gets them when an action that needs one can be tested.
 - **Locale:** en-GB.
 - **Email:** the mock service by default, as a deployed party that sends email. It keeps the mails in memory, so nothing leaves the machine. `--no-email` runs without an email service (A23). Until 2026-12-16 this record said the mock was on without asking for it, but the app then has no email service at all: both A1 runs of 2026-12-15 and 2026-12-16 saw that. The owner chose the mock for every run from then on.
-- **Not updated yet:** the actions still name `/` and an empty party, and the **Needs** that the stages now meet are still listed. The next round's survey gives each action its stage.
 
 ## Roles
 
 | Role | Who they are | Starts |
 |---|---|---|
 | Visitor | Coming to the party, has heard it has a website | Signed out |
-| Participant | At the party with an account: sends entries and votes | Signed in as a participant (none in the known state yet) |
+| Participant | At the party with an account: sends entries and votes | Signed in as the participant the action names |
 | Organiser | Runs the compos, the schedule and the big screen | Signed in as `admin` |
 
 ## Actions
@@ -51,39 +60,39 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 | Id | Role | Task | How often | Device | Last tested | Result | Open insights |
 |---|---|---|---|---|---|---|---|
 | A1 | Visitor | Create yourself a user account. | 4 | Phone | 2026-12-16 | Success | 3 |
-| A2 | Participant | Find out when the demo compo starts. | 5 | Phone | | Needs | |
-| A3 | Participant | Give your votes in the demo compo. | 5 | Phone | | Needs | |
-| A4 | Participant | Get the right to vote with the key on your ticket. | 4 | Phone | | Needs | |
-| A5 | Visitor | See who won the demo compo. | 4 | Phone | | Needs | |
+| A2 | Participant | Find out when the demo compo starts. | 5 | Phone | 2026-12-18 | With trouble | 3 |
+| A3 | Participant | Give your votes in the demo compo. | 5 | Phone | 2026-12-18 | Success | 2 |
+| A4 | Participant | Get the right to vote with the key on your ticket. | 4 | Phone | 2026-12-18 | Retest | 1, in A1 |
+| A5 | Visitor | See who won the demo compo. | 4 | Phone | 2026-12-18 | Success | 1 |
 | A6 | Participant | Send your demo to the demo compo. | 3 | Desktop | | Needs | |
 | A7 | Organiser | Tell everyone in the hall that pizza has arrived. | 3 | Desktop | | Untested | |
 | A8 | Organiser | Show a ten-minute countdown before the next compo. | 3 | Desktop | | Untested | |
-| A9 | Organiser | Show the demo compo's entries in the hall, one after another. | 3 | Desktop | | Needs | |
-| A10 | Organiser | Let people vote in the demo compo. | 3 | Desktop | | Needs | |
-| A11 | Organiser | Move the demo compo half an hour later. | 3 | Desktop | | Needs | |
+| A9 | Organiser | Show the demo compo's entries in the hall, one after another. | 3 | Desktop | | Untested | |
+| A10 | Organiser | Let people vote in the demo compo. | 3 | Desktop | | Untested | |
+| A11 | Organiser | Move the demo compo half an hour later. | 3 | Desktop | | Untested | |
 | A12 | Participant | Put the final version of your demo in place of the one you sent. | 2 | Desktop | | Needs | |
 | A13 | Organiser | Add a compo for 4k intros. | 2 | Desktop | | Untested | |
-| A14 | Organiser | Put the opening ceremony on the schedule. | 2 | Desktop | | Untested | |
+| A14 | Organiser | Put a demoscene quiz on the schedule. | 2 | Desktop | | Untested | |
 | A15 | Organiser | Make vote keys for 100 visitors. | 2 | Desktop | 2026-12-17 | Success | 4, and 2 in A21 |
-| A16 | Organiser | Make the demo compo's results public. | 2 | Desktop | | Needs | |
+| A16 | Organiser | Make the demo compo's results public. | 2 | Desktop | | Untested | |
 | A17 | Organiser | Give the party its dates. | 1 | Desktop | 2026-12-17 | Success | 3 |
-| A18 | Organiser | Let a fellow organiser run the party with you. | 1 | Desktop | | Needs | |
-| A19 | Participant | Get a new email to confirm your address. | 2 | Phone | | Needs | |
-| A20 | Participant | You've forgotten your password: get back into your account. | 2 | Phone | | Needs | |
+| A18 | Organiser | Let a fellow organiser run the party with you. | 1 | Desktop | | Untested | |
+| A19 | Participant | Get a new email to confirm your address. | 2 | Phone | | Untested | |
+| A20 | Participant | You've forgotten your password: get back into your account. | 2 | Phone | | Untested | |
 | A21 | Organiser | No printed vote keys this year: let everyone who confirms their email address vote. | 1 | Desktop | 2026-12-17 | Success | 7 |
 | A22 | Organiser | Let only those who bought a ticket in advance vote, once they've confirmed their address. | 1 | Desktop | 2026-12-17 | Success | 4, in A21 |
 | A23 | Organiser | Let everyone who confirms their email address vote, on a site that sends no email. | 1 | Desktop | 2026-12-17 | With trouble | 2, and 3 in A21 |
-| A24 | Participant | Find out what you need to do to get the right to vote. | 3 | Phone | | Needs | |
-| A25 | Organiser | Mikko lost his ticket: let him vote anyway. | 2 | Desktop | | Needs | |
+| A24 | Participant | Find out what you need to do to get the right to vote. | 3 | Phone | 2026-12-18 | Success | 1 |
+| A25 | Organiser | Juho lost his ticket: let him vote anyway. | 2 | Desktop | | Untested | |
 
 ### A1. Create yourself a user account
 
 - **Task:** Create yourself a user account. Call yourself "Sanna". Your email address is sanna@example.com, and the password is yours to choose.
-- **Role:** Visitor. **Starts at:** `/`, signed out. **Device:** phone.
+- **Role:** Visitor. **Starts at:** `/`, signed out, at the stage `open`. **Device:** phone.
 - **How often:** 4. Every attendee does it once a party, often on arrival.
 - **Done when:** a user named "Sanna" exists, and the browser is signed in as her.
 - **Touches:** `/register`, `/login`, `/profile`, `auth/RegistrationPage.kt`, `auth/AuthRouting.kt`, `auth/UserRepository.kt`, `templates/DsPage.kt`
-- **Status:** tested
+- **Status:** tested. From 2026-12-18 it starts at the stage `open`, a party with people and compos. Its runs until then started at an empty party, which a visitor sees almost the same.
 
 **Runs**
 
@@ -122,8 +131,8 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Change:* help text at the field: "At least 8 characters."
   - *Belongs to:* app copy. Rule: P10.1 (rules are stated before submission).
   - *Attempts:* 2026-12-16 on `ux-I4`: "At least 8 characters." under every field where a password is chosen (sign-up, a new password after a reset; on the profile and the admin's user page with "Leave empty to keep your/the current password."), from one constant shared with the rule. Sign-up now refuses an empty password, which had made an account that could never sign in again (owner's choice, from also checking the length as the field is left, and the hint on the sign-up page only). Retested on 2026-12-16 ([run](runs/2026-12-16-A1-4.md)): the tester read the rule before typing and went through without a pause. The owner called it resolved.
-- **I5. "Register" means both creating an account and using a vote key.** Severity 1, open, seen in 1 of 6 runs.
-  - *What happened:* on the profile, "Register a vote key" made the tester wonder whether it was the same kind of thing as creating an account.
+- **I5. "Register" means both creating an account and using a vote key.** Severity 1, open, seen in 1 of 6 runs of A1, and in A4's run of 2026-12-18.
+  - *What happened:* on the profile, "Register a vote key" made the tester wonder whether it was the same kind of thing as creating an account. In A4, on the page "Register vote key" with its button of the same name: "clear enough on the page itself, though 'enter' or 'use' would feel more natural to me than 'register'."
   - *Why:* one word for two different acts.
   - *Change:* "Use a vote key", or "Enter your vote key".
   - *Belongs to:* app copy.
@@ -155,57 +164,119 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 ### A2. Find out when the demo compo starts
 
 - **Task:** Find out on which day and at what time the demo compo starts.
-- **Role:** Participant. **Starts at:** `/`. **Device:** phone.
+- **Role:** Participant, signed in as `Pixelmancer`. **Starts at:** `/`, at the stage `entries`. **Device:** phone.
 - **How often:** 5. Most attendees check the schedule many times during the party.
-- **Done when:** the tester names the day and time the schedule has for the demo compo.
+- **Done when:** the tester names the day and time the schedule has for the PC demo compo: the party's second day at 22:00, and not its deadline at 21:00.
 - **Touches:** `/`, `/schedule`, `schedule/`, `frontpage/`
-- **Needs:** a schedule with a demo compo
-- **Status:** untested
+- **Status:** tested. From 2026-12-18 it starts at the stage `entries`, whose schedule has the demo compo.
+
+**Runs**
+
+- 2026-12-18 on `main` at `cdcf7cd`, from the stage `entries`, with the mock email: success with trouble, 8 commands, 1 wrong turn. [Report](runs/2026-12-18-A2.md)
+
+**Insights**
+
+- **I30. The schedule has no place in the navigation, and is the last thing on the Info page.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "The bottom bar has no 'Schedule', and the first screen of Info shows nothing about times. I didn't think of scrolling the Info page, because the top of it looked like general practical info (Wi-Fi, rules)" (step 1). It went to Compos instead and scrolled the whole page (steps 2 to 6), then came back and found the schedule "at the very bottom of Info, under Wi-Fi, voting and the code of conduct. On a phone that's several screens down" (step 7).
+  - *Why:* the navigation has Info, Compos, Results, Entries and Voting. The schedule is the last section of Info, after the slides the organisers chose to show there, about two screens down on a phone. Its own page, `/schedule`, exists, and no link leads to it. An attendee checks the schedule more often than anything else on the site (A2 is used 5).
+  - *Change:* make the schedule a destination of the navigation, with its own page.
+  - *Belongs to:* app flow.
+- **I31. The Compos page doesn't say when a compo is shown, or when its deadline is.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "I went to Compos because the demo compo is a compo. I expected each compo to say when it's shown, but none of them has a time, nor a link to the schedule. I scrolled the whole long page for nothing" (steps 2 to 5). It was the run's wrong turn, which I30 led to.
+  - *Why:* each compo on `/compos` has its name, its rules and "Submit an entry". Its events in the schedule, the deadline and the showing, are tied to it by their triggers, and the page doesn't use them.
+  - *Change:* under each compo's name: "Deadline Saturday 21:00. Shown Saturday 22:00."
+  - *Belongs to:* app flow.
+- **I32. A compo's deadline and its showing look alike in the schedule.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "The first thing I saw was 'PC demo deadline 21:00'. I nearly took that as the answer before seeing 'PC demo compo 22:00' further down. Both rows start with 'PC demo', so they're easy to mix up at a glance" (step 7). The deadline was the last row on the screen, and the showing was below it.
+  - *Why:* the schedule gives every event the same row, a time and a name. The app knows which events close a compo's entries (their trigger), but only the name the organisers wrote tells them apart. Had the tester stopped at the deadline, it would have been a false success.
+  - *Change:* mark an event that closes a compo's entries as a deadline, with the word and an icon before its name.
+  - *Belongs to:* app flow.
 
 ### A3. Give your votes in the demo compo
 
-- **Task:** Give your votes in the demo compo. "Cube Dance" was the best, and "Night Drive" second.
-- **Role:** Participant with the right to vote. **Starts at:** `/`. **Device:** phone.
+- **Task:** Give your votes in the demo compo. "Glass Harbour" was the best, and "Magnetic North" second.
+- **Role:** Participant with the right to vote, who has voted in other compos but not in the demo compo, signed in as `Tsunami`. **Starts at:** `/`, at the stage `voting`. **Device:** phone.
 - **How often:** 5. Most attendees vote in several compos each party.
-- **Done when:** the participant's votes in the demo compo rank "Cube Dance" highest and "Night Drive" second.
+- **Done when:** Tsunami's votes in the PC demo give "Glass Harbour" more points than any other entry, and "Magnetic North" more than any but "Glass Harbour". An entry not voted on counts as 3 points, as the voting page says.
 - **Touches:** `/vote`, `/vote/{entry}`, `voting/`
-- **Needs:** a participant with voting rights, and a demo compo with those entries, open for voting
-- **Status:** untested
+- **Status:** tested. Changed on 2026-12-18, before its first run: the entries are the party's own. The goal is the same.
+
+**Runs**
+
+- 2026-12-18 on `main` at `cdcf7cd`, from the stage `voting`, with the mock email: success, 15 commands, no wrong turns. Six of the commands checked the votes after they were given. [Report](runs/2026-12-18-A3.md)
+- 2026-12-18 on `ux-I26` at `cdcf7cd` with changes, from the stage `voting`, with the mock email: success, 20 commands, no wrong turns. Eight of them checked the votes, and the PC demo was a compo further down than in the first run. A retest watching I26. [Report](runs/2026-12-18-A3-2.md)
+
+**Insights**
+
+- **I26. On a phone, nothing near the points says which end is best.** Severity 3, fixed on 2026-12-18 ([run](runs/2026-12-18-A3-2.md)), seen in 1 of 2 runs.
+  - *What happened:* "the 1 to 5 buttons have no explanation. In a demoparty, '1' could mean 1st place. I only knew 5 was best because two entries in my earlier music votes both had 5, which rules out places" (step 6). It gave the right points, from a clue a voter giving their first votes doesn't have.
+  - *Why:* each entry has five chips, "1" to "5", with no words. The only line that says "from 1 (worst) to 5 (best)" is in "How voting works", an aside that on a phone comes after every compo's entries, five compos down. A party's results are places, where 1 is the best. A voter who reads the chips as places gives the reverse of what they meant, and "Vote saved." tells them it worked: a false success. A4's run of 2026-12-18 ended where a first-time voter starts: every row of chips empty, and nothing on the screen that says which end is best.
+  - *Change:* say the scale where the voting starts, under the page's heading: "Give each entry 1 (worst) to 5 (best) points." Or name the ends of every row of chips.
+  - *Belongs to:* app flow. Rule: P10.1 (rules are stated before they're needed).
+  - *Attempts:* 2026-12-18 on `ux-I26`: under each compo's heading on the voting page, "Give each entry 1 (worst) to 5 (best) points.", so it is there wherever the voter lands, a live vote included. "How voting works" drops that sentence and keeps the rest (owner's choice, from "How voting works" moved above the compos, and a chip row that names its ends, "Worst" and "Best", as a new variant in the design system). Retested on 2026-12-18 ([run](runs/2026-12-18-A3-2.md)): the stumble didn't come back. The tester read the line under the first compo and again under the PC demo, and reasoned "5 is best, so second best gets 4": "I didn't hesitate about which end is best." The owner called it resolved.
+- **I27. The compo just shown can be far down the voting page.** Severity 1, open, seen in 2 of 2 runs.
+  - *What happened:* "the demo compo had just been shown, but the page opened on Tracked music. It took four scrolls past two other compos to reach PC demo, with no way to jump to a compo" (steps 2 to 6). Checking the votes afterwards took the same scrolls again (steps 10 to 15). In the second run of 2026-12-18 the PC demo was the fourth compo: "On a phone it took six scrolls through three other compos to reach it, and seven more after reloading to check."
+  - *Why:* the page lists every compo open for voting, in the compos' order, each with all its entries. On a phone each entry takes about a third of the screen, so the third compo is four screens down.
+  - *Change:* under the heading, the compos open for voting as links to their sections, the one whose voting opened last first.
+  - *Belongs to:* app flow.
+- **I28. A second "Vote saved." looks the same as the first.** Severity 2, open, seen in 2 of 2 runs.
+  - *What happened:* "the second 'Vote saved.' looked exactly like the first, still sitting at the bottom. I couldn't tell whether it was new, so I reloaded to check" (step 9). The check cost six commands. In the second run of 2026-12-18 the tester again reloaded and scrolled back to check both votes (eight commands), and wished for "a short note naming the entry and points (for example 'Glass Harbour: 5 points'), so I could check without scrolling back after a reload".
+  - *Why:* every vote says the same words in the status line (`data-ds-autosave-saved` in `voting/UserVotingPage.kt`), and a message that repeats doesn't change. The chip that was chosen is marked for a second, but that is where the finger is, not where the eyes went for the answer. Any page that saves itself field by field would do the same.
+  - *Change:* say what was saved: "Glass Harbour: 5 points."
+  - *Belongs to:* design system: Forms that save themselves, its "Saved" message (`components/README.md`), which can't name what was saved and says the same words again. Rule: P1.5 (the status says what happened).
 
 ### A4. Get the right to vote with the key on your ticket
 
-- **Task:** Your ticket has the vote key on it. Use it so that you can vote.
-- **Role:** Participant without voting rights. **Starts at:** `/`. **Device:** phone.
+- **Task:** Your ticket has the vote key on it: 7MYC2F64. Use it so that you can vote.
+- **Role:** Participant without voting rights, signed in as `Jaakko Korhonen`. **Starts at:** `/`, at the stage `voting`. **Device:** phone.
 - **How often:** 4. Every attendee who votes does it once a party.
-- **Done when:** the participant has voting rights.
+- **Done when:** Jaakko Korhonen has voting rights, from the ticket 7MYC2F64.
 - **Touches:** `/vote/register`, `voting/`, `voting/RegisterVoteKeyPage.kt`, `voting/HowToVote.kt`
-- **Needs:** a participant account, and an unused vote key to give the tester
-- **Status:** untested. Changed on 2026-12-16 at `776a0db`: the page says how this party gives voting rights, and its form for the key shows only while the party prints tickets. The goal is the same.
+- **Status:** retest: the voting page it ends on says the scale under each compo's heading (I26, on `ux-I26`). The goal and the way there are the same. From 2026-12-18 it starts at the stage `voting`, with the fixture's unused ticket. Changed on 2026-12-16 at `776a0db`: the page says how this party gives voting rights, and its form for the key shows only while the party prints tickets. The goal is the same.
+
+**Runs**
+
+- 2026-12-18 on `main` at `cdcf7cd`, from the stage `voting`, with the mock email: success, 4 commands, no wrong turns. [Report](runs/2026-12-18-A4.md)
+
+**Insights**
+
+- I5, written under A1: the tester said "enter" or "use" would feel more natural than "Register vote key". It cost nothing.
 
 ### A5. See who won the demo compo
 
 - **Task:** See who won the demo compo, and how many points they got.
-- **Role:** Visitor. **Starts at:** `/`, signed out. **Device:** phone.
+- **Role:** Visitor. **Starts at:** `/`, signed out, at the stage `ended`. **Device:** phone.
 - **How often:** 4. Most attendees, and people who weren't there, after the party.
-- **Done when:** the tester names the winner and their points as the results show them.
+- **Done when:** the tester names the winner and their points as the results show them: at the stage `ended`, "Saunatonttu Returns: The Steam Strikes Back" by Mökki Collective, with 92 points.
 - **Touches:** `/results`, `/results.txt`, `compos/`
-- **Needs:** published results for a demo compo
-- **Status:** untested
+- **Status:** tested. From 2026-12-18 it starts at the stage `ended`, where every compo's results are published.
+
+**Runs**
+
+- 2026-12-18 on `main` at `cdcf7cd`, signed out, from the stage `ended`, with the mock email: success, 7 commands, no wrong turns. [Report](runs/2026-12-18-A5.md)
+
+**Insights**
+
+- **I33. The results page has no list of its compos.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "the Results page has no list of its compos and no way to jump to one. The demo compo is the fourth of seven, so on a phone I scrolled past three full tables before I reached it" (steps 3 to 5). Then "I couldn't tell how many compos the page held without scrolling all the way down", so it scrolled to the end to be sure there was no other demo compo (steps 6 and 7).
+  - *Why:* `/results` is every compo's table, one after another, in the compos' order. On a phone a table of seven entries is more than a screen. It is the same pattern as the voting page (I27).
+  - *Change:* under the heading, the compos as links to their tables, each with its winner: "PC demo: Saunatonttu Returns: The Steam Strikes Back".
+  - *Belongs to:* app flow.
 
 ### A6. Send your demo to the demo compo
 
 - **Task:** Send your demo "Cube Dance" by Sanna to the demo compo. The file is cubedance.zip.
-- **Role:** Participant. **Starts at:** `/`. **Device:** desktop.
+- **Role:** Participant, signed in as `Sanna Leinonen`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
 - **How often:** 3. Some attendees, once or a few times a party.
 - **Done when:** an entry "Cube Dance" by Sanna with the file cubedance.zip is in the demo compo.
 - **Touches:** `/entries`, `/entries/submit`, `/entries/submit/{compoId}`, `entries/`
-- **Needs:** a participant account, a demo compo open for entries, and cubedance.zip in `ux/files/`
+- **Needs:** cubedance.zip in `ux/files/`
 - **Status:** untested
 
 ### A7. Tell everyone in the hall that pizza has arrived
 
 - **Task:** The pizza has arrived. Put a message for everyone in the hall on the big screen: "Pizza has arrived at the info desk".
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `midparty`. **Device:** desktop.
 - **How often:** 3. A few organisers, often during the party.
 - **Done when:** the big screen (`/screen`) shows the message.
 - **Touches:** `/admin/screen`, `/admin/screen/adhoc`, `infoscreen/`
@@ -214,7 +285,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 ### A8. Show a ten-minute countdown before the next compo
 
 - **Task:** The next compo starts in ten minutes. Show a countdown to it on the big screen.
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `midparty`. **Device:** desktop.
 - **How often:** 3. A few organisers, before every compo.
 - **Done when:** the big screen shows a timer counting down from about ten minutes.
 - **Touches:** `/admin/screen/timer`, `timer/`
@@ -223,60 +294,57 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 ### A9. Show the demo compo's entries in the hall, one after another
 
 - **Task:** The demo compo starts now. Show its entries on the big screen one after another, and move to the next entry when one has been shown.
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `deadline`. **Device:** desktop.
 - **How often:** 3. A few organisers, for every compo.
 - **Done when:** the big screen has shown the first entry and then the second.
 - **Touches:** `/admin/compos/{id}/run`, `/admin/screen/compos`, `compos/admin/`, `infoscreen/`
-- **Needs:** a demo compo with entries
-- **Status:** untested
+- **Status:** untested. From 2026-12-18 it starts at the stage `deadline`, with the PC demo's seven entries.
 
 ### A10. Let people vote in the demo compo
 
 - **Task:** The demo compo has been shown. Let people vote in it now.
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `deadline`. **Device:** desktop.
 - **How often:** 3. A few organisers, after every compo.
 - **Done when:** voting is open in the demo compo.
 - **Touches:** `/admin/compos/{id}`, `/admin/compos/{id}/setVoting/{state}`, `compos/admin/`
-- **Needs:** a demo compo with entries
-- **Status:** untested
+- **Status:** untested. From 2026-12-18 it starts at the stage `deadline`. The PC demo compo's event at 22:00 on the second day opens voting by itself: test before then.
 
 ### A11. Move the demo compo half an hour later
 
 - **Task:** The demo compo is late. Move it half an hour later, so that the schedule people see is right.
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `midparty`. **Device:** desktop.
 - **How often:** 3. A few organisers, several times a party.
-- **Done when:** the demo compo's start in the schedule is 30 minutes later than it was.
+- **Done when:** the PC demo compo's start in the schedule is 22:30 on the party's second day, 30 minutes later than it was.
 - **Touches:** `/admin/schedule`, `/admin/schedule/events/{id}`, `/admin/schedule/events/{id}/shift`, `schedule/admin/`
-- **Needs:** a schedule with a demo compo
-- **Status:** untested
+- **Status:** untested. From 2026-12-18 it starts at the stage `midparty`, Saturday evening.
 
 ### A12. Put the final version of your demo in place of the one you sent
 
-- **Task:** You fixed a bug in "Cube Dance". Put the fixed version, cubedance-final.zip, in place of the file you sent.
-- **Role:** Participant. **Starts at:** `/`. **Device:** desktop.
+- **Task:** You fixed a bug in your demo "Beyond the Breakwater". Put the fixed version, beyond-the-breakwater-party.zip, in place of the file you sent.
+- **Role:** Participant, signed in as `Pixelmancer`. **Starts at:** `/`, at the stage `entries`. **Device:** desktop.
 - **How often:** 2. Some entrants, now and then before the deadline.
-- **Done when:** the entry "Cube Dance" has the file cubedance-final.zip.
+- **Done when:** the entry "Beyond the Breakwater" has the file beyond-the-breakwater-party.zip.
 - **Touches:** `/entries`, `/entries/{id}`, `entries/`
-- **Needs:** a participant with the entry "Cube Dance" in a demo compo still open for entries, and cubedance-final.zip in `ux/files/`
-- **Status:** untested
+- **Needs:** beyond-the-breakwater-party.zip in `ux/files/`
+- **Status:** untested. Changed on 2026-12-18, before its first run: the entry is the party's own, which its entrant has sent three times already.
 
 ### A13. Add a compo for 4k intros
 
 - **Task:** Add a compo for 4k intros, and let people send their entries to it.
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `ready`. **Device:** desktop.
 - **How often:** 2. A few organisers, when they prepare a party.
 - **Done when:** a compo for 4k intros exists, and it is open for entries.
 - **Touches:** `/admin/compos`, `/admin/compos/{id}`, `compos/admin/`
 - **Status:** untested
 
-### A14. Put the opening ceremony on the schedule
+### A14. Put a demoscene quiz on the schedule
 
-- **Task:** Put the opening ceremony on the schedule, on Friday at 18:00.
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **Task:** Put a demoscene quiz on the schedule, on the party's first day at 19:00.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `ready`. **Device:** desktop.
 - **How often:** 2. A few organisers, when they prepare a party.
-- **Done when:** the schedule people see has the opening ceremony on Friday at 18:00.
+- **Done when:** the schedule people see has a demoscene quiz on the party's first day at 19:00.
 - **Touches:** `/admin/schedule`, `/admin/schedule/events`, `schedule/admin/`
-- **Status:** untested
+- **Status:** untested. Changed on 2026-12-18, before its first run: the party's schedule has its opening ceremony already, and its weekdays follow the day of the test.
 
 ### A15. Make vote keys for 100 visitors
 
@@ -318,12 +386,11 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 ### A16. Make the demo compo's results public
 
 - **Task:** Voting in the demo compo is over. Make its results public.
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `voting`. **Device:** desktop.
 - **How often:** 2. A few organisers, once a compo, at the end of the party.
 - **Done when:** the demo compo's results are on the public results page.
 - **Touches:** `/admin/compos/{id}`, `/admin/compos/{id}/publishResults`, `/results`, `compos/admin/`
-- **Needs:** a demo compo with votes, voting closed
-- **Status:** untested
+- **Status:** untested. From 2026-12-18 it starts at the stage `voting`: the PC demo has votes, and its voting is still open on the site.
 
 ### A17. Give the party its dates
 
@@ -359,32 +426,29 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 ### A18. Let a fellow organiser run the party with you
 
 - **Task:** Your friend Mikko has made himself an account. Let him run the party with you, with the same rights you have.
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `entries`. **Device:** desktop.
 - **How often:** 1. One organiser, a few times a party.
-- **Done when:** the user Mikko is an admin.
+- **Done when:** the user `Mikko Hämäläinen-Lindqvist` is an admin.
 - **Touches:** `/admin/users`, `/admin/users/{id}`, `users/`
-- **Needs:** a user named Mikko
-- **Status:** untested
+- **Status:** untested. From 2026-12-18 it starts at the stage `entries`, whose Mikko is `Mikko Hämäläinen-Lindqvist`.
 
 ### A19. Get a new email to confirm your address
 
 - **Task:** You never got the email that confirms your address, or you deleted it. Get a new one.
-- **Role:** Participant whose email address isn't confirmed. **Starts at:** `/`. **Device:** phone.
+- **Role:** Participant whose email address isn't confirmed, signed in as `Kernel Panic Kim`. **Starts at:** `/`, at the stage `entries`. **Device:** phone.
 - **How often:** 2. Some attendees, once, when the first mail went astray.
-- **Done when:** a second mail to confirm the address went to the participant (`/test/mock-emails`).
+- **Done when:** a mail to confirm the address went to kim@kernelpanic.example after the tester started (`/test/mock-emails`).
 - **Touches:** `/profile`, `/profile/send-verification`, `users/ProfilePage.kt`, `users/UserMgmtRouting.kt`, `auth/UserService.kt`
-- **Needs:** a participant account whose email address isn't confirmed
-- **Status:** untested. Added on 2026-12-16, when the profile gained the way to do it.
+- **Status:** untested. Added on 2026-12-16, when the profile gained the way to do it. From 2026-12-18 it starts at the stage `entries`.
 
 ### A20. You've forgotten your password: get back into your account
 
-- **Task:** You made an account here earlier, but you've forgotten its password. Get back into your account. Your email address is sanna@example.com.
-- **Role:** Participant with an email address, signed out. **Starts at:** `/`. **Device:** phone.
+- **Task:** You made an account here earlier, but you've forgotten its password. Get back into your account. Your email address is sanna.leinonen@example.fi.
+- **Role:** Participant with an email address, signed out. **Starts at:** `/`, at the stage `entries`. **Device:** phone.
 - **How often:** 2. Some attendees, once a party.
-- **Done when:** the participant is signed in with a new password, and the old one no longer works.
+- **Done when:** `Sanna Leinonen` is signed in with a new password, and the old one, `harbour-lights`, no longer works.
 - **Touches:** `/login`, `/reset-password`, `/reset-password/{code}`, `auth/PasswordResetPage.kt`, `auth/AuthRouting.kt`, `auth/UserService.kt`
-- **Needs:** a participant account with the email address sanna@example.com
-- **Status:** untested. Added on 2026-12-16: the app had it all along, and the first survey missed it.
+- **Status:** untested. Added on 2026-12-16: the app had it all along, and the first survey missed it. Changed on 2026-12-18, before its first run: the address is the party's own Sanna's.
 
 ### A21. No printed vote keys this year: let everyone who confirms their email address vote
 
@@ -488,22 +552,32 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 ### A24. Find out what you need to do to get the right to vote
 
 - **Task:** You'd like to vote in the compos, but the site doesn't let you yet. Find out what you need to do to get the right to vote.
-- **Role:** Participant without voting rights, whose email address isn't confirmed, at a party that gives the right to everyone who confirms their address. **Starts at:** `/`. **Device:** phone.
+- **Role:** Participant without voting rights, whose email address isn't confirmed, at a party that gives the right to everyone who confirms their address and prints no tickets, signed in as `Kernel Panic Kim`. **Starts at:** `/`, at the stage `voting`, with `--rule confirmed --no-tickets`. **Device:** phone.
 - **How often:** 3. Many attendees, once a party, before their first vote.
 - **Done when:** the tester names confirming the email address with the link that was sent.
 - **Touches:** `/vote/register`, `/profile`, `voting/RegisterVoteKeyPage.kt`, `voting/HowToVote.kt`, `users/ProfilePage.kt`, `templates/Navigation.kt`
-- **Needs:** a participant account whose email address isn't confirmed, and the rule for everyone who confirms their address
-- **Status:** untested. Added on 2026-12-16 at `776a0db`.
+- **Status:** tested. Added on 2026-12-16 at `776a0db`. From 2026-12-18 it starts at the stage `voting`, with the rule and no tickets.
 
-### A25. Mikko lost his ticket: let him vote anyway
+**Runs**
 
-- **Task:** Mikko lost the ticket with his vote key on it. He has an account on the site. Let him vote anyway.
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- 2026-12-18 on `main` at `cdcf7cd`, from the stage `voting` with `--rule confirmed --no-tickets`, with the mock email: success, 4 commands, no wrong turns. It knew the answer at step 2, and went on to find how to get the link again. [Report](runs/2026-12-18-A24.md)
+
+**Insights**
+
+- **I29. The voting page asks for the confirmation, but the way to have the link sent again is on the profile.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "The Voting page says what to do, but it offers nothing if I can't find the email (spam, a typo in my address, it never came). I had to guess the resend button might be on Profile. I found it there, but I'd have expected it right under the message on the Voting page" (steps 3 and 4).
+  - *Why:* the page says "Confirm your email address with the link we sent to kim@kernelpanic.example." and nothing else. `HowToVote` leads to the profile only when the user has no address (`toProfile`), not when the address is there but unconfirmed, and the profile is where "Send the link again" is.
+  - *Change:* under the line, "Send the link again", the same button as on the profile.
+  - *Belongs to:* app flow.
+
+### A25. Juho lost his ticket: let him vote anyway
+
+- **Task:** Juho lost the ticket with his vote key on it. He has an account on the site. Let him vote anyway.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `entries`. **Device:** desktop.
 - **How often:** 2. One organiser, now and then during a party.
-- **Done when:** the user Mikko has voting rights.
+- **Done when:** the user `Juho` has voting rights.
 - **Touches:** `/admin/users`, `/admin/users/{id}`, `/admin/users/{id}/rights`, `users/UserEditPage.kt`, `users/UserMgmtRouting.kt`, `/admin/voting`
-- **Needs:** a user named Mikko without voting rights
-- **Status:** untested. Added on 2026-12-16: an organiser's way to the right, which the first survey missed.
+- **Status:** untested. Added on 2026-12-16: an organiser's way to the right, which the first survey missed. Changed on 2026-12-18, before its first run: the party's Mikko has used his ticket, and Juho has none.
 
 ## Removed actions
 
