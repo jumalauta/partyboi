@@ -197,6 +197,7 @@ fun Application.configureEntriesRouting(app: AppServices) {
                         app.entries.assertCanSubmit(entry.id, user.isAdmin),
                     ).bind()
                     app.previews.store(entry.id, preview.file).bind()
+                    app.messages.sendMessage(user.id, MessageType.SUCCESS, "Preview saved.").bind()
 
                     Redirection("/entries/$entryId")
                 },
@@ -329,8 +330,13 @@ fun Application.configureEntriesRouting(app: AppServices) {
 // fall back to application/octet-stream and browsers refuse to play it as <video> or
 // download it with the URL's last path segment as filename. Use the FileDesc's
 // originalFilename (e.g. "preview-…​.webm") to derive the right Content-Type instead.
+//
+// The pages ask for a preview by the file it shows (?v=<file id>, `Preview`). That address never shows another
+// picture, so a browser may keep it for good. Any other address, an older file's or one without it, shows whatever the
+// preview is now, so the browser asks again each time.
 private suspend fun io.ktor.server.application.ApplicationCall.respondPreviewAsset(fileDesc: FileDesc) {
-    response.headers.append(HttpHeaders.CacheControl, "public, max-age=31536000, immutable")
+    val current = request.queryParameters["v"] == fileDesc.id.toString()
+    response.headers.append(HttpHeaders.CacheControl, if (current) "public, max-age=31536000, immutable" else "no-cache")
     respond(
         LocalFileContent(
             file = fileDesc.getStorageFile(),

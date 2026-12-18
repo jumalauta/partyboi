@@ -71,6 +71,49 @@ class PreviewUploadTest : PartyboiTester {
         assertTrue(preview.isRight(), "preview should exist after PNG upload, got $preview")
     }
 
+    // A new preview is a new address, so no browser goes on showing the old picture from its cache. The address of the
+    // file shown may be kept for good; one without it is checked again each time. The upload says that it saved.
+    @Test
+    fun testNewPreviewIsANewAddress() = test {
+        var entryId: UUID = UUIDv7.Empty
+        setupEntry(this) { _, id -> entryId = id }
+        it.login("pnguser")
+
+        val pngBytes = javaClass.getResource("/images/final.png")!!.readBytes()
+        suspend fun upload() = it.post("/entries/$entryId/preview", formData {
+            append("file", pngBytes, headers {
+                append("Content-Type", "image/png")
+                append("Content-Disposition", "form-data; name=\"file\"; filename=\"final.png\"")
+            })
+        }) {
+            it.redirectsTo("/entries/$entryId")
+        }
+
+        upload()
+        var first = ""
+        it.get("/entries/$entryId") {
+            findFirst("main > [role=note]:first-child") { assertTrue(text.endsWith("Preview saved."), text) }
+            findFirst("a[data-ds-preview] img") { first = attribute("src") }
+        }
+        assertTrue(first.startsWith("/entries/$entryId/preview-thumbnail?v="), first)
+
+        upload()
+        var second = ""
+        it.get("/entries/$entryId") {
+            findFirst("a[data-ds-preview] img") { second = attribute("src") }
+        }
+        assertNotEquals(first, second, "a new preview must be a new address")
+
+        val current = it.client.get(second)
+        assertEquals(HttpStatusCode.OK, current.status)
+        assertEquals("public, max-age=31536000, immutable", current.headers[HttpHeaders.CacheControl])
+        for (other in listOf(first, "/entries/$entryId/preview-thumbnail")) {
+            val response = it.client.get(other)
+            assertEquals(HttpStatusCode.OK, response.status, other)
+            assertEquals("no-cache", response.headers[HttpHeaders.CacheControl], other)
+        }
+    }
+
     // Regression for the silently swallowed preview upload: PreviewRepository.store discarded the
     // conversion result and the route dropped the AppResult, so a file that could not be decoded
     // redirected as if the upload had succeeded. A broken image must render an error, not redirect.

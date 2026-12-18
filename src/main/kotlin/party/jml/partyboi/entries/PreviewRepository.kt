@@ -99,6 +99,9 @@ class PreviewRepository(val app: AppServices) {
             previewFilePath = entry.previewFileId?.let { app.files.getStorageFile(it).toPath() },
             previewFileIsVideo = previewFileDesc?.extension in videoExtensions,
             previewAudioFilePath = entry.previewAudioFileId?.let { app.files.getStorageFile(it).toPath() },
+            thumbnailFileId = entry.fileId,
+            previewFileId = entry.previewFileId ?: entry.fileId,
+            previewAudioFileId = entry.previewAudioFileId,
         )
     }
 
@@ -288,10 +291,15 @@ data class Preview(
     val previewFilePath: Path? = null,
     val previewFileIsVideo: Boolean = false,
     val previewAudioFilePath: Path? = null,
+    // The stored files the addresses show. Each address names its file (?v=), so a new preview is a new address and a
+    // browser's long cache of the old picture never stands in for it.
+    val thumbnailFileId: UUID,
+    val previewFileId: UUID,
+    val previewAudioFileId: UUID? = null,
 ) {
-    fun externalUrl() = "/entries/$entryId/preview-thumbnail"
-    fun externalPreviewFileUrl() = "/entries/$entryId/preview-file"
-    fun externalPreviewAudioFileUrl() = "/entries/$entryId/preview-audio"
+    fun externalUrl() = "/entries/$entryId/preview-thumbnail?v=$thumbnailFileId"
+    fun externalPreviewFileUrl() = "/entries/$entryId/preview-file?v=$previewFileId"
+    fun externalPreviewAudioFileUrl() = "/entries/$entryId/preview-audio?v=$previewAudioFileId"
 }
 
 data class NewPreview(
