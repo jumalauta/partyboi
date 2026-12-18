@@ -88,8 +88,8 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 | A6 | Participant | Send your demo to the demo compo. | 3 | Desktop | 2026-12-18 | Success | 2, and 1 in A29 |
 | A7 | Organiser | Tell everyone in the hall that pizza has arrived. | 3 | Desktop | 2026-12-18 | Success | 2, and 1 in A14 |
 | A8 | Organiser | Show a ten-minute countdown before the next compo. | 3 | Desktop | 2026-12-18 | Success | 1, and 1 in A21 |
-| A9 | Organiser | Show the demo compo's entries in the hall, one after another. | 3 | Desktop | | Untested | |
-| A10 | Organiser | Let people vote in the demo compo. | 3 | Desktop | | Untested | |
+| A9 | Organiser | Show the demo compo's entries in the hall, one after another. | 3 | Desktop | 2026-12-18 | Success | 2 |
+| A10 | Organiser | Let people vote in the demo compo. | 3 | Desktop | 2026-12-18 | Success | 2 |
 | A11 | Organiser | Move the demo compo half an hour later. | 3 | Desktop | 2026-12-18 | Success | 1 |
 | A12 | Participant | Put the final version of your demo in place of the one you sent. | 2 | Desktop | 2026-12-18 | Success | 1, and 1 in A6, 1 in A29 |
 | A13 | Organiser | Add a compo for 4k intros. | 2 | Desktop | 2026-12-18 | With trouble | 2, and 2 in A14 |
@@ -114,7 +114,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 | A32 | Participant | Take your photo out of the photo compo. | 1 | Phone | 2026-12-18 | Success | 1, and 1 in A29 |
 | A33 | Participant | Look at a photo at full size before you vote. | 3 | Phone | 2026-12-18 | Success | 1, and 1 in A3, 1 in A38 |
 | A34 | Participant | Change a vote you gave. | 2 | Phone | 2026-12-18 | Success | 2, in A3 and A6 |
-| A35 | Participant | Vote during the live show of a compo. | 4 | Phone | | Untested | |
+| A35 | Participant | Vote during the live show of a compo. | 4 | Phone | 2026-12-18 | Success | 2 |
 | A36 | Participant | Find out until when you can vote. | 3 | Phone | 2026-12-18 | With trouble | 1, and 2 in A2 |
 | A37 | Participant | Find out which place your song got. | 4 | Phone | 2026-12-18 | Success | 1, and 1 in A5 |
 | A38 | Visitor | Download the photo that won. | 2 | Desktop | 2026-12-18 | Success | 2, and 1 in A5 |
@@ -402,7 +402,24 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. A few organisers, for every compo.
 - **Done when:** the big screen has shown the first entry and then the second.
 - **Touches:** `/admin/compos/{id}/run`, `/admin/screen/compos`, `compos/admin/`, `infoscreen/`
-- **Status:** untested. From 2026-12-18 it starts at the stage `deadline`, with the PC demo's seven entries.
+- **Status:** tested. From 2026-12-18 it starts at the stage `deadline`, with the PC demo's seven entries.
+
+**Runs**
+
+- 2026-12-18 on `ux-I30` at `8310162`, from the stage `deadline` after 22:00, with the mock email: success, 17 commands, no wrong turns, five of them scrolls between Next and the preview (I78). [Report](runs/2026-12-18-A9.md)
+
+**Insights**
+
+- **I78. The run's Next and its "On screen" preview are a screen apart.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "the controls (Previous/Next) are at the top and the 'On screen' preview is below the step list, out of view. To check what the hall sees I had to scroll down, and then scroll back up to press Next. While running a compo live I would want the buttons and the preview in view together" (steps 5, 9 and 17).
+  - *Why:* the run's page is Previous and Next, the list of its ten steps, then the preview, one under another.
+  - *Change:* the preview beside the step list on a wide screen, as the slide sets have it (`split`), with Previous and Next above both.
+  - *Belongs to:* app flow.
+- **I79. The note under an entry in the run is the entrant's note to the organisers, and nothing says the hall doesn't see it.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "Under some entries in the step list there is a line, for example 'Needs the latest graphics driver. Runs at 1920 × 1080.' ... The big screen showed a different text for the same entry ... I took the step list line to be a note for the organisers that the audience doesn't see, but nothing says that."
+  - *Why:* the step list shows the entrant's message to the organisers under the entry, with no label.
+  - *Change:* "For the organisers:" before it.
+  - *Belongs to:* app copy.
 
 ### A10. Let people vote in the demo compo
 
@@ -411,7 +428,24 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. A few organisers, after every compo.
 - **Done when:** voting is open in the demo compo.
 - **Touches:** `/admin/compos/{id}`, `/admin/compos/{id}/setVoting/{state}`, `compos/admin/`
-- **Status:** untested. From 2026-12-18 it starts at the stage `deadline`. The PC demo compo's event at 22:00 on the second day opens voting by itself: test before then.
+- **Status:** tested. From 2026-12-18 it starts at the stage `deadline`. The PC demo compo's event at 22:00 on the second day opens voting by itself: test before then.
+
+**Runs**
+
+- 2026-12-18 on `ux-I30` at `8310162`, from the stage `deadline` after 22:00, with the mock email: success, 7 commands, no wrong turns. It chose "Voting" in the compo list's Phase, then checked it on the public Compos page, since its own Voting page asked for a vote key (I75). [Report](runs/2026-12-18-A10.md)
+
+**Insights**
+
+- **I74. "Not open" is a compo's phase both before its entries and after them.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "PC demo had been shown already, yet its phase said 'Not open', the same as every other compo. I couldn't tell what 'not open' referred to: submissions, voting, or both" (step 2).
+  - *Why:* the phases are "Not open", "Taking entries", "Voting" and "Results out". A compo whose entries are in goes back to the first.
+  - *Change:* "Not open" before entries, "Entries in" after them, or one "Closed" with a hint: "No entries or votes are taken."
+  - *Belongs to:* app copy.
+- **I75. An organiser who can't vote can't see what voters see: Voting asks for a vote key.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "As an organiser I couldn't see the voting page the way a voter does. 'Voting' only asked me for a vote key. I had to go to the Compos page to find any sign that voting was open" (step 5).
+  - *Why:* the Voting page shows the compos only to a person with voting rights. Everyone else gets the page that says how to get them.
+  - *Change:* for an organiser, that page also lists the compos open for voting now, or the compos list's phase links to what voters see.
+  - *Belongs to:* app flow.
 
 ### A11. Move the demo compo half an hour later
 
@@ -1014,7 +1048,24 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **Done when:** Tsunami's vote on the entry the live vote has reached is 4.
 - **Touches:** `/`, `/vote`, `/vote/{entry}`, `voting/`, `frontpage/`
 - **Set up:** no stage holds a live vote, so the researcher starts one after the fixture, signed in as `admin`: the PC demo's run (`/admin/compos/{id}/run`), "Next" up to its second entry. "Starts now" opens the live vote, and each entry shown joins it. Then the browser signs in as `Tsunami`. After 22:00 (see the schedule's clock).
-- **Status:** untested. Added on 2026-12-18, when the owner asked for every situation a participant meets.
+- **Status:** tested. Added on 2026-12-18, when the owner asked for every situation a participant meets.
+
+**Runs**
+
+- 2026-12-18 on `ux-I30` at `8310162`, from the stage `deadline` after 22:00 with the live vote at the PC demo's second entry, with the mock email: success, 3 commands, no wrong turns. The Info page's "Vote now" led straight to the live vote. [Report](runs/2026-12-18-A35.md)
+
+**Insights**
+
+- **I76. The voting page names an entry title first, the big screen group first.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "The big screen reads '#2: Vapor Trail - Rust Never Sleeps', group first. The site reads '2. Rust Never Sleeps' with 'Vapor Trail' under it, title first. The number 2 and both names matched, so it took only a moment" (step 2).
+  - *Why:* the entry's slide is "#n: author - title", and the voting page "n. title" with the author under it.
+  - *Change:* one order in both places, title first as the voting page has it: "#2: Rust Never Sleeps, by Vapor Trail" on the screen.
+  - *Belongs to:* app copy.
+- **I77. An entry a voter hasn't scored counts as 3 points, and nothing on it says so.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "'How voting works' says that once I vote on one entry, every other entry in the compo gets 3 points from me. So Beyond the Breakwater now gets 3 points from me, but its buttons all still look empty" (step 3).
+  - *Why:* the rule is said once, in "How voting works", and an entry with no vote of its own shows no chosen points.
+  - *Change:* once a voter has voted in a compo, its entries with no vote say "3 points unless you choose" beside their points.
+  - *Belongs to:* app flow.
 
 ### A36. Find out until when you can vote
 
