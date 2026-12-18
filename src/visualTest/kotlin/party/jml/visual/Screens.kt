@@ -368,6 +368,8 @@ object Screens {
                 askToDelete("main a[data-ds-dialog^='delete-entry']")
             })
             add(Screen("admin-compo-empty", Who.ADMIN, enforced = true, pathOf = { compo("Shader showdown") + "/results" }))
+            // A compo only organisers see: the note at the top with the way to show it, and "Seen by" in its state
+            add(Screen("admin-compo-hidden", Who.ADMIN, enforced = true, pathOf = { compo("Shader showdown") }))
             add(Screen("admin-compo-manual", Who.ADMIN, enforced = true, pathOf = { compo("Fast music") + "/results" }))
             add(Screen("admin-compo-manual-edit", Who.ADMIN, enforced = true, pathOf = { compo("Fast music") + "/manual-results/${c.manualResults[1]}" }))
             add(Screen("admin-compo-delete-result", Who.ADMIN, enforced = true, pathOf = { compo("Fast music") + "/results" }) {

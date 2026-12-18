@@ -43,6 +43,7 @@ object AdminEditCompoPage {
             ol { li { a(href = "/admin/compos") { +"Compos" } } }
         }
         h1 { attributes["data-user-text"] = ""; +state.displayName }
+        if (!state.visible) onlyOrganisers(state)
         views(state, activeTab)
         when {
             activeTab == CompoTab.SETTINGS -> settings(compoForm, state)
@@ -53,6 +54,30 @@ object AdminEditCompoPage {
                 editId = editManualResultId,
             )
             else -> entries(state, entries, files, previews)
+        }
+    }
+
+    /**
+     * A compo only organisers see, such as one kept for a surprise, says so above both views, with the way to show it.
+     * Its state is far down the Settings view, and a tester left a hidden compo believing it was open.
+     */
+    private fun FlowContent.onlyOrganisers(compo: Compo) {
+        div {
+            attributes["data-tone"] = "info"
+            attributes["role"] = "note"
+            dsIcon("info-circle")
+            div {
+                p {
+                    attributes["data-user-text"] = ""
+                    +"Only organisers see ${compo.name}. Nobody else can see it or send entries to it."
+                }
+                form(action = "/admin/compos/${compo.id}/state", method = FormMethod.post) {
+                    hiddenInput(name = "from") { value = "page" }
+                    hiddenInput(name = "phase") { value = CompoPhase.of(compo).value }
+                    hiddenInput(name = "shown") { value = "true" }
+                    button(type = ButtonType.submit) { +"Show it to everyone" }
+                }
+            }
         }
     }
 
@@ -166,7 +191,7 @@ object AdminEditCompoPage {
     }
 
     /**
-     * The compo's phase and whether it is shown, saved as soon as either changes, as in its row of the compo list.
+     * The compo's phase and who sees it, saved as soon as either changes, as in its row of the compo list.
      * It updates when they change elsewhere: opening a phase also shows the compo.
      */
     private fun FlowContent.stateForm(compo: Compo) {
@@ -192,13 +217,16 @@ object AdminEditCompoPage {
                         }
                     }
                 }
-                label {
-                    checkBoxInput(name = "shown") {
-                        id = "shown"
-                        value = "true"
-                        checked = compo.visible
+                fieldSet {
+                    legend { +"Seen by" }
+                    label {
+                        radioInput(name = "shown") { id = "shown-true"; value = "true"; checked = compo.visible }
+                        span { +"Everyone" }
                     }
-                    span { +"Shown to visitors" }
+                    label {
+                        radioInput(name = "shown") { id = "shown-false"; value = "false"; checked = !compo.visible }
+                        span { +"Only organisers" }
+                    }
                 }
                 div {
                     button(type = ButtonType.submit) {

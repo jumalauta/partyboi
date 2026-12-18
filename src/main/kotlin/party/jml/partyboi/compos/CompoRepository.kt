@@ -189,9 +189,10 @@ data class Compo(
 
     fun canSubmit(user: User): Boolean = user.isAdmin || (visible && allowSubmit)
 
+    // Organisers can send to a compo nobody else sees, so in their entry form it says so
     override fun toDropdownOption() = DropdownOption(
         value = id.toString(),
-        label = name,
+        label = if (visible) name else "$name (only organisers see it)",
         dataFields = mapOf(
             "uploadEnabled" to if (requireFile == false) null else "true",
             "accept" to acceptedFormatsString(),

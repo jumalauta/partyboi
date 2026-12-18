@@ -67,6 +67,51 @@ class AdminCompoFormsTest : PartyboiTester {
         assertFalse(compo(manualId).allowVote)
     }
 
+    // A compo only organisers see stays possible, for a surprise, and says so wherever an organiser meets it: in the
+    // list's "Seen by", in a note on its page with the way to show it, and in the organiser's entry form.
+    @Test
+    fun testACompoOnlyOrganisersSeeSaysSo() = test {
+        var app: AppServices? = null
+        var compoId = UUID.randomUUID()
+        setupServices {
+            app = this
+            either {
+                addTestAdmin(this@setupServices).bind()
+                compoId = compos.add(NewCompo("4k intro", "")).bind().id
+            }
+        }
+        it.login("admin")
+        suspend fun compo() = app!!.compos.getById(compoId).fold({ throw AssertionError(it.message) }, { it })
+
+        it.get("/admin/compos") {
+            findFirst("#state-$compoId-shown option[selected]") { assertEquals("Only organisers", text) }
+        }
+        it.get("/admin/compos/$compoId") {
+            findFirst("main > [role=note] p") { assertEquals("Only organisers see 4k intro. Nobody else can see it or send entries to it.", text) }
+            findFirst("main > [role=note] form button") { assertEquals("Show it to everyone", text) }
+        }
+        it.get("/entries/submit") {
+            findFirst("label:has(input[name=compoId][value='$compoId'])") { assertEquals("4k intro (only organisers see it)", text) }
+        }
+
+        // The note's button shows it and keeps its phase
+        val phase = compo().allowSubmit
+        it.client.submitForm("/admin/compos/$compoId/state", parameters {
+            append("from", "page"); append("phase", "entries"); append("shown", "true")
+        }).apply { assertEquals(HttpStatusCode.Found, status) }
+        compo().let { assertTrue(it.visible); assertEquals(phase, it.allowSubmit) }
+        it.get("/admin/compos/$compoId") {
+            assertTrue(findAll("main > [role=note] p").none { it.text.startsWith("Only organisers see") })
+        }
+        it.get("/entries/submit") {
+            findFirst("label:has(input[name=compoId][value='$compoId'])") { assertEquals("4k intro", text) }
+        }
+
+        // And "Only organisers" in the list hides it again, for a surprise
+        it.client.submitForm("/admin/compos/$compoId/state", parameters { append("phase", "entries"); append("shown", "false") }) { byScript() }
+        compo().let { assertFalse(it.visible); assertTrue(it.allowSubmit) }
+    }
+
     @Test
     fun testEntryRowSavesItsLengthAndState() = test {
         var app: AppServices? = null

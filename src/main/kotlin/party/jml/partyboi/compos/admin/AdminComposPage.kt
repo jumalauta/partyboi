@@ -73,7 +73,7 @@ object AdminComposPage {
     }
 
     /**
-     * Each compo's phase and whether it is shown, saved row by row as soon as a field changes. Each row's fields
+     * Each compo's phase and who sees it, saved row by row as soon as a field changes. Each row's fields
      * belong to a form after the table. The table updates when a compo changes elsewhere: on its own page, by
      * another admin, or by a new entry.
      */
@@ -91,7 +91,7 @@ object AdminComposPage {
                     tr {
                         th { scope = ThScope.col; +"Compo" }
                         th(classes = "num") { scope = ThScope.col; +"Entries" }
-                        th { scope = ThScope.col; +"Shown" }
+                        th { scope = ThScope.col; +"Seen by" }
                         th { scope = ThScope.col; +"Phase" }
                     }
                 }
@@ -113,15 +113,15 @@ object AdminComposPage {
                             }
                             // A compo with results entered by hand takes no entries
                             td(classes = "num") { if (!compo.manualResults) +count.toString() }
+                            // Who sees it, in words: a compo kept for a surprise reads "Only organisers" beside its phase
                             td {
-                                label {
-                                    input(type = InputType.checkBox, name = "shown") {
-                                        id = "$form-shown"
-                                        attributes["form"] = form
-                                        value = "true"
-                                        checked = compo.visible
-                                    }
-                                    span(classes = "visually-hidden") { +"Show ${compo.name}" }
+                                select {
+                                    id = "$form-shown"
+                                    name = "shown"
+                                    attributes["form"] = form
+                                    attributes["aria-label"] = "Who sees ${compo.name}"
+                                    option { value = "true"; selected = compo.visible; +"Everyone" }
+                                    option { value = "false"; selected = !compo.visible; +"Only organisers" }
                                 }
                             }
                             td {

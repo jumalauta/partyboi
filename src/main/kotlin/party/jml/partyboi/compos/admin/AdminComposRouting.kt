@@ -239,7 +239,7 @@ fun Application.configureAdminComposRouting(app: AppServices) {
                 }
                 val current = CompoPhase.of(compo)
                 if (phase != current) setPhase(app, compo, phase).bind()
-                val shown = params["shown"] != null
+                val shown = params["shown"] == "true"
                 if ((phase == current || phase == CompoPhase.CLOSED) && shown != compo.visible) {
                     app.compos.setVisible(compo.id, shown).bind()
                 }

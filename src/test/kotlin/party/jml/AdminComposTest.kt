@@ -73,7 +73,7 @@ class AdminComposTest : PartyboiTester {
             assertEquals(2, findAll("nav[aria-label='Combined Demo'] a") { size })
             findFirst("nav[aria-label='Combined Demo'] a[aria-current=page]") { text.toBe("Entries") }
             findFirst("tbody[data-ds-reorder] th a") { text.toBe("Neon Cathedral") }
-            assertTrue(findFirst("main p") { text }.startsWith("1 qualified entry runs for about "))
+            assertTrue(findAll("main p").any { p -> p.text.startsWith("1 qualified entry runs for about ") })
         }
     }
 
