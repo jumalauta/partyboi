@@ -134,7 +134,8 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                 val user = call.userSession(app).bind()
                 app.users.updateUser(user.id, data).bind()
                 app.users.requestUserSessionReload(user.id)
-                app.messages.sendMessage(user.id, MessageType.SUCCESS, "Profile saved").bind()
+                // A new address is told once, by the Account section's note: that mail goes there, and to open the link
+                app.messages.sendMessage(user.id, MessageType.SUCCESS, "Profile saved.").bind()
                 Redirection("/profile")
             }, { form ->
                 val user = call.userSession(app).bind()
@@ -189,7 +190,10 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
             call.processForm<UserCredentials>(
                 { credentials ->
                     val userId = call.parameterUUID("id").bind()
-                    app.users.updateUser(userId, credentials).bind()
+                    app.users.updateUser(userId, credentials).bind()?.let { email ->
+                        // The person whose address an organiser changed hears of the link on their next page
+                        app.messages.sendMessage(userId, MessageType.INFO, "We sent a link to $email to confirm your new address.").bind()
+                    }
                     app.users.requestUserSessionReload(userId)
                     app.messages.sendMessage(call.userSession(app).bind().id, MessageType.SUCCESS, "${credentials.name} saved").bind()
                     Redirection("/admin/users/$userId")

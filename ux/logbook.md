@@ -2,7 +2,7 @@
 
 This is Partyboi, a demoparty competition and info screen management system.
 
-Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change. Surveyed again at `cdcf7cd` on `main` on 2026-12-18: the I10 change was committed as surveyed, and a dependency update changed no page. Every action now names the fixture's stage it starts at, and the ones whose details the party didn't hold use its own people and entries. Surveyed again the same day at `cdcf7cd` with the uncommitted changes on `ux-I26`: the voting page says the scale under each compo's heading, and "How voting works" no longer does. A3 is marked for a retest. Surveyed again the same day at `86d3052` with the uncommitted changes on `ux-I28`: each vote says what it saved, its points and its entry, in the status line, and in the note at the top of the page when it is posted with scripts off. A3 is marked for a retest. Surveyed again the same day at `bb60d2a` with the uncommitted changes on `ux-I30`: the Info page opens with "Coming up", the next three events, and a button to the whole schedule, which moved to its own page, `/schedule`, counted as Info's in the navigation. A2 is marked for a retest. A17 starts at `/` too, at a party with no schedule, where it meets only "The schedule will be published soon.", now above the organisers' notes on a narrow window and in the same place on its desktop. Surveyed again at `ee046de` on `ux-I30`, after the I30 change was committed as surveyed. The owner asked for every situation a participant meets, and the actions grew by 18, A26 to A43: 15 for participants and 3 for visitors. A31 and A35 can't run from a stage yet.
+Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change. Surveyed again at `cdcf7cd` on `main` on 2026-12-18: the I10 change was committed as surveyed, and a dependency update changed no page. Every action now names the fixture's stage it starts at, and the ones whose details the party didn't hold use its own people and entries. Surveyed again the same day at `cdcf7cd` with the uncommitted changes on `ux-I26`: the voting page says the scale under each compo's heading, and "How voting works" no longer does. A3 is marked for a retest. Surveyed again the same day at `86d3052` with the uncommitted changes on `ux-I28`: each vote says what it saved, its points and its entry, in the status line, and in the note at the top of the page when it is posted with scripts off. A3 is marked for a retest. Surveyed again the same day at `bb60d2a` with the uncommitted changes on `ux-I30`: the Info page opens with "Coming up", the next three events, and a button to the whole schedule, which moved to its own page, `/schedule`, counted as Info's in the navigation. A2 is marked for a retest. A17 starts at `/` too, at a party with no schedule, where it meets only "The schedule will be published soon.", now above the organisers' notes on a narrow window and in the same place on its desktop. Surveyed again at `ee046de` on `ux-I30`, after the I30 change was committed as surveyed. The owner asked for every situation a participant meets, and the actions grew by 18, A26 to A43: 15 for participants and 3 for visitors. A31 and A35 can't run from a stage yet. Surveyed again at `8310162` with the uncommitted changes on `ux-I63`: the server checks an email address with the rule of the browser's own email field, and a refusal points at the mistake ("An email address can’t have spaces"). The profile's save says "Profile saved.", and while the address isn't confirmed the Account section's note says "Mail goes to … Open the link we sent there to confirm it’s yours." A41 was retested. A1 and A20, which ask for an address, and A19 and A24, which meet the note, are marked for a retest.
 
 ## Running it for a test
 
@@ -120,7 +120,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 | A38 | Visitor | Download the photo that won. | 2 | Desktop | 2026-12-18 | Success | 2, and 1 in A5 |
 | A39 | Participant | Put the party's schedule in your phone's calendar. | 2 | Phone | 2026-12-18 | With trouble | 1 |
 | A40 | Participant | Make the site darker for the dark hall. | 2 | Phone | 2026-12-18 | Success | 1, and 1 in A18 |
-| A41 | Participant | Change the email address of your account. | 1 | Phone | 2026-12-18 | Failed | 1 |
+| A41 | Participant | Change the email address of your account. | 1 | Phone | 2026-12-18 | Success | 1 |
 | A42 | Visitor | Find out whom to call if something bad happens. | 1 | Phone | 2026-12-18 | Success | 1 |
 | A43 | Participant | Sign out of the info desk's computer. | 2 | Desktop | 2026-12-18 | Success | 2 |
 
@@ -131,7 +131,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 4. Every attendee does it once a party, often on arrival.
 - **Done when:** a user named "Sanna" exists, and the browser is signed in as her.
 - **Touches:** `/register`, `/login`, `/profile`, `auth/RegistrationPage.kt`, `auth/AuthRouting.kt`, `auth/UserRepository.kt`, `templates/DsPage.kt`
-- **Status:** tested. From 2026-12-18 it starts at the stage `open`, a party with people and compos. Its runs until then started at an empty party, which a visitor sees almost the same.
+- **Status:** retest: the email address is checked with the browser's own rule, and a refusal points at the mistake (2026-12-18, `ux-I63`). From 2026-12-18 it starts at the stage `open`, a party with people and compos. Its runs until then started at an empty party, which a visitor sees almost the same.
 
 **Runs**
 
@@ -686,7 +686,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some attendees, once, when the first mail went astray.
 - **Done when:** a mail to confirm the address went to kim@kernelpanic.example after the tester started (`/test/mock-emails`).
 - **Touches:** `/profile`, `/profile/send-verification`, `users/ProfilePage.kt`, `users/UserMgmtRouting.kt`, `auth/UserService.kt`
-- **Status:** tested. Added on 2026-12-16, when the profile gained the way to do it. From 2026-12-18 it starts at the stage `entries`.
+- **Status:** retest: the Account section's note on an unconfirmed address says "Mail goes to … Open the link we sent there to confirm it’s yours." (2026-12-18, `ux-I63`). Added on 2026-12-16, when the profile gained the way to do it. From 2026-12-18 it starts at the stage `entries`.
 
 **Runs**
 
@@ -707,7 +707,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some attendees, once a party.
 - **Done when:** `Sanna Leinonen` is signed in with a new password, and the old one, `harbour-lights`, no longer works.
 - **Touches:** `/login`, `/reset-password`, `/reset-password/{code}`, `auth/PasswordResetPage.kt`, `auth/AuthRouting.kt`, `auth/UserService.kt`
-- **Status:** tested. Added on 2026-12-16: the app had it all along, and the first survey missed it. Changed on 2026-12-18, before its first run: the address is the party's own Sanna's.
+- **Status:** retest: the email address is checked with the browser's own rule, and a refusal points at the mistake (2026-12-18, `ux-I63`). Added on 2026-12-16: the app had it all along, and the first survey missed it. Changed on 2026-12-18, before its first run: the address is the party's own Sanna's.
 
 **Runs**
 
@@ -828,7 +828,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. Many attendees, once a party, before their first vote.
 - **Done when:** the tester names confirming the email address with the link that was sent.
 - **Touches:** `/vote/register`, `/profile`, `voting/RegisterVoteKeyPage.kt`, `voting/HowToVote.kt`, `users/ProfilePage.kt`, `templates/Navigation.kt`
-- **Status:** tested. Added on 2026-12-16 at `776a0db`. From 2026-12-18 it starts at the stage `voting`, with the rule and no tickets.
+- **Status:** retest: the Account section's note on an unconfirmed address says "Mail goes to … Open the link we sent there to confirm it’s yours." (2026-12-18, `ux-I63`). Added on 2026-12-16 at `776a0db`. From 2026-12-18 it starts at the stage `voting`, with the rule and no tickets.
 
 **Runs**
 
@@ -1185,19 +1185,44 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. A few attendees.
 - **Done when:** Pixelmancer's address is pixelmancer@polarpixel.example, and a mail to confirm it went there (`/test/mock-emails`).
 - **Touches:** `/profile`, `users/ProfilePage.kt`, `users/UserMgmtRouting.kt`, `auth/UserService.kt`
-- **Status:** tested. The address in the task is one the app refuses (I63). A retest after a fix uses the same task. Added on 2026-12-18, when the owner asked for every situation a participant meets.
+- **Status:** tested. The address in the task is one the app refused (I63). A retest after a fix uses the same task. Added on 2026-12-18, when the owner asked for every situation a participant meets.
 
 **Runs**
 
 - 2026-12-18 on `ux-I30` at `ee046de`, from the stage `entries`, with the mock email: failed, 10 commands. The site refused the address twice with "Enter an email address like name@example.com", and the tester gave up (I63). The task's `.example` is a test name, but the same check refuses real addresses. [Report](runs/2026-12-18-A41.md)
+- 2026-12-18 on `ux-I63` at `8310162` with changes (the email check is the browser's own rule), from the stage `entries`, with the mock email: success, 6 commands, no wrong turns. A retest watching I63: the address saved on the first Save, with no refusal. The tester's doubts were about the words after it (I80, I81). [Report](runs/2026-12-18-A41-2.md)
+- 2026-12-18 on `ux-I63` at `8310162` with changes (I63's second try), from the stage `entries`, with the mock email: success, 6 commands, no wrong turns. A retest watching I63, I80 and I81: the address saved at once, but "Mail goes to … from now on" right above "isn't confirmed yet" read as a contradiction (I80 partly, I81 again). [Report](runs/2026-12-18-A41-3.md)
+- 2026-12-18 on `ux-I63` at `8310162` with changes (I63's third try), from the stage `entries`, with the mock email: success, 7 commands, no wrong turns, the last two reopening the profile to check. A retest watching I63, I80 and I81: the address saved at once, and "Profile saved." with the note "Mail goes to … Open the link we sent there to confirm it’s yours." read as one clear answer. A smaller doubt is left about a link never opened. [Report](runs/2026-12-18-A41-4.md)
 
 **Insights**
 
-- **I63. The site refuses valid email addresses, and its message doesn't say what is wrong.** Severity 4, open, seen in 1 of 1 runs.
+- **I63. The site refuses valid email addresses, and its message doesn't say what is wrong.** Severity 4, fixed on 2026-12-18 ([run](runs/2026-12-18-A41-4.md)), seen in 1 of 4 runs.
   - *What happened:* "The site refused the new address twice ... the error just says to enter one 'like name@example.com', which is what I did. Nothing said which part was wrong" (steps 5 to 8). It retyped the address, then gave up.
-  - *Why:* `isValidEmailAddress` (`data/Strings.kt`) takes a domain ending of 2 to 4 letters only, and before the @ only letters, digits, `_`, `-` and dots. It refuses `crew@harbourlights.party`, `info@polarpixel.studio`, `name+party@gmail.com` and `o'brien@example.com`. The task's `.example` failed for the same reason. The check guards every address field: registering (A1), the profile, and the organisers' list (A22).
+  - *Why:* `isValidEmailAddress` (`data/Strings.kt`) takes a domain ending of 2 to 4 letters only, and before the @ only letters, digits, `_`, `-` and dots. It refuses `crew@harbourlights.party`, `info@polarpixel.studio`, `name+party@gmail.com` and `o'brien@example.com`. The task's `.example` failed for the same reason. The check guards the address on signing up (A1), on the profile (A41) and in the password reset form (A20). The organisers' list (A22) doesn't use it. The field itself is `type="email"`, whose own check in the browser takes all of these.
   - *Change:* take any address with something before one @ and a domain with a dot after it, as the browser's own `type="email"` does, and let the confirmation mail prove it.
   - *Belongs to:* app flow.
+  - *Attempts:* 2026-12-18 on `ux-I63`: the server checks an address with the HTML standard's rule, the one the field's own `type="email"` uses, so it refuses no address the field takes, whatever the domain's ending, and takes a + or an apostrophe before the @ (owner's choice, from also a minimal shape that the confirmation mail proves). The refusal says "An email address has one @ and no spaces, like name@example.com". Retested on 2026-12-18 ([run](runs/2026-12-18-A41-2.md)): the address saved on the first Save, in 6 commands with no wrong turns, where the first run was refused twice and gave up. The tester then doubted the words after Save (I80, I81). The owner said it needs more work.
+  - *Attempts:* 2026-12-18 on `ux-I63`, a second try building on the first, with I80 and I81: a refusal points at the mistake ("An email address can’t have spaces", "An email address needs an @, like name@example.com", "Add the part after the @, like name@example.com", "An email address can’t have “(”"), and the profile's save says one thing, "Profile saved. Mail goes to … from now on.", while the Account section's note still asks to open the link (owner's choice, from also only one of the two). Retested on 2026-12-18 ([run](runs/2026-12-18-A41-3.md)): the address saved at once again, in 6 commands; no refusal was met, so the tests and the visual screen `register-refused` show the new refusals. "Mail goes to … from now on" right above "isn't confirmed yet" read as a contradiction (I81). The owner said it needs more work.
+  - *Attempts:* 2026-12-18 on `ux-I63`, a third try building on the second, with I80 and I81: the save says only "Profile saved.", and the Account section's note says both facts in one place, "Mail goes to pixelmancer@polarpixel.example. Open the link we sent there to confirm it’s yours." (the refusals that name the mistake stay). Retested on 2026-12-18 ([run](runs/2026-12-18-A41-4.md)): the address saved at once, in 7 commands with the last two a check, and the tester read "Profile saved." and the note as one clear answer. The owner called it resolved.
+- **I80. A new address is told twice after Save, and "Profile saved" comes last, without a full stop.** Severity 1, fixed on 2026-12-18 ([run](runs/2026-12-18-A41-4.md)), seen in 2 of 4 runs.
+  - *What happened:* "The 'Profile saved' part comes second and has no full stop, so it looks like an afterthought. Two notes said almost the same thing, one at the top and one under Account" (step 4).
+  - *Why:* the profile's save sends two messages, the address's first (`auth/UserService.kt`) and then "Profile saved" (`users/UserMgmtRouting.kt`), and the status line shows them in one line. The Account section's note says it again.
+  - *Change:* one message, "Profile saved." first: "Profile saved. We sent a link to … to confirm your new address."
+  - *Belongs to:* app copy.
+  - *Attempts:* 2026-12-18 on `ux-I63`, with I63's second try: see I63. Retested on 2026-12-18 ([run](runs/2026-12-18-A41-3.md)): partly: one message in the status line, "Profile saved." first, but the Account section's note right under it still read as a second one. The owner said it needs more work.
+  - *Attempts:* 2026-12-18 on `ux-I63`, with I63's third try: see I63. Retested on 2026-12-18 ([run](runs/2026-12-18-A41-4.md)): didn't come back: "Profile saved." at the top and the address told once, in the note, "the message after Save was clear". The owner called it resolved.
+- **I81. Nothing says the new address is used at once, before it is confirmed.** Severity 1, fixed on 2026-12-18 ([run](runs/2026-12-18-A41-4.md)), seen in 2 of 4 runs.
+  - *What happened:* "nothing said where party mail goes until I confirm: the old address, the new one, or neither ... I wondered whether I'd miss mail if nobody opens the link soon" (step 4).
+  - *Why:* the new address replaces the old one when it is saved, and the old one is forgotten. Confirming only proves it, and gives voting rights where the party's rule asks for a confirmed address. The messages say only that a link went.
+  - *Change:* the message says the new address is in use: "Profile saved. Mail goes to … from now on: open the link we sent there to confirm it."
+  - *Belongs to:* app copy.
+  - *Attempts:* 2026-12-18 on `ux-I63`, with I63's second try: see I63. Retested on 2026-12-18 ([run](runs/2026-12-18-A41-3.md)): the stumble came back: "from now on" right above "isn't confirmed yet" read as a contradiction, "I'm not certain what happens if I never click it". The owner said it needs more work.
+  - *Attempts:* 2026-12-18 on `ux-I63`, with I63's third try: see I63. Retested on 2026-12-18 ([run](runs/2026-12-18-A41-4.md)): went through without trouble: "The note says mail goes to the new address and asks me to confirm it from that mailbox, which is what I expected". A smaller doubt is left, what happens if the link is never opened, which "didn't worry me". The owner called it resolved.
+- **I82. The Email field's hint names the software, "Partyboi", and not the party.** Severity 1, open, seen in 2 of 4 runs.
+  - *What happened:* "'Emails given to Partyboi', in the Email field's hint: the party is called Harbour Lights, so I guessed Partyboi is the name of the site's system. It didn't stop me."
+  - *Why:* the hint is fixed text in `auth/UserRepository.kt`, written before the site took the party's name.
+  - *Change:* "Emails given to Harbour Lights 2026 …", with the party's name from the settings, or "Your address is never used for anything else."
+  - *Belongs to:* app copy.
 
 ### A42. Find out whom to call if something bad happens
 

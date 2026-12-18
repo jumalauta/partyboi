@@ -2,7 +2,7 @@ package party.jml.partyboi.validation
 
 import arrow.core.*
 import party.jml.partyboi.data.ValidationError
-import party.jml.partyboi.data.isValidEmailAddress
+import party.jml.partyboi.data.emailAddressProblem
 import party.jml.partyboi.data.isValidUri
 import party.jml.partyboi.data.toLabel
 import party.jml.partyboi.form.Field
@@ -66,7 +66,10 @@ object ValidationAnnotations {
                 is MaxLength -> checkString("$label can have at most ${annotation.max} characters") { it.length <= annotation.max }
                 is Min -> check("$label must be ${annotation.min} or more") { value as Int >= annotation.min }
                 is Max -> check("$label must be ${annotation.max} or less") { value as Int <= annotation.max }
-                is EmailAddress -> checkString("Enter an email address like name@example.com") { it.isEmpty() || it.isValidEmailAddress() }
+                is EmailAddress -> when (value) {
+                    is String -> value.takeIf { it.isNotEmpty() }?.emailAddressProblem()?.let { error(it) } ?: None
+                    else -> error("Not a string")
+                }
                 is ValidURI -> checkString("Enter an address like https://example.com") { it.isEmpty() || it.isValidUri() }
                 else -> None
             }.toList()

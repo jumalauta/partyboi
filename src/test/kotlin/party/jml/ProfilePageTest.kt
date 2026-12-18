@@ -57,7 +57,7 @@ class ProfilePageTest : PartyboiTester {
         }
         it.get("/profile") {
             findFirst("#account-title + [role=note] p") {
-                text.toBe("Your email address isn’t confirmed yet. Open the link we sent to sanna@example.com.")
+                text.toBe("Mail goes to sanna@example.com. Open the link we sent there to confirm it’s yours.")
             }
             findFirst("[role=note] form[action='/profile/send-verification'] button") { text.toBe("Send the link again") }
         }
@@ -77,7 +77,7 @@ class ProfilePageTest : PartyboiTester {
 
         it.get(link) {}
         val profile = it.client.get("/profile").bodyAsText()
-        assertFalse("isn’t confirmed yet" in profile, "the note goes once the address is confirmed")
+        assertFalse("to confirm it’s yours" in profile, "the note goes once the address is confirmed")
         assertFalse("/profile/send-verification" in profile)
     }
 
@@ -98,5 +98,61 @@ class ProfilePageTest : PartyboiTester {
         val device = it.client.submitForm("/profile/theme", parameters { append("theme", "device") })
         assertTrue(device.setCookie().any { c -> c.name == "ds-theme" && c.maxAge == 0 })
         assertTrue("data-theme=\"device\"" in it.client.get("/profile").bodyAsText(), "the page follows the device again")
+    }
+
+    // The address is checked as the browser's own email field checks it: a long ending, a + or an apostrophe is
+    // fine, and a refusal points at the mistake.
+    @Test
+    fun testEmailAddressCheck() = test {
+        setupServices { either { } }
+        it.post(
+            "/register",
+            formData {
+                append("name", "Kim")
+                append("password", "password")
+                append("password2", "password")
+                append("email", "kim@kernelpanic .example")
+                append("isUpdate", "")
+            }
+        ) {
+            findFirst("[data-ds-error-summary] li") { text.toBe("An email address can’t have spaces") }
+        }
+        it.post(
+            "/register",
+            formData {
+                append("name", "Kim")
+                append("password", "password")
+                append("password2", "password")
+                append("email", "kim+party@harbourlights.party")
+                append("isUpdate", "")
+            }
+        ) {
+            it.redirectsTo("/")
+        }
+        it.get("/profile") {
+            findFirst("input[name=email]") { attribute("value").toBe("kim+party@harbourlights.party") }
+        }
+        // A new address is in use at once: the save says it saved, and the Account section's note says where mail goes
+        it.post(
+            "/profile",
+            formData {
+                append("name", "Kim")
+                append("password", "")
+                append("password2", "")
+                append("email", "kim@kernelpanic.studio")
+                append("isUpdate", "true")
+            }
+        ) {
+            it.redirectsTo("/profile")
+        }
+        it.get("/profile") {
+            findFirst("main > [role=note]:first-child") { text.toBe("Profile saved.") }
+            findFirst("#account-title + [role=note] p") {
+                text.toBe("Mail goes to kim@kernelpanic.studio. Open the link we sent there to confirm it’s yours.")
+            }
+        }
+        it.get("/profile") {
+            findFirst("input[name=email]") { attribute("value").toBe("kim@kernelpanic.studio") }
+        }
     }
 }

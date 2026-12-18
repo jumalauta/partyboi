@@ -49,7 +49,8 @@ class UserService(private val app: AppServices) : Logging() {
     suspend fun getUserByName(username: String): AppResult<User> = userRepository.getUser(username)
     suspend fun getUsers(): AppResult<List<User>> = userRepository.getUsers()
 
-    suspend fun updateUser(userId: UUID, user: UserCredentials): AppResult<Unit> = either {
+    /** Saves the account. Gives the new email address when it changed and a link to confirm it went there. */
+    suspend fun updateUser(userId: UUID, user: UserCredentials): AppResult<String?> = either {
         val oldUser = userRepository.getUser(userId).bind()
         userRepository.updateUser(userId, user)
             .mapLeft {
@@ -59,22 +60,19 @@ class UserService(private val app: AppServices) : Logging() {
             }
             .bind()
 
-        if (oldUser.email != user.email) {
+        // The new address is in use at once. The link only proves it is the user's.
+        val linkSentTo = if (oldUser.email != user.email) {
             userRepository.setEmailVerified(userId, false)
             val updatedUser = userRepository.getUser(userId).bind()
-            if (sendVerificationEmail(updatedUser)?.bind() == true) {
-                app.messages.sendMessage(
-                    userId, MessageType.INFO,
-                    "We sent a link to ${updatedUser.email} to confirm your new address."
-                )
-            }
-        }
+            updatedUser.email.takeIf { sendVerificationEmail(updatedUser)?.bind() == true }
+        } else null
 
         // A password change must not leave older sessions (e.g. on a lost or compromised device)
         // usable, so evict all of this user's sessions; they re-authenticate with the new password.
         if (user.password.isNotEmpty()) {
             app.sessions.invalidateUserSessions(userId).bind()
         }
+        linkSentTo
     }
 
     suspend fun makeAdmin(userId: UUID, isAdmin: Boolean): AppResult<Unit> = either {

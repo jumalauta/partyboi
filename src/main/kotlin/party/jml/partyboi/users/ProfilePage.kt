@@ -38,7 +38,8 @@ object ProfilePage {
                     h2 { id = "account-title"; +"Account" }
                     // Until the address is confirmed the account says so, with the way to have the link sent again.
                     // It is a standing condition, so a note in the page and not a passing message (P11.8): testers
-                    // came here to look for it after the message about the link had gone.
+                    // came here to look for it after the message about the link had gone. It says first that the
+                    // address is in use, since a tester read "not confirmed" as "not in use yet".
                     unconfirmedEmail?.let { email ->
                         div {
                             attributes["data-tone"] = "info"
@@ -46,7 +47,7 @@ object ProfilePage {
                             dsIcon("info-circle")
                             div {
                                 p {
-                                    +"Your email address isn’t confirmed yet. Open the link we sent to $email."
+                                    +"Mail goes to $email. Open the link we sent there to confirm it’s yours."
                                     if (confirmingGivesVote) +" Confirming it gives you the right to vote."
                                 }
                                 form(action = "/profile/send-verification", method = FormMethod.post) {

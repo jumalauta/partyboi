@@ -3,7 +3,6 @@ package party.jml.partyboi.data
 import org.apache.commons.lang3.RandomStringUtils
 import java.net.URI
 import java.util.Locale.getDefault
-import java.util.regex.Pattern
 
 fun String.nonEmptyString(): String? = this.ifEmpty { null }
 
@@ -45,14 +44,40 @@ fun String.toLabel(): String {
     return replaceFirstChar { if (it.isLowerCase()) it.titlecase(getDefault()) else it.toString() }
 }
 
-fun String.isValidEmailAddress(): Boolean = Pattern.compile(
-    "^(([\\w-]+\\.)+[\\w-]+|([a-zA-Z]|[\\w-]{2,}))@"
-            + "((([0-1]?[0-9]{1,2}|25[0-5]|2[0-4][0-9])\\.([0-1]?"
-            + "[0-9]{1,2}|25[0-5]|2[0-4][0-9])\\."
-            + "([0-1]?[0-9]{1,2}|25[0-5]|2[0-4][0-9])\\.([0-1]?"
-            + "[0-9]{1,2}|25[0-5]|2[0-4][0-9]))|"
-            + "([\\w-]+\\.)+[a-zA-Z]{2,4})$"
-).matcher(this).matches()
+// The HTML standard's "valid email address", the rule of the browser's own `type="email"` field, so the server
+// refuses no address the field takes: one @, no spaces, and a domain of letters, digits and hyphens in dotted parts.
+// Any ending is fine (.party, .studio), and so are + and ' before the @. The confirmation mail is the real check.
+private val emailAddress = Regex(
+    "^[a-zA-Z0-9.!#\$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?" +
+        "(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$"
+)
+
+fun String.isValidEmailAddress(): Boolean = emailAddress.matches(this)
+
+private val emailLocalChar = Regex("[a-zA-Z0-9.!#\$%&'*+/=?^_`{|}~-]")
+private val emailDomainChar = Regex("[a-zA-Z0-9.-]")
+
+/**
+ * Why this isn't an email address, in words that point at the mistake, or null when it is one. The rule is
+ * [isValidEmailAddress]'s: these only explain a refusal.
+ */
+fun String.emailAddressProblem(): String? {
+    if (isValidEmailAddress()) return null
+    val at = count { it == '@' }
+    val local = substringBefore('@')
+    val domain = substringAfter('@')
+    val wrongChar = (local.firstOrNull { !emailLocalChar.matches(it.toString()) && !it.isWhitespace() }
+        ?: domain.firstOrNull { !emailDomainChar.matches(it.toString()) && !it.isWhitespace() && it != '@' })
+    return when {
+        any { it.isWhitespace() } -> "An email address can’t have spaces"
+        at == 0 -> "An email address needs an @, like name@example.com"
+        at > 1 -> "An email address has only one @"
+        local.isEmpty() -> "Add the part before the @, like name@example.com"
+        domain.isEmpty() -> "Add the part after the @, like name@example.com"
+        wrongChar != null -> "An email address can’t have “$wrongChar”"
+        else -> "After the @, dots and hyphens go only between letters or digits, like name@mail.example.com"
+    }
+}
 
 fun String.isValidUri(): Boolean =
     try {
