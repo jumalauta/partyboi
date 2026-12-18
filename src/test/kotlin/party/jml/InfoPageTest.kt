@@ -3,10 +3,16 @@ package party.jml
 import arrow.core.raise.either
 import arrow.core.right
 import it.skrape.matchers.toBe
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
 import party.jml.partyboi.schedule.NewEvent
+import party.jml.partyboi.system.displayDate
 import party.jml.partyboi.infoscreen.slides.TextSlide
 import kotlin.test.Test
 
@@ -14,9 +20,10 @@ class InfoPageTest : PartyboiTester {
     @Test
     fun testEmptyInfoPage() = test {
         setupServices { Unit.right() }
+        // Nothing from the organisers yet: what's coming up is the page
         it.get("/") {
-            findFirst(".split > div") { text.toBe("Nothing to share yet.") }
-            findFirst("aside section > p") { text.toBe("The schedule will be published soon.") }
+            findFirst("main > section > header h2") { text.toBe("Coming up") }
+            findFirst("main > section > p") { text.toBe("The schedule will be published soon.") }
         }
     }
 
@@ -58,9 +65,43 @@ class InfoPageTest : PartyboiTester {
             }
         }
 
+        // Only what is past: nothing coming up, and the way to the whole schedule
         it.get("/") {
-            findFirst(".split > div") { text.toBe("Nothing to share yet.") }
-            findFirst("aside .sheet") { text.toBe("Tuesday 18.02.2025 20:08 Foodwave") }
+            findFirst("main > section > p") { text.toBe("Nothing more on the schedule.") }
+            findFirst("main > section header a") { attribute("href").toBe("/schedule") }
+        }
+    }
+
+    @Test
+    fun testComingUp() = test {
+        val zone = TimeZone.currentSystemDefault()
+        val today = Clock.System.todayIn(zone)
+        fun at(days: Int, hour: Int) = LocalDateTime(today.plus(days, DateTimeUnit.DAY), LocalTime(hour, 0)).toInstant(zone)
+        fun date(days: Int) = today.plus(days, DateTimeUnit.DAY).displayDate()
+
+        setupServices {
+            either {
+                events.add(NewEvent(name = "Opening", startTime = at(-1, 18), visible = true)).bind()
+                events.add(NewEvent(name = "Hidden meeting", startTime = at(1, 9), visible = false)).bind()
+                events.add(NewEvent(name = "Prizegiving", startTime = at(3, 12), visible = true)).bind()
+                events.add(NewEvent(name = "Demo compo", startTime = at(2, 22), visible = true)).bind()
+                events.add(NewEvent(name = "Breakfast", startTime = at(1, 10), visible = true)).bind()
+                events.add(NewEvent(name = "Closing", startTime = at(4, 14), visible = true)).bind()
+            }
+        }
+
+        // The next three that are public, in the order they start, under their days as counted from today
+        it.get("/") {
+            findFirst("main > section h2") { text.toBe("Coming up") }
+            findAll("main > section .sheet h3").joinToString(" | ") { it.text }.toBe("Tomorrow | ${date(2)} | ${date(3)}")
+            findAll("main > section dt").joinToString(" | ") { it.text }.toBe("10:00 | 22:00 | 12:00")
+            findAll("main > section dd").joinToString(" | ") { it.text }.toBe("Breakfast | Demo compo | Prizegiving")
+            findFirst("main > section header a") { attribute("href").toBe("/schedule") }
+        }
+
+        // The whole schedule is a page of Info's
+        it.get("/schedule") {
+            findFirst("nav [aria-current=page]") { text.toBe("Info") }
         }
     }
 }

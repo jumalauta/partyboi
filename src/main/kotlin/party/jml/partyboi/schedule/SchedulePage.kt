@@ -1,5 +1,6 @@
 package party.jml.partyboi.schedule
 
+import kotlinx.datetime.LocalDate
 import kotlinx.html.*
 import party.jml.partyboi.system.TimeService
 import party.jml.partyboi.system.displayDate
@@ -33,9 +34,10 @@ fun FlowOrPhrasingContent.calendarLink() {
 
 /**
  * The schedule as the design system's sheet: a row for each day, its date as the row's name and its events beside
- * it as terms, the time beside each event. [dayHeading] is the level of a day's heading.
+ * it as terms, the time beside each event. [dayHeading] is the level of a day's heading, and [dayTitle] names a day
+ * other than by its date.
  */
-fun FlowContent.schedule(events: List<Event>, dayHeading: Int) {
+fun FlowContent.schedule(events: List<Event>, dayHeading: Int, dayTitle: (LocalDate) -> String = { it.displayDate() }) {
     val eventsByDate = events.groupBy { it.startTime.toDate() }
     val timeZones = eventsByDate.keys.associateWith { TimeService.timeZoneAt(it) }
     val showTimeZones = timeZones.values.distinct().count() > 1
@@ -46,7 +48,7 @@ fun FlowContent.schedule(events: List<Event>, dayHeading: Int) {
             val headingId = "day-$date"
             section {
                 attributes["aria-labelledby"] = headingId
-                val title = if (showTimeZones) "${date.displayDate()} ($timeZone)" else date.displayDate()
+                val title = if (showTimeZones) "${dayTitle(date)} ($timeZone)" else dayTitle(date)
                 if (dayHeading == 2) h2 { id = headingId; +title } else h3 { id = headingId; +title }
                 div {
                     dl {

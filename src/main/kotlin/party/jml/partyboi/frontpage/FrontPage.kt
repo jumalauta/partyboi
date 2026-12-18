@@ -1,24 +1,38 @@
 package party.jml.partyboi.frontpage
 
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import kotlinx.html.*
 import party.jml.partyboi.infoscreen.SlideRow
 import party.jml.partyboi.infoscreen.slides.QrCodeSlide
 import party.jml.partyboi.infoscreen.slides.TextSlide
 import party.jml.partyboi.schedule.Event
 import party.jml.partyboi.schedule.SCHEDULE_SOON
-import party.jml.partyboi.schedule.calendarLink
 import party.jml.partyboi.schedule.schedule
+import party.jml.partyboi.signals.SignalType
+import party.jml.partyboi.system.displayDate
+import party.jml.partyboi.system.toDate
 import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.templates.components.markdown
 import party.jml.partyboi.templates.dsIcon
 import party.jml.partyboi.voting.LiveVoteState
+import kotlin.time.Instant
 
 /**
- * The info page: what the organisers show on it, as a sheet of text, and the schedule in the side column, which
- * sits beside the text in an extra-large window and under it otherwise.
+ * The info page: what's coming up next on the schedule, with the way to the whole schedule, and what the organisers
+ * show on it, as a sheet of text. What's coming up comes first, so on a phone it is in the first screen, and it is
+ * the top of the side column in an extra-large window. Before the organisers have written anything it is the page.
+ * The page refreshes itself when an event starts.
  */
 object FrontPage {
-    fun render(events: List<Event>, infoScreen: List<SlideRow>, liveVote: LiveVoteState?) = DsPage("Info") {
+    /** How many of the next events the page shows. */
+    const val COMING_UP = 3
+
+    fun render(events: List<Event>, infoScreen: List<SlideRow>, liveVote: LiveVoteState?, now: Instant) = DsPage(
+        "Info",
+        mainAttributes = mapOf("data-ds-refresh" to "/signals/${SignalType.event}"),
+    ) {
         h1 { +"Info" }
 
         if (liveVote?.open == true) {
@@ -33,12 +47,17 @@ object FrontPage {
             }
         }
 
-        div(classes = "split") {
-            div {
-                val slides = infoScreen.map { it.getSlide() }.filter { it is TextSlide || it is QrCodeSlide }
-                if (slides.isEmpty()) {
-                    p { +"Nothing to share yet." }
-                } else {
+        val slides = infoScreen.map { it.getSlide() }.filter { it is TextSlide || it is QrCodeSlide }
+        if (slides.isEmpty()) {
+            // Nothing from the organisers yet: what's coming up is the page
+            comingUpSection(events, now)
+        } else {
+            div(classes = "split") {
+                aside {
+                    attributes["aria-labelledby"] = "coming-up-title"
+                    comingUpSection(events, now)
+                }
+                div {
                     div(classes = "sheet") {
                         slides.forEachIndexed { index, slide ->
                             val headingId = "info-$index"
@@ -65,21 +84,39 @@ object FrontPage {
                     }
                 }
             }
-            aside {
-                attributes["aria-labelledby"] = "schedule-title"
-                section {
-                    attributes["aria-labelledby"] = "schedule-title"
-                    header {
-                        h2 { id = "schedule-title"; +"Schedule" }
-                        if (events.isNotEmpty()) calendarLink()
-                    }
-                    if (events.isEmpty()) {
-                        p { +SCHEDULE_SOON }
-                    } else {
-                        schedule(events, dayHeading = 3)
-                    }
+        }
+    }
+
+    /** What's coming up, with the way to the whole schedule. */
+    private fun FlowContent.comingUpSection(events: List<Event>, now: Instant) {
+        section {
+            attributes["aria-labelledby"] = "coming-up-title"
+            header {
+                h2 { id = "coming-up-title"; +"Coming up" }
+                if (events.isNotEmpty()) {
+                    a(href = "/schedule", classes = "button") { dsIcon("calendar"); +"Full schedule" }
                 }
             }
+            val next = comingUp(events, now)
+            when {
+                events.isEmpty() -> p { +SCHEDULE_SOON }
+                next.isEmpty() -> p { +"Nothing more on the schedule." }
+                else -> schedule(next, dayHeading = 3) { dayOf(it, now) }
+            }
+        }
+    }
+
+    /** The next events: those still on, and those to come, in the order they start. */
+    fun comingUp(events: List<Event>, now: Instant): List<Event> =
+        events.filter { (it.endTime ?: it.startTime) >= now }.sortedBy { it.startTime }.take(COMING_UP)
+
+    /** A day as the reader counts from today: "Today", "Tomorrow", or its date. */
+    fun dayOf(date: LocalDate, now: Instant): String {
+        val today = now.toDate()
+        return when (date) {
+            today -> "Today"
+            today.plus(1, DateTimeUnit.DAY) -> "Tomorrow"
+            else -> date.displayDate()
         }
     }
 }

@@ -20,7 +20,7 @@ fun Application.configureFrontPageRouting(app: AppServices) {
                     .getSlideSet(SlideSetRow.DEFAULT).bind()
                     .filter { it.showOnInfoPage }
                 val liveVote = app.votes.getLiveVoteState()
-                FrontPage.render(events, infoScreen, liveVote)
+                FrontPage.render(events, infoScreen, liveVote, app.time.now())
             }
         }
     }

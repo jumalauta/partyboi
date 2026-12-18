@@ -16,7 +16,8 @@ data class NavItem(
 
 object Navigation {
     val publicItems = listOf(
-        NavItem("/", "Info", icon = "home"),
+        // The whole schedule is a page of Info's, which leads to it
+        NavItem("/", "Info", icon = "home", also = Regex("^/schedule$")),
         NavItem("/compos", "Compos", icon = "trophy"),
         NavItem("/results", "Results", icon = "list-numbers"),
     )
