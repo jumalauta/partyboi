@@ -318,6 +318,7 @@ object Screens {
                 send("form[action='/admin/settings/import/confirm']")
             })
             add(Screen("wizard", Who.ADMIN, "/wizard", enforced = true))
+            add(Screen("home-setup-pending", Who.ADMIN, "/", enforced = true, before = { setUp(false) }, after = { setUp(true) }))
             add(Screen("wizard-settings", Who.ADMIN, "/wizard/settings", enforced = true))
 
             // ------------------------------------------------------------------ admin: people and vote keys
@@ -504,6 +505,11 @@ object Screens {
         val compo = c.compo(compoName)
         votes.startLiveVoting(compo.id)
         entries.getEntriesForCompo(compo.id).get().sortedBy { it.runOrder }.take(entryCount).forEach { votes.addEntryToLiveVoting(it) }
+    }
+
+    /** Whether the party has been set up: until it has, an admin's pages offer the setup wizard. */
+    private suspend fun AppServices.setUp(done: Boolean) {
+        settings.wizardCompleted.set(done).get()
     }
 
     /** Turns the party's printed tickets on or off. */

@@ -2,7 +2,7 @@
 
 This is Partyboi, a demoparty competition and info screen management system.
 
-Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run.
+Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change.
 
 ## Running it for a test
 
@@ -17,7 +17,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   DB_PORT=5436 FILES=$PWD/build/ux-data/files SHARED_FILES=$PWD/build/ux-data/shared ./fixture <stage> [--rule <rule>] [--no-tickets] [--no-email] --serve --yes
   ```
 
-  Then http://127.0.0.1:8130/. The stages: `empty` (a new install, the setup wizard waiting: the known state of every
+  Then http://127.0.0.1:8130/. The stages: `empty` (a new install, not set up: the known state of every
   run until 2026-12-16), `ready` (set up a week ahead, only the organiser's account), `open`, `entries`, `deadline`,
   `voting`, `midparty`, `ended`. `./fixture --help` says what each
   holds. The party is Harbour Lights 2026: 30 people, eight compos, 40 entries. The owner asked for it on 2026-12-16,
@@ -66,7 +66,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 | A14 | Organiser | Put the opening ceremony on the schedule. | 2 | Desktop | | Untested | |
 | A15 | Organiser | Make vote keys for 100 visitors. | 2 | Desktop | 2026-12-17 | Success | 4, and 2 in A21 |
 | A16 | Organiser | Make the demo compo's results public. | 2 | Desktop | | Needs | |
-| A17 | Organiser | Give the party its name and dates. | 1 | Desktop | | Untested | |
+| A17 | Organiser | Give the party its dates. | 1 | Desktop | 2026-12-17 | Success | 3 |
 | A18 | Organiser | Let a fellow organiser run the party with you. | 1 | Desktop | | Needs | |
 | A19 | Participant | Get a new email to confirm your address. | 2 | Phone | | Needs | |
 | A20 | Participant | You've forgotten your password: get back into your account. | 2 | Phone | | Needs | |
@@ -325,14 +325,36 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **Needs:** a demo compo with votes, voting closed
 - **Status:** untested
 
-### A17. Give the party its name and dates
+### A17. Give the party its dates
 
-- **Task:** This year's party is "Winter Jam", from Friday 12 to Sunday 14 February 2027. Give the site that name and those dates.
-- **Role:** Organiser. **Starts at:** `/`. **Device:** desktop.
+- **Task:** This year's party is from Friday 12 to Sunday 14 February 2027. Give the site those dates.
+- **Role:** Organiser. **Starts at:** `/`, at the stage `empty`, a new install. **Device:** desktop.
 - **How often:** 1. One organiser, once a party.
-- **Done when:** the site shows the name "Winter Jam", and its settings hold those dates.
-- **Touches:** `/admin/settings`, `/wizard`, `settings/`, `wizard/`
-- **Status:** untested
+- **Done when:** the settings hold the start date 2027-02-12 and a party length of 3 days (`SettingsService.partyStartDate`, `SettingsService.partyDays`).
+- **Touches:** `/`, `/admin/settings`, `/wizard`, `settings/`, `wizard/`, `templates/DsPage.kt`, `templates/Renderable.kt`
+- **Status:** tested. Changed on 2026-12-17 by the owner, before its first run: the first survey asked for the party's name too, but the name comes from the server's configuration (`INSTANCE_NAME`), and no page can change it. It starts at a new install, where it retests I10.
+
+**Runs**
+
+- 2026-12-17 on `ux-I10` at `4a56636` with changes, from the stage `empty`, with the mock email: success, 6 commands, no wrong turns. A retest watching I10. [Report](runs/2026-12-17-A17.md)
+
+**Insights**
+
+- **I23. The setup note doesn't say the wizard is optional, or that Settings does the same.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "The note offered two ways in, the 'Set it up' link and the Settings menu item. I wasn't sure whether 'Set it up' was a separate, required process I had to go through before Settings would count … the note made me wonder whether I was skipping something" (step 1). It went to Settings, saved, and the note went: "so it was apparently fine".
+  - *Why:* the note offers the wizard and says what it brings, but not that the pages work without it, or that saving Settings is the same as its last step.
+  - *Change:* "This party isn’t set up yet. Check its dates and time zone in Settings, or set it up from an earlier party’s template.", with both as links.
+  - *Belongs to:* app copy. Came with I10's attempt.
+- **I24. The party's days show nowhere but the schedule's form.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "The front page doesn't show the party's dates anywhere, so I couldn't check my work … I had to go to the admin Schedule to find the dates repeated back" (step 5). It wished for "the end date next to 'Party length (days)', for example 'Fri 12.02.2027 – Sun 14.02.2027', so I could check the length gives the right last day without doing the sum myself."
+  - *Why:* Settings keeps a start date and a number of days, and says nowhere which days they make. The schedule's day choices are the first place that does.
+  - *Change:* under Party length, once saved: "Friday 12.02.2027 to Sunday 14.02.2027".
+  - *Belongs to:* app copy.
+- **I25. "results.txt header" opens the settings, with no word of what it is.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "I didn't know what this is. It didn't matter for the dates."
+  - *Why:* the first field of General settings is named for a file the party publishes after the prizegiving, with no hint.
+  - *Change:* a hint: "Text at the top of the results file, results.txt, such as the party's logo in ASCII".
+  - *Belongs to:* app copy.
 
 ### A18. Let a fellow organiser run the party with you
 
@@ -385,6 +407,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Why:* until the wizard is finished, `adminRouting` (`auth/Authentication.kt`) sends every admin page to `/wizard`, while the navigation shows all of them as links. The wizard doesn't say it caught a page. Skipping step 1 also leaves step 2's start date empty, though step 1 had shown today's date.
   - *Change:* when the wizard caught another page, a note at its top: "Set up the party first, or skip the steps. You can change all of this later in Settings."
   - *Belongs to:* app flow.
+  - *Attempts:* 2026-12-17 on `ux-I10`: nothing sends an admin to the wizard any more, neither the admin pages nor the front page. Until the party is set up, every page an admin opens, but the wizard's own, starts with a note: "This party isn’t set up yet. Set it up to bring back an earlier party’s compos and schedule, or to check its dates and time zone." Saving Settings sets the party up too, as the wizard's last step does (owner's choice, from a note on the wizard that says why it caught the page, and the wizard on its own without the menu). Retested on 2026-12-17 with A17 at a new install ([run](runs/2026-12-17-A17.md)): the tester chose Settings in the menu and was there, read the note at once, and set the dates without a wrong turn. Likely fixed. The note left a doubt of its own, I23. The owner's verdict is pending.
 - **I11. The email list and its "verified" box look like part of every rule.** Severity 2, open, seen in 5 of 6 runs (A21 and A22 both times, A23 the first time).
   - *What happened:* with "Everyone who confirms their email address" chosen, the list and "Only once the email address is verified" stayed below, active and checked. "For a moment I wondered whether 'verified' was a second setting I also had to turn on for my choice. Their position under the list option was the only hint that they belong to it" (step 7). In A22, which needed them: "I wasn't sure whether 'Only once the email address is verified' applies only to the list or to everything" (step 5), and the list's hint "when the list decides" read as odd. In A23, with both disabled: the list "stands as its own section, but it seems to belong only to the 'on the list' option", and of the disabled box, ticked: "I couldn't tell whether that is already doing something." On 2026-12-17, A21: "For a moment I wasn't sure whether it also affects 'Everyone who confirms their email address', and whether I needed to keep it checked for my choice … Nothing on the page says so" (step 5). A22: "Nothing on the page changed when I chose the list option, so nothing confirmed that these fields were now in use" (step 3).
   - *Why:* the list and the box are fields of their own, a group gap below the radio group, the same whatever rule is chosen. Only the last rule uses them, and nothing groups them with it.

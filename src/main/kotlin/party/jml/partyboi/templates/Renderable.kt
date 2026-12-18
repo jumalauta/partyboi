@@ -72,6 +72,11 @@ suspend fun ApplicationCall.respondPage(answer: Renderable) {
 
     if (renderable is DsPage) renderable.setDeviceTheme(request.cookies[party.jml.partyboi.users.THEME_COOKIE])
 
+    // Until the party is set up, an admin's pages offer the setup wizard, except the wizard's own
+    if (renderable is DsPage && user?.isAdmin == true && !request.path().startsWith("/wizard")) {
+        renderable.setSetupPending(application.services().settings.wizardCompleted.getOrNull() != true)
+    }
+
     // An admin's navigation lists the info screen's slide sets
     if (renderable is DsPage && user?.isAdmin == true) {
         either { renderable.setScreenViews(Navigation.screenViews(application.services().screen.getSlideSets().bind())) }

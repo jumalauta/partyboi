@@ -34,6 +34,8 @@ fun Application.configureSettingsRouting(app: AppServices) {
             call.processForm<GeneralSettings>(
                 {
                     app.settings.saveSettings(it).bind()
+                    // The wizard's last step is this same form: saving it here sets the party up too
+                    app.settings.wizardCompleted.set(true).bind()
                     app.messages.sendMessage(call.userSession(app).bind().id, MessageType.SUCCESS, "Settings saved").bind()
                     Redirection("/admin/settings")
                 },

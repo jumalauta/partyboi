@@ -32,7 +32,7 @@ The dev server runs on port 8124 (mapped to container port 8123). Default admin 
 ### A party to work with (`./fixture`)
 
 `./fixture <stage> [options]` replaces the dev database and files with a demoparty, Harbour Lights 2026, at a stage:
-`empty` (a new install, the setup wizard waiting), `ready` (set up a week ahead, only the organiser), `open`,
+`empty` (a new install, not set up: every page offers the setup wizard), `ready` (set up a week ahead, only the organiser), `open`,
 `entries`, `deadline`, `voting`, `midparty`, `ended`.
 `--rule none|everyone|network|confirmed|list` and `--no-tickets` choose how people get voting rights, `--start` the
 party's first day (by default the stage falls on today), and `--serve` goes on serving it on port 8130 (mock email,
@@ -140,7 +140,9 @@ Avoid format-specific names (`hires`, `fullsize`, `image`, `jpg`) for entry prev
 header, compos, schedule events incl. their triggers, info screen slide sets with text/QR-code slides — image,
 schedule and timer slides plus generated/readonly slides and the ad hoc set are excluded) as a versioned JSON
 file and imports it into a fresh instance — from the admin settings page or as step 1 of the setup wizard (import first, with the party start
-date asked on the import form; the settings step follows and completes the wizard). Event times are stored wall-clock relative to the party start
+date asked on the import form; the settings step follows and completes the wizard). The wizard never stands in the
+way: until the party is set up, every page an admin opens offers it in a note (`setupNote` in `DsPage.kt`), and
+saving Settings sets the party up too. Event times are stored wall-clock relative to the party start
 date (`RelativeTime(dayOffset, "HH:mm")`) and remapped to the importing instance's start date; triggers
 reference compos by index in the template's compos list and are rewired to the created (or same-named
 existing) compo UUIDs. Export and import both show per-item checkbox selection; same-named compos/events are

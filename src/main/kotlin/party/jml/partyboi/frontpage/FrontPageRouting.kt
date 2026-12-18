@@ -1,7 +1,6 @@
 package party.jml.partyboi.frontpage
 
 import io.ktor.server.application.*
-import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.auth.optionalUserSession
@@ -12,11 +11,9 @@ import party.jml.partyboi.templates.respondEither
 fun Application.configureFrontPageRouting(app: AppServices) {
     publicRouting {
         get("/") {
-            val user = call.optionalUserSession(app)
-            if (user?.isAdmin == true && app.settings.wizardCompleted.getOrNull() != true) {
-                call.respondRedirect("/wizard")
-                return@get
-            }
+            // Picks up a change to the user's rights for the navigation, such as voting rights from confirming
+            // their email address, whose link leads here
+            call.optionalUserSession(app)
             call.respondEither {
                 val events = app.events.getAll().bind().filter { it.visible }
                 val infoScreen = app.screen

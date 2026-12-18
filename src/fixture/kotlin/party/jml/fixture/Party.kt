@@ -60,7 +60,7 @@ data class PartyContent(
 
 /** How far the party has got. Each stage holds what the ones before it hold, and moves the compos on. */
 enum class Stage(val id: String, val description: String, val dayOfParty: Int) {
-    EMPTY("empty", "A new install: no party, no people, and the setup wizard waiting for the organiser.", 0),
+    EMPTY("empty", "A new install: no party and no people. Every page offers the organiser the setup wizard.", 0),
     READY("ready", "The party is set up a week ahead: compos, schedule and slides, and no one but the organiser has an account.", -7),
     OPEN("open", "The party has just opened: people have registered and the compos take entries, but none has come in.", 0),
     ENTRIES("entries", "Entries have come in to every compo, and the compos still take more.", 0),

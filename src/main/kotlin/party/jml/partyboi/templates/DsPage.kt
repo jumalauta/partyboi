@@ -37,6 +37,12 @@ data class DsPage(
     private var messages: List<Message> = emptyList()
     private var deviceTheme = "device"
     private var screenViews: List<NavItem> = emptyList()
+    private var setupPending = false
+
+    /** Whether to offer an admin the setup wizard: until the party is set up, every page but the wizard's does. */
+    fun setSetupPending(pending: Boolean) {
+        setupPending = pending
+    }
 
     /** The info screen's views for an admin's navigation, from the slide sets there are now. */
     fun setScreenViews(views: List<NavItem>) {
@@ -114,6 +120,7 @@ data class DsPage(
                     tabIndex = "-1"
                     attributes.putAll(mainAttributes)
                     arrivalNote(messages)
+                    if (setupPending) setupNote()
                     children()
                 }
                 statusRegion()
@@ -213,6 +220,25 @@ private fun FlowContent.arrivalNote(messages: List<Message>) {
         attributes["data-tone"] = tone
         dsIcon(TONE_ICONS.getValue(tone))
         div { p { +said.joinToString(" ") { it.text } } }
+    }
+}
+
+/**
+ * The offer to set the party up, on every page an admin opens until it is: a standing condition, so a note and not
+ * a passing message (P11.8). The pages work without it, so it offers and doesn't stand in the way (I10).
+ */
+private fun FlowContent.setupNote() {
+    div {
+        attributes["role"] = "note"
+        attributes["data-tone"] = "info"
+        dsIcon(TONE_ICONS.getValue("info"))
+        div {
+            p {
+                +"This party isn’t set up yet. "
+                a(href = "/wizard") { +"Set it up" }
+                +" to bring back an earlier party’s compos and schedule, or to check its dates and time zone."
+            }
+        }
     }
 }
 

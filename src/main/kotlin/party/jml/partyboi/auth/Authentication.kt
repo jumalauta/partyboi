@@ -11,7 +11,6 @@ import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
 import io.ktor.util.*
 import party.jml.partyboi.AppServices
-import party.jml.partyboi.AppServicesImpl
 import party.jml.partyboi.data.Forbidden
 import party.jml.partyboi.data.RedirectInterruption
 import party.jml.partyboi.system.AppResult
@@ -122,21 +121,11 @@ fun Application.votingRouting(block: Route.() -> Unit) {
     }
 }
 
+// The admin pages open before the party is set up: until it is, every page offers the setup wizard in a note
+// (DsPage's setupNote). They used to send the admin to the wizard without a word (ux/logbook.md, I10).
 fun Application.adminRouting(block: Route.() -> Unit) {
     routing {
-        authenticate("admin") {
-            intercept(ApplicationCallPipeline.Plugins) {
-                val app = AppServicesImpl.globalInstance ?: return@intercept
-                val path = call.request.path()
-                if (path.startsWith("/wizard")) return@intercept
-                val completed = app.settings.wizardCompleted.getOrNull() ?: false
-                if (!completed) {
-                    call.respondRedirect("/wizard")
-                    finish()
-                }
-            }
-            block()
-        }
+        authenticate("admin") { block() }
     }
 }
 
