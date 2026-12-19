@@ -68,7 +68,8 @@ object Fixture {
     private fun Instant.sqlTime() = java.sql.Timestamp.from(toJavaInstant())
 
     private suspend fun build(): Content {
-        val party = Party.build(app, PartyOptions(Stage.MIDPARTY, VisualApp.partyStart, zone = VisualApp.zone))
+        val options = PartyOptions(Stage.MIDPARTY, VisualApp.partyStart, zone = VisualApp.zone)
+        val party = Party.build(app, options)
         val compos = party.compos
 
         // A duplicate of an entry from the fallback instance
@@ -125,7 +126,8 @@ object Fixture {
             sql("UPDATE trigger SET error = 'Voting was already closed by hand' WHERE signal = ?", it.signal().toString())
         }
 
-        pinTimes(party.entries.values.toList() + duplicate)
+        // The duplicate came in after the party was built: pin the times again, with it among the entries
+        Party.pinTimes(app, options, party.entries.values.toList() + duplicate)
 
         return Content(
             users = party.users + (nyx.name to nyx),
@@ -142,40 +144,6 @@ object Fixture {
 
     /** No other instance may sync with this one until a screen makes a token (sync-new-token). */
     suspend fun forgetSyncToken() = Party.forgetSyncToken(app)
-
-    /** The database stamps entries and files with its own now(): set them to times during the party instead. */
-    private suspend fun pinTimes(entries: List<Entry>) {
-        val deadlines = mapOf(
-            "Pixel graphics" to at(1, 13, 0), "Tracked music" to at(1, 15, 30), "Combined intro" to at(1, 18, 0),
-            "PC demo" to at(1, 20, 20), "Photo" to at(1, 20, 30), "Wild" to at(1, 20, 35),
-        )
-        val composById = app.compos.getAllCompos().get().associate { it.id to it.name }
-        entries.sortedBy { it.id }.forEachIndexed { i, entry ->
-            val time = deadlines.getValue(composById.getValue(entry.compoId)) - ((i * 37) % 600 + 5).minutes
-            sql("UPDATE entry SET timestamp = ? WHERE id = ?", time.sqlTime(), entry.id)
-        }
-        // Each file version a quarter of an hour after the one before, the first when its entry was submitted
-        sql(
-            """
-            UPDATE file SET uploaded_at = v.time FROM (
-                SELECT ef.file_id, e.timestamp + (row_number() OVER (PARTITION BY e.id ORDER BY f.uploaded_at, f.id) - 1) * interval '15 minutes' AS time
-                FROM entry_file ef JOIN entry e ON e.id = ef.entry_id JOIN file f ON f.id = ef.file_id
-            ) v WHERE file.id = v.file_id
-            """.trimIndent()
-        )
-        sql("UPDATE file SET uploaded_at = ? WHERE id NOT IN (SELECT file_id FROM entry_file)", at(1, 12, 0).sqlTime())
-        // A task keeps a copy of its file, upload time included
-        sql(
-            """
-            UPDATE task SET task = jsonb_set(task, '{file,uploadedAt}', to_jsonb(to_char(f.uploaded_at AT TIME ZONE 'UTC', ?)))
-            FROM file f WHERE task.task -> 'file' IS NOT NULL AND f.id = (task.task -> 'file' ->> 'id')::uuid
-            """.trimIndent(),
-            "YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"", // a parameter: kotliquery would read :MI and :SS as names
-        )
-        // A user's own entries are listed without an order (EntryRepository.getUserEntries), so in the order of the
-        // table's rows, which the updates above have shuffled: write the rows in the order they were made
-        sql("CLUSTER entry USING entry_pkey")
-    }
 
     /** The template the fixture imports, as a file to upload on the import pages. */
     val templateFile: java.nio.file.Path by lazy {

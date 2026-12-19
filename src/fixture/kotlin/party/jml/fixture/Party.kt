@@ -1,8 +1,12 @@
 package party.jml.fixture
 
 import arrow.core.getOrElse
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.auth.User
 import party.jml.partyboi.auth.UserCredentials
@@ -27,6 +31,8 @@ import party.jml.partyboi.voting.VoteKey
 import java.nio.file.Files
 import java.util.UUID
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
 /** Who a screen is seen as, or a person signs in as. Their password is [Party.PASSWORD]. */
@@ -425,6 +431,8 @@ object Party {
         // Nothing waits for anyone: the messages of registration and voting rights are read
         users.values.forEach { app.messages.consumeUnreadMessages(it.id).get() }
 
+        pinTimes(app, options, entries.values.toList())
+
         return PartyContent(
             users = users,
             compos = compos,
@@ -434,6 +442,51 @@ object Party {
             manualResults = manual,
             unusedVoteKey = codes.lastOrNull(),
         )
+    }
+
+    /**
+     * The database stamps entries and files with its own now(): set them to times during the party instead. An entry
+     * comes in a while before its compo's deadline, and each new version of its file a quarter of an hour after the one
+     * before. Where its last version would come after the party's now, as before the deadlines, the entry comes a while
+     * before now instead, so no time lies ahead and an entry's versions never share one.
+     */
+    suspend fun pinTimes(app: AppServices, options: PartyOptions, entries: List<Entry>) {
+        fun at(day: Int, hour: Int, minute: Int = 0): Instant =
+            options.partyStart.plus(day, DateTimeUnit.DAY).atTime(hour, minute).toInstant(options.zone)
+        fun Instant.sqlTime() = java.sql.Timestamp.from(toJavaInstant())
+        val now = app.time.now()
+        val deadlines = mapOf(
+            "Pixel graphics" to at(1, 13, 0), "Tracked music" to at(1, 15, 30), "Combined intro" to at(1, 18, 0),
+            "PC demo" to at(1, 20, 20), "Photo" to at(1, 20, 30), "Wild" to at(1, 20, 35),
+        )
+        val composById = app.compos.getAllCompos().get().associate { it.id to it.name }
+        entries.sortedBy { it.id }.forEachIndexed { i, entry ->
+            val lead = ((i * 37) % 600 + 5).minutes
+            val later = 15.minutes * (app.files.getAllVersions(entry.id).get().size - 1).coerceAtLeast(0)
+            val time = (deadlines.getValue(composById.getValue(entry.compoId)) - lead).takeIf { it + later < now } ?: (now - lead - later)
+            app.sql("UPDATE entry SET timestamp = ? WHERE id = ?", time.sqlTime(), entry.id)
+        }
+        // Each file version a quarter of an hour after the one before, the first when its entry was submitted
+        app.sql(
+            """
+            UPDATE file SET uploaded_at = v.time FROM (
+                SELECT ef.file_id, e.timestamp + (row_number() OVER (PARTITION BY e.id ORDER BY f.uploaded_at, f.id) - 1) * interval '15 minutes' AS time
+                FROM entry_file ef JOIN entry e ON e.id = ef.entry_id JOIN file f ON f.id = ef.file_id
+            ) v WHERE file.id = v.file_id
+            """.trimIndent()
+        )
+        app.sql("UPDATE file SET uploaded_at = ? WHERE id NOT IN (SELECT file_id FROM entry_file)", minOf(at(1, 12, 0), now - 60.minutes).sqlTime())
+        // A task keeps a copy of its file, upload time included
+        app.sql(
+            """
+            UPDATE task SET task = jsonb_set(task, '{file,uploadedAt}', to_jsonb(to_char(f.uploaded_at AT TIME ZONE 'UTC', ?)))
+            FROM file f WHERE task.task -> 'file' IS NOT NULL AND f.id = (task.task -> 'file' ->> 'id')::uuid
+            """.trimIndent(),
+            "YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"", // a parameter: kotliquery would read :MI and :SS as names
+        )
+        // A user's own entries are listed without an order (EntryRepository.getUserEntries), so in the order of the
+        // table's rows, which the updates above have shuffled: write the rows in the order they were made
+        app.sql("CLUSTER entry USING entry_pkey")
     }
 
     /** Empties what the party fills, and what the app gathers as it runs: errors, tasks, sessions, the sync's log. */
