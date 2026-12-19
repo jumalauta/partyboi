@@ -163,6 +163,36 @@ class UserRepository(app: AppServices) : Service(app) {
         exec(queryOf("DELETE FROM appuser"))
     }
 
+    /** What deleting these users takes with them: the entries they sent and the votes they gave. */
+    suspend fun deletionImpact(ids: List<UUID>): AppResult<DeletionImpact> = db.use {
+        either {
+            fun count(sql: String) = ids.sumOf { id -> one(queryOf(sql, id).map { it.int("n") }).bind() }
+            DeletionImpact(
+                entries = count("SELECT count(*) AS n FROM entry WHERE user_id = ?"),
+                votes = count("SELECT count(*) AS n FROM vote WHERE user_id = ?"),
+            )
+        }
+    }
+
+    /**
+     * Deletes users. The database deletes their entries (with their files' rows and previews), votes, vote keys,
+     * messages and password resets with them. Sessions and dismissed duplicates have no foreign key, so they go here.
+     * Returns the compos that lost entries.
+     */
+    suspend fun deleteUsers(ids: List<UUID>): AppResult<Set<UUID>> = db.transaction {
+        either {
+            val compos = ids.flatMap { id ->
+                many(queryOf("SELECT DISTINCT compo_id FROM entry WHERE user_id = ?", id).map { it.uuid("compo_id") }).bind()
+            }.toSet()
+            ids.forEach { id ->
+                exec(queryOf("DELETE FROM session WHERE user_id = ?", id)).bind()
+                exec(queryOf("DELETE FROM dismissed_duplicate WHERE id_a = ? OR id_b = ?", id, id)).bind()
+                updateOne(queryOf("DELETE FROM appuser WHERE id = ?", id)).bind()
+            }
+            compos
+        }
+    }
+
     suspend fun getEmailVerificationCode(userId: UUID) = db.use {
         one(
             queryOf(
@@ -333,3 +363,4 @@ data class UserCredentials(
     }
 }
 
+data class DeletionImpact(val entries: Int, val votes: Int)

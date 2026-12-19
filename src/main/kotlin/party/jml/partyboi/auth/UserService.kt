@@ -1,5 +1,6 @@
 package party.jml.partyboi.auth
 
+import party.jml.partyboi.signals.Signal
 import party.jml.partyboi.validation.MinLength
 import arrow.core.Either
 import arrow.core.getOrElse
@@ -88,6 +89,14 @@ class UserService(private val app: AppServices) : Logging() {
         }
     }
     suspend fun deleteAll() = userRepository.deleteAll()
+
+    suspend fun deletionImpact(ids: List<UUID>) = userRepository.deletionImpact(ids)
+
+    /** Deletes users with what is theirs, and tells the compos that lost entries. Their sessions end with them. */
+    suspend fun deleteUsers(ids: List<UUID>): AppResult<Unit> = either {
+        val compos = userRepository.deleteUsers(ids).bind()
+        compos.forEach { app.signals.emit(Signal.compoContentUpdated(it, app.time)) }
+    }
 
     suspend fun addUser(user: UserCredentials, ip: String): AppResult<User> =
         either {

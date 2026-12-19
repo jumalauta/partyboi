@@ -333,6 +333,13 @@ object Screens {
 
             // ------------------------------------------------------------------ admin: people and vote keys
             add(Screen("admin-users", Who.ADMIN, "/admin/users", enforced = true))
+            add(Screen("admin-users-selected", Who.ADMIN, "/admin/users", enforced = true) {
+                press("input[aria-label='Select Jaakko Korhonen']"); press("input[aria-label='Select aurora_borealis']")
+            })
+            add(Screen("admin-users-delete", Who.ADMIN, pathOf = { "/admin/users/delete?user=${c.users.getValue("Kernel Panic Kim").id}" }, enforced = true))
+            add(Screen("admin-users-delete-several", Who.ADMIN, enforced = true, pathOf = {
+                "/admin/users/delete?" + listOf("Kernel Panic Kim", "Lumikki", "Pixelmancer").joinToString("&") { "user=${c.users.getValue(it).id}" } + "&user=${c.user(Who.ADMIN).id}"
+            }))
             add(Screen("admin-user", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }, enforced = true))
             add(Screen("admin-user-self", Who.ADMIN, pathOf = { "/admin/users/${c.user(Who.ADMIN).id}" }, enforced = true))
             add(Screen("admin-user-refused", Who.ADMIN, pathOf = { "/admin/users/${c.users.getValue("Kernel Panic Kim").id}" }, enforced = true) {

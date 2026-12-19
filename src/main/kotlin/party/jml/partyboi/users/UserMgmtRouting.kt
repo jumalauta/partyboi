@@ -10,6 +10,7 @@ import io.ktor.server.routing.*
 import io.ktor.util.date.*
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.auth.*
+import party.jml.partyboi.data.Notice
 import party.jml.partyboi.data.parameterString
 import party.jml.partyboi.data.parameterUUID
 import party.jml.partyboi.data.processForm
@@ -21,6 +22,7 @@ import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.templates.Redirection
 import party.jml.partyboi.templates.respondAndCatchEither
 import party.jml.partyboi.templates.respondEither
+import party.jml.partyboi.templates.respondToForm
 import party.jml.partyboi.voting.VoteKey
 import java.util.*
 
@@ -149,6 +151,51 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
             call.respondEither { renderUsersPage().bind() }
         }
 
+        // The users ticked on the list. Each one who can't vote yet gets a vote key of their own.
+        post("/admin/users/voting") {
+            val ids = selectedUsers(call.receiveParameters())
+            val result = either {
+                if (ids.isEmpty()) raise(Notice("Select users first"))
+                val users = ids.map { app.users.getById(it).bind() }
+                val given = users.filter { !it.votingEnabled }
+                given.forEach {
+                    app.voteKeys.insertVoteKey(it.id, VoteKey.manual(it.id), null).bind()
+                    app.users.requestUserSessionReload(it.id)
+                }
+                votingMessage(users, given)
+            }
+            call.respondToForm(app, result, "/admin/users", refused = "No voting rights given")
+        }
+
+        // The question before the ticked users are deleted. The signed-in organiser's own account is left out.
+        get("/admin/users/delete") {
+            call.respondEither {
+                val session = call.userSession(app).bind()
+                val users = selectedUsers(call.request.queryParameters).map { app.users.getById(it).bind() }
+                val kept = users.find { it.id == session.id }
+                val deleted = users.filter { it.id != session.id }
+                if (deleted.isEmpty()) {
+                    val why = if (kept != null) "You can’t delete your own account" else "Not deleted: Select users first"
+                    app.messages.sendMessage(session.id, MessageType.ERROR, why).bind()
+                    Redirection("/admin/users")
+                } else {
+                    UserListPage.renderDelete(deleted, kept, app.users.deletionImpact(deleted.map { it.id }).bind())
+                }
+            }
+        }
+
+        post("/admin/users/delete") {
+            val ids = selectedUsers(call.receiveParameters())
+            val result = either {
+                val session = call.userSession(app).bind()
+                val users = ids.filter { it != session.id }.map { app.users.getById(it).bind() }
+                if (users.isEmpty()) raise(Notice("Select users first"))
+                app.users.deleteUsers(users.map { it.id }).bind()
+                if (users.size == 1) "${users.first().name} deleted" else "${users.size} users deleted"
+            }
+            call.respondToForm(app, result, "/admin/users", refused = "Not deleted")
+        }
+
         get("/admin/users/{id}") {
             call.respondEither {
                 renderEditPage(
@@ -265,5 +312,20 @@ fun Application.configureUserMgmtRouting(app: AppServices) {
                 app.users.makeAdmin(id, state)
             }
         }
+    }
+}
+
+/** The users ticked on the list, sent as `user` once for each. */
+private fun selectedUsers(params: Parameters): List<UUID> =
+    params.getAll("user").orEmpty().mapNotNull { runCatching { UUID.fromString(it) }.getOrNull() }.distinct()
+
+private fun votingMessage(users: List<User>, given: List<User>): String {
+    val already = users.size - given.size
+    return when {
+        users.size == 1 && given.size == 1 -> "${users.first().name} can vote now."
+        users.size == 1 -> "${users.first().name} could already vote."
+        given.isEmpty() -> "All ${users.size} could already vote."
+        already == 0 -> "${given.size} users can vote now."
+        else -> "${UserListPage.count(given.size, "user", "users")} can vote now. $already could already."
     }
 }
