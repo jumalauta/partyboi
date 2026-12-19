@@ -132,7 +132,7 @@ testing {
             useJUnitJupiter()
             dependencies {
                 implementation(project())
-                implementation("com.microsoft.playwright:playwright:1.66.0")
+                implementation("com.microsoft.playwright:playwright:1.66.1")
                 implementation("org.jetbrains.kotlin:kotlin-test-junit5")
             }
             targets.all {
