@@ -94,7 +94,7 @@ object EditEntryPage {
                             attributes["role"] = "region"
                             attributes["aria-labelledby"] = "files-title"
                             attributes["tabindex"] = "0"
-                            table(classes = "lead") {
+                            table(classes = "lead stack") {
                                 thead {
                                     tr {
                                         th { scope = ThScope.col; +"File" }

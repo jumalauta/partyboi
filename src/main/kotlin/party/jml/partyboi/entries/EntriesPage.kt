@@ -44,7 +44,7 @@ object EntriesPage {
             attributes["role"] = "region"
             attributes["aria-label"] = "Your entries"
             attributes["tabindex"] = "0"
-            table(classes = "lead wrap") {
+            table(classes = "lead wrap stack") {
                 thead {
                     tr {
                         th { scope = ThScope.col; +"Entry" }

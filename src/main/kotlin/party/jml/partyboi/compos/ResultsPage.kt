@@ -87,7 +87,7 @@ object ResultsPage {
                     attributes["role"] = "region"
                     attributes["aria-labelledby"] = headingId
                     attributes["tabindex"] = "0"
-                    table(classes = "lead wrap") {
+                    table(classes = "lead wrap stack") {
                         thead {
                             tr {
                                 th(classes = "num") { scope = ThScope.col; +"Place" }
