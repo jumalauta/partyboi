@@ -141,7 +141,10 @@
       "end": {
         "dayOffset": 0,
         "time": "21:00"
-      }
+      },
+      "compos": [
+        1
+      ]
     },
     {
       "name": "Live set: Mökki Collective",
@@ -193,6 +196,9 @@
           "compoIndex": 0,
           "open": true
         }
+      ],
+      "compos": [
+        0
       ]
     },
     {
@@ -223,6 +229,9 @@
           "compoIndex": 2,
           "open": true
         }
+      ],
+      "compos": [
+        2
       ]
     },
     {
@@ -257,6 +266,9 @@
           "compoIndex": 3,
           "open": true
         }
+      ],
+      "compos": [
+        3
       ]
     },
     {
@@ -315,6 +327,9 @@
           "compoIndex": 4,
           "open": true
         }
+      ],
+      "compos": [
+        4
       ]
     },
     {
@@ -334,6 +349,10 @@
           "compoIndex": 6,
           "open": true
         }
+      ],
+      "compos": [
+        5,
+        6
       ]
     },
     {

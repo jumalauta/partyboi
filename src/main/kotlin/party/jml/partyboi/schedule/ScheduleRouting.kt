@@ -14,7 +14,7 @@ fun Application.configureScheduleRouting(app: AppServices) {
         get("/schedule") {
             call.respondEither {
                 val events = app.events.getPublic().bind()
-                SchedulePage.render(events)
+                SchedulePage.render(events, CompoTimes.load(app).bind())
             }
         }
 

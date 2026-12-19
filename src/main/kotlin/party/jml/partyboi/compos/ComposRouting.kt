@@ -1,5 +1,6 @@
 package party.jml.partyboi.compos
 
+import party.jml.partyboi.schedule.CompoTimes
 import arrow.core.raise.either
 import io.ktor.server.application.*
 import io.ktor.server.response.*
@@ -16,7 +17,7 @@ fun Application.configureComposRouting(app: AppServices) {
             call.respondEither {
                 val generalRules = app.compos.generalRules.get().bind()
                 val compos = app.compos.getAllCompos().bind()
-                ComposPage.render(generalRules, compos)
+                ComposPage.render(generalRules, compos, CompoTimes.load(app).bind(), app.time.now())
             }
         }
 

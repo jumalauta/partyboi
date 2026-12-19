@@ -6,6 +6,7 @@ import party.jml.partyboi.AppServices
 import party.jml.partyboi.auth.optionalUserSession
 import party.jml.partyboi.auth.publicRouting
 import party.jml.partyboi.infoscreen.SlideSetRow
+import party.jml.partyboi.schedule.CompoTimes
 import party.jml.partyboi.templates.respondEither
 
 fun Application.configureFrontPageRouting(app: AppServices) {
@@ -20,7 +21,7 @@ fun Application.configureFrontPageRouting(app: AppServices) {
                     .getSlideSet(SlideSetRow.DEFAULT).bind()
                     .filter { it.showOnInfoPage }
                 val liveVote = app.votes.getLiveVoteState()
-                FrontPage.render(events, infoScreen, liveVote, app.time.now())
+                FrontPage.render(events, infoScreen, liveVote, app.time.now(), CompoTimes.load(app).bind())
             }
         }
     }

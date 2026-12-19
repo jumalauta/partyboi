@@ -54,6 +54,7 @@ class PartyTemplateTest : PartyboiTester {
                     TemplateOpenCloseSubmitting(compoIndex = 0, open = false),
                     TemplateCloseVotingForAllCompos,
                 ),
+                compos = listOf(0),
             )
         ),
         slideSets = listOf(
@@ -104,6 +105,8 @@ class PartyTemplateTest : PartyboiTester {
                     listOf(OpenCloseSubmitting(compo.id, false), CloseVotingForAllCompos),
                 ).bind()
                 eventId = event.id
+                // The compo is held in the event
+                compos.update(compos.getById(compo.id).bind().copy(eventId = event.id)).bind()
                 screen.setMaxImageSlides("default", 5).bind()
                 screen.addSlide("default", TextSlide("Welcome", "Hello"), makeVisible = true).bind()
                 screen.addSlide("default", QrCodeSlide("Website", "https://example.org", "Visit us")).bind()
@@ -162,6 +165,7 @@ class PartyTemplateTest : PartyboiTester {
         assertEquals(null, event.end)
         assertTrue(event.triggers.contains(TemplateOpenCloseSubmitting(0, false)), "triggers: ${event.triggers}")
         assertTrue(event.triggers.contains(TemplateCloseVotingForAllCompos), "triggers: ${event.triggers}")
+        assertEquals(listOf(0), event.compos)
 
         // Text and QR code slides are exported; the schedule slide is left out.
         assertEquals(1, template.slideSets.size)
@@ -243,6 +247,8 @@ class PartyTemplateTest : PartyboiTester {
         assertEquals("4k deadline", event.name)
         // dayOffset 1 lands on the importing instance's party dates.
         assertEquals(LocalDateTime(2026, 7, 16, 12, 0).toInstant(tz), event.startTime)
+        // The compo is held in the event the template holds it in
+        assertEquals(event.id, compo.eventId)
 
         val actions = services.triggers.getTriggersForSignal(event.signal()).getOrNull()!!
             .map { it.getAction().getOrNull()!! }

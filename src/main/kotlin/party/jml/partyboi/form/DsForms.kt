@@ -110,6 +110,9 @@ const val RADIO_GROUP_LIMIT = 8
 /** A list longer than this is a select the user can type to filter: the design system's Combobox. */
 const val COMBOBOX_FROM = 20
 
+/** How many characters wide a text box or a list is, in the design system's field.css. */
+const val TEXT_BOX_CHARS = 30
+
 /**
  * One field, in the control its data asks for. A field that is [unavailable] is disabled, and that reason takes the
  * place of its hint.
@@ -163,7 +166,10 @@ fun FlowContent.dsField(
                     name = data.key
                     common()
                     if (options.size > COMBOBOX_FROM) attributes["data-ds-combobox"] = ""
-                    options.map { it.toDropdownOption() }.forEach { opt ->
+                    val all = options.map { it.toDropdownOption() }
+                    // Options longer than a text box make a list that fills its row, so the chosen one shows whole
+                    if (all.any { it.label.length > TEXT_BOX_CHARS }) classes = setOf("full")
+                    all.forEach { opt ->
                         option {
                             value = opt.value
                             selected = opt.value == data.value
@@ -278,7 +284,8 @@ private fun FlowContent.dsRadioGroup(data: Form.FieldData, options: List<Dropdow
                 }
                 span {
                     +opt.label
-                    opt.description?.let { small { +it } }
+                    // A space, so the words read apart where the line between them isn't seen
+                    opt.description?.let { +" "; small { +it } }
                 }
             }
         }

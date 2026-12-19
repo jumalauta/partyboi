@@ -1,5 +1,11 @@
 package party.jml.partyboi.entries
 
+import kotlin.time.Instant
+import party.jml.partyboi.system.toDate
+import party.jml.partyboi.system.displayDateTime
+import party.jml.partyboi.system.TimeService
+import party.jml.partyboi.schedule.CompoMoment
+import party.jml.partyboi.schedule.CompoTimes
 import kotlinx.html.*
 import party.jml.partyboi.compos.Compo
 import party.jml.partyboi.form.Form
@@ -92,8 +98,11 @@ object EntriesPage {
         }
     }
 
-    /** Submitting an entry: a page of one task, with the compo chosen when it came from a compo's own button. */
-    fun renderSubmit(form: Form<NewEntry>, openCompos: List<Compo>) =
+    /**
+     * Submitting an entry: a page of one task, with the compo chosen when it came from a compo's own button. Each compo
+     * says when its entries close, from the schedule.
+     */
+    fun renderSubmit(form: Form<NewEntry>, openCompos: List<Compo>, times: CompoTimes, now: Instant) =
         DsPage("Submit an entry", error = form.hasErrors, task = true) {
             h1 { +"Submit an entry" }
             if (openCompos.isEmpty()) {
@@ -104,7 +113,12 @@ object EntriesPage {
                     form = form,
                     submitLabel = "Submit entry",
                     errorSummary = "The entry wasn’t submitted",
-                    options = mapOf("compoId" to openCompos.map { it.toDropdownOption() }),
+                    options = mapOf("compoId" to openCompos.map { compo ->
+                        val closes = times.of(compo, now)[CompoMoment.ENTRIES_CLOSE]?.startTime
+                        compo.toDropdownOption().copy(description = closes?.let {
+                            "Entries close ${it.displayDateTime(TimeService.timeZoneAt(it.toDate()))}"
+                        })
+                    }),
                     actions = { a(href = "/entries", classes = "button") { +"Cancel" } },
                 )
             }

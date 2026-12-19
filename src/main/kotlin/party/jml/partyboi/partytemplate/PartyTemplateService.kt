@@ -39,6 +39,8 @@ class PartyTemplateService(app: AppServices) : Service(app) {
                 visible = event.visible,
                 // Triggers pointing at compos left out of the export are dropped.
                 triggers = actions.mapNotNull { it.toTemplateTrigger(compoIndexById) },
+                // So are compos held in the event that the export leaves out
+                compos = compos.filter { it.eventId == event.id }.mapNotNull { compoIndexById[it.id] },
             )
         }
 
@@ -199,6 +201,10 @@ class PartyTemplateService(app: AppServices) : Service(app) {
                         this@transaction,
                     ).bind()
                     createdEvents.add(event.name)
+                    // A compo held in the event is set to it, unless it's already held in another
+                    templateEvent.compos.mapNotNull { compoIdByIndex[it] }.forEach { compoId ->
+                        app.compos.setEventIfNone(compoId, event.id, this@transaction).bind()
+                    }
                     templateEvent.triggers.forEach { trigger ->
                         val action = trigger.toAction(compoIdByIndex)
                         if (action == null) {

@@ -1,5 +1,9 @@
 package party.jml.partyboi.compos.admin
 
+import party.jml.partyboi.system.toDate
+import party.jml.partyboi.system.displayDateTime
+import party.jml.partyboi.system.TimeService
+import party.jml.partyboi.schedule.Event
 import kotlinx.html.*
 import party.jml.partyboi.compos.Compo
 import party.jml.partyboi.compos.CompoPhase
@@ -37,6 +41,7 @@ object AdminEditCompoPage {
         manualResultForm: Form<NewManualResult>? = null,
         editManualResultId: String? = null,
         activeTab: CompoTab = CompoTab.SETTINGS,
+        events: List<Event> = emptyList(),
     ) = DsPage(state.displayName, error = compoForm.hasErrors || manualResultForm?.hasErrors == true) {
         nav {
             attributes["aria-label"] = "Breadcrumb"
@@ -46,7 +51,7 @@ object AdminEditCompoPage {
         if (!state.visible) onlyOrganisers(state)
         views(state, activeTab)
         when {
-            activeTab == CompoTab.SETTINGS -> settings(compoForm, state)
+            activeTab == CompoTab.SETTINGS -> settings(compoForm, state, events)
             state.manualResults -> manualResults(
                 compo = state,
                 results = manualResults,
@@ -105,7 +110,7 @@ object AdminEditCompoPage {
 
     // ---------------------------------------------------------------- Settings
 
-    private fun FlowContent.settings(form: Form<Compo>, state: Compo) {
+    private fun FlowContent.settings(form: Form<Compo>, state: Compo, events: List<Event>) {
         val compo = form.data
         div(classes = "split form") {
             div {
@@ -115,6 +120,10 @@ object AdminEditCompoPage {
                     submitLabel = "Save settings",
                     errorSummary = "The settings weren’t saved",
                     more = {
+                        dsField(
+                            form.field("eventId", "Held in", "The event in the schedule where the compo is shown. The Compos page gives its time."),
+                            heldInOptions(events),
+                        )
                         choice("manualResults", compo.manualResults, "Results entered by hand", "No entries or voting. The places are entered on the Results view.")
                         choice("hideAuthor", compo.hideAuthor, "Authors hidden during the compo", "Not shown on the voting page or the big screen until the results are out")
                         if (state.manualResults) {
@@ -167,6 +176,16 @@ object AdminEditCompoPage {
             }
         }
     }
+
+    /** The schedule's events in time order, and none. An event people don't see says so. */
+    private fun heldInOptions(events: List<Event>) =
+        listOf(DropdownOption("", "Not in the schedule")) + events.sortedBy { it.startTime }.map { event ->
+            val time = event.startTime.displayDateTime(TimeService.timeZoneAt(event.startTime.toDate()))
+            DropdownOption(
+                event.id.toString(),
+                "${event.name}, $time" + if (event.visible) "" else " (only organisers see it)",
+            )
+        }
 
     private fun requireFileValue(compo: Compo) = when (compo.requireFile) {
         true -> "true"

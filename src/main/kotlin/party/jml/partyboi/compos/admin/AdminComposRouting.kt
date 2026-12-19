@@ -82,6 +82,7 @@ fun Application.configureAdminComposRouting(app: AppServices) {
             manualResultForm = manualResultForm,
             editManualResultId = editManualResultId,
             activeTab = activeTab,
+            events = if (activeTab == CompoTab.SETTINGS) app.events.getAll().bind() else emptyList(),
         )
     }
 

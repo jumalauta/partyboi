@@ -96,6 +96,8 @@ data class TemplateEvent(
     val end: RelativeTime? = null,
     val visible: Boolean = true,
     val triggers: List<TemplateTrigger> = emptyList(),
+    // The compos held in this event, by their index in the compos list, as triggers name them
+    val compos: List<Int> = emptyList(),
 )
 
 // A wall-clock moment relative to the party start date: dayOffset 0 is the start

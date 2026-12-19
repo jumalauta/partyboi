@@ -137,7 +137,7 @@ Avoid format-specific names (`hires`, `fullsize`, `image`, `jpg`) for entry prev
 ## Party templates
 
 `partytemplate/` exports the reusable party setup (general compo rules, party length, time zone, results.txt
-header, compos, schedule events incl. their triggers, info screen slide sets with text/QR-code slides — image,
+header, compos, schedule events incl. their triggers and the compos held in them, info screen slide sets with text/QR-code slides — image,
 schedule and timer slides plus generated/readonly slides and the ad hoc set are excluded) as a versioned JSON
 file and imports it into a fresh instance — from the admin settings page or as step 1 of the setup wizard (import first, with the party start
 date asked on the import form; the settings step follows and completes the wizard). The wizard never stands in the

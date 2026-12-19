@@ -186,11 +186,15 @@ data class UUIDProp(
 ) : Property {
     override val defaultValue = UUIDv7.Empty
     override val defaultInputType: InputType = InputType.text
+
+    // An optional id left empty, such as a list's "none", is none
+    override fun serialize(value: Any?): String = value?.toString() ?: ""
+
     override fun parseFormValue(
         values: List<String>,
         files: List<FileUpload>,
     ): UUID? =
-        values.firstOrNull()?.let { UUID.fromString(it) }
+        values.firstOrNull()?.trim()?.let { if (it.isEmpty() && optional) null else UUID.fromString(it) }
 }
 
 data class BooleanProp(

@@ -7,6 +7,7 @@ import kotlinx.html.*
 import party.jml.partyboi.infoscreen.SlideRow
 import party.jml.partyboi.infoscreen.slides.QrCodeSlide
 import party.jml.partyboi.infoscreen.slides.TextSlide
+import party.jml.partyboi.schedule.CompoTimes
 import party.jml.partyboi.schedule.Event
 import party.jml.partyboi.schedule.SCHEDULE_SOON
 import party.jml.partyboi.schedule.schedule
@@ -30,7 +31,7 @@ object FrontPage {
     /** How many of the next events the page shows. */
     const val COMING_UP = 3
 
-    fun render(events: List<Event>, infoScreen: List<SlideRow>, liveVote: LiveVoteState?, now: Instant) = DsPage(
+    fun render(events: List<Event>, infoScreen: List<SlideRow>, liveVote: LiveVoteState?, now: Instant, times: CompoTimes) = DsPage(
         "Info",
         mainAttributes = mapOf("data-ds-refresh" to "/signals/${SignalType.event}"),
     ) {
@@ -51,12 +52,12 @@ object FrontPage {
         val slides = infoScreen.map { it.getSlide() }.filter { it is TextSlide || it is QrCodeSlide }
         if (slides.isEmpty()) {
             // Nothing from the organisers yet: what's coming up is the page
-            comingUpSection(events, now)
+            comingUpSection(events, now, times)
         } else {
             div(classes = "split") {
                 aside {
                     attributes["aria-labelledby"] = "coming-up-title"
-                    comingUpSection(events, now)
+                    comingUpSection(events, now, times)
                 }
                 div {
                     div(classes = "sheet") {
@@ -89,7 +90,7 @@ object FrontPage {
     }
 
     /** What's coming up, with the way to the whole schedule. */
-    private fun FlowContent.comingUpSection(events: List<Event>, now: Instant) {
+    private fun FlowContent.comingUpSection(events: List<Event>, now: Instant, times: CompoTimes) {
         section {
             attributes["aria-labelledby"] = "coming-up-title"
             header {
@@ -102,7 +103,7 @@ object FrontPage {
             when {
                 events.isEmpty() -> p { +SCHEDULE_SOON }
                 next.isEmpty() -> p { +"Nothing more on the schedule." }
-                else -> schedule(next, dayHeading = 3, dayTitle = { dayOf(it, now) }) { date ->
+                else -> schedule(next, dayHeading = 3, dayTitle = { dayOf(it, now) }, eventNote = times::describe) { date ->
                     // A day shown only in part says how much of it follows, and leads to it in the whole schedule
                     val more = events.count { it.startTime.toDate() == date && it !in next && (it.endTime ?: it.startTime) >= now }
                     if (more > 0) p { a(href = "/schedule#day-$date") { +"$more more ${onDay(date, now)}" } }

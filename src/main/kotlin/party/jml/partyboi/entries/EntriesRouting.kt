@@ -2,6 +2,7 @@
 
 package party.jml.partyboi.entries
 
+import party.jml.partyboi.schedule.CompoTimes
 import arrow.core.raise.either
 import io.ktor.http.*
 import io.ktor.server.http.content.LocalFileContent
@@ -36,7 +37,12 @@ fun Application.configureEntriesRouting(app: AppServices) {
 
     suspend fun renderSubmitPage(userSession: AppResult<User>, form: Form<NewEntry>) = either {
         val user = userSession.bind()
-        EntriesPage.renderSubmit(form, app.compos.getAllCompos().bind().filter { it.canSubmit(user) })
+        EntriesPage.renderSubmit(
+            form,
+            app.compos.getAllCompos().bind().filter { it.canSubmit(user) },
+            CompoTimes.load(app).bind(),
+            app.time.now(),
+        )
     }
 
     suspend fun renderEditEntryPage(

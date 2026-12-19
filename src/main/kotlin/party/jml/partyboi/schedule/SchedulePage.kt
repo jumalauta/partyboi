@@ -9,7 +9,7 @@ import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.templates.dsIcon
 
 object SchedulePage {
-    fun render(events: List<Event>) = DsPage("Schedule") {
+    fun render(events: List<Event>, times: CompoTimes) = DsPage("Schedule") {
         header {
             h1 { +"Schedule" }
             if (events.isNotEmpty()) div { calendarLink() }
@@ -17,7 +17,7 @@ object SchedulePage {
         if (events.isEmpty()) {
             p { +SCHEDULE_SOON }
         } else {
-            schedule(events, dayHeading = 2)
+            schedule(events, dayHeading = 2, eventNote = times::describe)
         }
     }
 }
@@ -38,13 +38,15 @@ fun FlowOrPhrasingContent.calendarLink() {
  * other than by its date.
  */
 /**
- * The schedule as a sheet of days, each with its events. [dayEnd] adds what goes under a day's events, such as a word
- * on what the list leaves out of it.
+ * The schedule as a sheet of days, each with its events. [eventNote] says more on an event under its name, such as
+ * what it does to the compos. [dayEnd] adds what goes under a day's events, such as a word on what the list leaves out
+ * of it.
  */
 fun FlowContent.schedule(
     events: List<Event>,
     dayHeading: Int,
     dayTitle: (LocalDate) -> String = { it.displayDate() },
+    eventNote: (Event) -> String? = { null },
     dayEnd: FlowContent.(LocalDate) -> Unit = {},
 ) {
     val eventsByDate = events.groupBy { it.startTime.toDate() }
@@ -63,7 +65,11 @@ fun FlowContent.schedule(
                     dl {
                         events.forEach { event ->
                             dt { +event.formatTime(timeZone) }
-                            dd { attributes["data-user-text"] = ""; +event.name }
+                            dd {
+                                attributes["data-user-text"] = ""
+                                +event.name
+                                eventNote(event)?.let { br(); small { +it } }
+                            }
                         }
                     }
                     dayEnd(date)

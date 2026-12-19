@@ -76,6 +76,7 @@ class CompoRepository(app: AppServices) : Service(app) {
                     hide_author = ?,
                     changeover_sec = ?,
                     default_slot_sec = ?,
+                    event_id = ?,
                     allow_submit = CASE WHEN ? THEN false ELSE allow_submit END,
                     allow_vote = CASE WHEN ? THEN false ELSE allow_vote END
                 WHERE id = ?
@@ -88,6 +89,7 @@ class CompoRepository(app: AppServices) : Service(app) {
                     compo.hideAuthor,
                     compo.changeoverSec,
                     compo.defaultSlotSec,
+                    compo.eventId,
                     compo.manualResults,
                     compo.manualResults,
                     compo.id,
@@ -97,6 +99,12 @@ class CompoRepository(app: AppServices) : Service(app) {
             app.signals.emit(Signal.compoContentUpdated(compo.id, app.time))
         }
 
+
+    /** Sets the event a compo is held in, if it isn't held in one yet: an import doesn't move a compo already placed. */
+    suspend fun setEventIfNone(compoId: UUID, eventId: UUID, tx: TransactionalSession? = null): AppResult<Unit> =
+        db.use(tx) {
+            exec(queryOf("UPDATE compo SET event_id = ? WHERE id = ? AND event_id IS NULL", eventId, compoId))
+        }
 
     suspend fun setVisible(compoId: UUID, state: Boolean): AppResult<Unit> = db.use {
         updateOne(queryOf("update compo set visible = ? where id = ?", state, compoId))
@@ -184,6 +192,10 @@ data class Compo(
     val changeoverSec: Int,
     @Custom
     val defaultSlotSec: Int,
+    /** The schedule's event where the compo is held, often a block of several compos. */
+    @Custom
+    @Serializable(with = UUIDSerializer::class)
+    val eventId: UUID? = null,
 ) : Validateable<Compo>, DropdownOptionSupport {
     val displayName: String get() = name.withCompoSuffix()
 
@@ -222,6 +234,7 @@ data class Compo(
                 requireFile = row.optionalBooleanOrNull("require_file"),
                 changeoverSec = row.int("changeover_sec"),
                 defaultSlotSec = row.int("default_slot_sec"),
+                eventId = row.uuidOrNull("event_id"),
             )
         }
 
