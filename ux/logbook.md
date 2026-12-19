@@ -81,72 +81,72 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 
 | Id | Role | Task | How often | Device | Last tested | Result | Open insights |
 |---|---|---|---|---|---|---|---|
-| A1 | Visitor | Create yourself a user account. | 4 | Phone | 2026-12-16 | Success | 3 |
+| A1 | Visitor | Create yourself a user account. | 4 | Phone | 2026-12-19 | Success | 3 |
 | A2 | Participant | Find out when the demo compo starts. | 5 | Phone | 2026-12-18 | Success | 3 |
 | A3 | Participant | Give your votes in the demo compo. | 5 | Phone | 2026-12-18 | Success | 1 |
 | A4 | Participant | Get the right to vote with the key on your ticket. | 4 | Phone | 2026-12-18 | Success | 1, in A1 |
-| A5 | Visitor | See who won the demo compo. | 4 | Phone | 2026-12-18 | Success | 1 |
+| A5 | Visitor | See who won the demo compo. | 4 | Phone | 2026-12-19 | Success | 2, and 1 in A38 |
 | A6 | Participant | Send your demo to the demo compo. | 3 | Desktop | 2026-12-18 | Success | 2, and 1 in A29 |
 | A7 | Organiser | Tell everyone in the hall that pizza has arrived. | 3 | Desktop | 2026-12-18 | Success | 2, and 1 in A14 |
 | A8 | Organiser | Show a ten-minute countdown before the next compo. | 3 | Desktop | 2026-12-18 | Success | 1, and 1 in A21 |
 | A9 | Organiser | Show the demo compo's entries in the hall, one after another. | 3 | Desktop | 2026-12-18 | Success | 2 |
-| A10 | Organiser | Let people vote in the demo compo. | 3 | Desktop | 2026-12-18 | Success | 2 |
+| A10 | Organiser | Let people vote in the demo compo. | 3 | Desktop | 2026-12-19 | Success | 3 |
 | A11 | Organiser | Move the demo compo half an hour later. | 3 | Desktop | 2026-12-18 | Success | 1 |
 | A12 | Participant | Put the final version of your demo in place of the one you sent. | 2 | Desktop | 2026-12-18 | Success | 1, and 1 in A6, 1 in A29 |
 | A13 | Organiser | Add a compo for 4k intros. | 2 | Desktop | 2026-12-18 | Success | 2, and 1 in others |
 | A14 | Organiser | Put a demoscene quiz on the schedule. | 2 | Desktop | 2026-12-18 | With trouble | 3, and 1 in A2 |
 | A15 | Organiser | Make vote keys for 100 visitors. | 2 | Desktop | 2026-12-17 | Success | 4, and 2 in A21 |
-| A16 | Organiser | Make the demo compo's results public. | 2 | Desktop | 2026-12-18 | With trouble | 3, and 1 in A18, 1 in A5 |
+| A16 | Organiser | Make the demo compo's results public. | 2 | Desktop | 2026-12-19 | With trouble | 3, and 1 in A10, 1 in A5 |
 | A17 | Organiser | Give the party its dates. | 1 | Desktop | 2026-12-17 | Success | 3 |
 | A18 | Organiser | Let a fellow organiser run the party with you. | 1 | Desktop | 2026-12-18 | Success | 3 |
-| A19 | Participant | Get a new email to confirm your address. | 2 | Phone | 2026-12-18 | Success | 1 |
-| A20 | Participant | You've forgotten your password: get back into your account. | 2 | Phone | 2026-12-18 | Success | 1, and 1 in A29 |
+| A19 | Participant | Get a new email to confirm your address. | 2 | Phone | 2026-12-19 | Success | 2, and 1 in A41 |
+| A20 | Participant | You've forgotten your password: get back into your account. | 2 | Phone | 2026-12-19 | Success | 2 |
 | A21 | Organiser | No printed vote keys this year: let everyone who confirms their email address vote. | 1 | Desktop | 2026-12-17 | Success | 7 |
 | A22 | Organiser | Let only those who bought a ticket in advance vote, once they've confirmed their address. | 1 | Desktop | 2026-12-17 | Success | 4, in A21 |
 | A23 | Organiser | Let everyone who confirms their email address vote, on a site that sends no email. | 1 | Desktop | 2026-12-17 | With trouble | 2, and 3 in A21 |
-| A24 | Participant | Find out what you need to do to get the right to vote. | 3 | Phone | 2026-12-18 | Success | 1 |
+| A24 | Participant | Find out what you need to do to get the right to vote. | 3 | Phone | 2026-12-19 | Success | 1 |
 | A25 | Organiser | Juho lost his ticket: let him vote anyway. | 2 | Desktop | 2026-12-18 | Success | 2 |
 | A26 | Visitor | Find the Wi-Fi password. | 4 | Phone | 2026-12-18 | Success |  |
 | A27 | Participant | Find out by when you must send your photo. | 4 | Phone | 2026-12-18 | With trouble | 1, in A2 |
 | A28 | Participant | Find out what your tracked music song may be like. | 3 | Phone | 2026-12-18 | Success | 1 |
 | A29 | Participant | Make sure your demo reached the organisers. | 3 | Phone | 2026-12-19 | With trouble | 2 |
-| A30 | Participant | Add a greeting to your song for the big screen. | 2 | Phone | 2026-12-18 | Success | 1, and 1 in A29 |
+| A30 | Participant | Add a greeting to your song for the big screen. | 2 | Phone | 2026-12-19 | Success | 1, and 1 in A44 |
 | A31 | Participant | Give your demo a screenshot as its preview. | 2 | Desktop | 2026-12-18 | Success | 2 in others |
 | A32 | Participant | Take your photo out of the photo compo. | 1 | Phone | 2026-12-19 | Success | 1, and 1 in A29 |
 | A33 | Participant | Look at a photo at full size before you vote. | 3 | Phone | 2026-12-18 | Success | 1, and 1 in A3, 1 in A38 |
 | A34 | Participant | Change a vote you gave. | 2 | Phone | 2026-12-18 | Success | 2, in A3 and A6 |
 | A35 | Participant | Vote during the live show of a compo. | 4 | Phone | 2026-12-18 | Success | 2 |
 | A36 | Participant | Find out until when you can vote. | 3 | Phone | 2026-12-18 | With trouble | 1, and 2 in A2 |
-| A37 | Participant | Find out which place your song got. | 4 | Phone | 2026-12-18 | Success | 1, and 1 in A5 |
+| A37 | Participant | Find out which place your song got. | 4 | Phone | 2026-12-19 | Success | 1, and 2 in A5 |
 | A38 | Visitor | Download the photo that won. | 2 | Desktop | 2026-12-18 | Success | 2, and 1 in A5 |
 | A39 | Participant | Put the party's schedule in your phone's calendar. | 2 | Phone | 2026-12-18 | With trouble | 1 |
 | A40 | Participant | Make the site darker for the dark hall. | 2 | Phone | 2026-12-18 | Success | 1, and 1 in A18 |
 | A41 | Participant | Change the email address of your account. | 1 | Phone | 2026-12-18 | Success | 1 |
 | A42 | Visitor | Find out whom to call if something bad happens. | 1 | Phone | 2026-12-18 | Success | 1 |
 | A43 | Participant | Sign out of the info desk's computer. | 2 | Desktop | 2026-12-18 | Success | 2 |
-| A44 | Organiser | Put the demo compo's entries in the order they'll be shown. | 3 | Desktop | | Untested | |
-| A45 | Organiser | Keep a photo out of the photo compo. | 2 | Desktop | | Untested | |
-| A46 | Organiser | Let an entrant fix their song after the deadline. | 2 | Desktop | | Untested | |
-| A47 | Organiser | Get the demo compo's entries onto the compo machine. | 3 | Desktop | | Untested | |
-| A48 | Organiser | Put the jury's ranking of the fast music compo on the site. | 2 | Desktop | | Untested | |
-| A49 | Organiser | See who leads the tracked music compo. | 3 | Desktop | | Untested | |
-| A50 | Organiser | Show the pixel graphics results at the prizegiving. | 3 | Desktop | | Untested | |
-| A51 | Organiser | Get the entries and the results ready for scene.org. | 1 | Desktop | | Untested | |
-| A52 | Organiser | Add a rule to the photo compo. | 2 | Desktop | | Untested | |
-| A53 | Organiser | Take a cancelled seminar off the schedule. | 2 | Desktop | | Untested | |
-| A54 | Organiser | Make a compo stop taking entries by itself. | 1 | Desktop | | Untested | |
-| A55 | Organiser | Get the big screen going through the slides again. | 3 | Desktop | | Untested | |
-| A56 | Organiser | Add a slide about the last bus. | 3 | Desktop | | Untested | |
-| A57 | Organiser | Correct the Wi-Fi password on the big screen. | 2 | Desktop | | Untested | |
-| A58 | Organiser | Show a QR code of the photo gallery on the big screen. | 1 | Desktop | | Untested | |
-| A59 | Organiser | Put a new sponsor's logo on the big screen. | 2 | Desktop | | Untested | |
-| A60 | Organiser | Show fewer sponsor logos each round. | 1 | Desktop | | Untested | |
-| A61 | Organiser | Put the big screen on the hall's projector. | 2 | Desktop | | Untested | |
-| A62 | Organiser | Make a set of slides for the prizegiving. | 1 | Desktop | | Untested | |
-| A63 | Organiser | Delete the poster's draft from the site's files. | 1 | Desktop | | Untested | |
-| A64 | Organiser | Send a participant a new email to confirm their address. | 2 | Desktop | | Untested | |
-| A65 | Organiser | Save this year's setup for next year's party. | 1 | Desktop | | Untested | |
-| A66 | Organiser | Set up next year's party from this year's. | 1 | Desktop | | Untested | |
+| A44 | Organiser | Put the demo compo's entries in the order they'll be shown. | 3 | Desktop | 2026-12-19 | Success | 2, and 1 in A16 |
+| A45 | Organiser | Keep a photo out of the photo compo. | 2 | Desktop | 2026-12-19 | Success | 3, and 1 in A13 |
+| A46 | Organiser | Let an entrant fix their song after the deadline. | 2 | Desktop | 2026-12-19 | Success | 1, and 2 in A45, 1 in A13 |
+| A47 | Organiser | Get the demo compo's entries onto the compo machine. | 3 | Desktop | 2026-12-19 | Success | 1 |
+| A48 | Organiser | Put the jury's ranking of the fast music compo on the site. | 2 | Desktop | 2026-12-19 | With trouble | 2, and 1 in A13 |
+| A49 | Organiser | See who leads the tracked music compo. | 3 | Desktop | 2026-12-19 | Success | 1 |
+| A50 | Organiser | Show the pixel graphics results at the prizegiving. | 3 | Desktop | 2026-12-19 | Success | 1, and 1 in A9 |
+| A51 | Organiser | Get the entries and the results ready for scene.org. | 1 | Desktop | 2026-12-19 | Success | 2, and 1 in A16, 1 in A47 |
+| A52 | Organiser | Add a rule to the photo compo. | 2 | Desktop | 2026-12-19 | Success | 1, and 1 in A14, 1 in A44, 1 in A57 |
+| A53 | Organiser | Take a cancelled seminar off the schedule. | 2 | Desktop | 2026-12-19 | Success | 1 |
+| A54 | Organiser | Make a compo stop taking entries by itself. | 1 | Desktop | 2026-12-19 | With trouble | 2, and 2 in A14 |
+| A55 | Organiser | Get the big screen going through the slides again. | 3 | Desktop | 2026-12-19 | Success | 2 |
+| A56 | Organiser | Add a slide about the last bus. | 3 | Desktop | 2026-12-19 | Success | 1, and 2 in A55 |
+| A57 | Organiser | Correct the Wi-Fi password on the big screen. | 2 | Desktop | 2026-12-19 | Success | 1, and 3 in A55, A56 |
+| A58 | Organiser | Show a QR code of the photo gallery on the big screen. | 1 | Desktop | 2026-12-19 | Success | 2 in A55, 1 in A56 |
+| A59 | Organiser | Put a new sponsor's logo on the big screen. | 2 | Desktop | 2026-12-19 | Success | 3, and 2 in A55, 1 in A56 |
+| A60 | Organiser | Show fewer sponsor logos each round. | 1 | Desktop | 2026-12-19 | Success | 1 in A18, 2 in A55, 1 in A59 |
+| A61 | Organiser | Put the big screen on the hall's projector. | 2 | Desktop | 2026-12-19 | Not counted | 1 |
+| A62 | Organiser | Make a set of slides for the prizegiving. | 1 | Desktop | 2026-12-19 | Success | 3, and 1 in A56, 1 in A57 |
+| A63 | Organiser | Delete the poster's draft from the site's files. | 1 | Desktop | 2026-12-19 | With trouble | 2 |
+| A64 | Organiser | Send a participant a new email to confirm their address. | 2 | Desktop | 2026-12-19 | Success | 1, and 1 in A21 |
+| A65 | Organiser | Save this year's setup for next year's party. | 1 | Desktop | 2026-12-19 | Success | 1 |
+| A66 | Organiser | Set up next year's party from this year's. | 1 | Desktop | 2026-12-19 | With trouble | 5 |
 | A67 | Organiser | Find out why a video entry has no preview. | 1 | Desktop | | Untested | |
 | A68 | Organiser | Find out what went wrong for a participant. | 1 | Desktop | | Untested | |
 | A69 | Organiser | Bring the venue's copy of the site up to date. | 1 | Desktop | | Untested | |
@@ -159,7 +159,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 4. Every attendee does it once a party, often on arrival.
 - **Done when:** a user named "Sanna" exists, and the browser is signed in as her.
 - **Touches:** `/register`, `/login`, `/profile`, `auth/RegistrationPage.kt`, `auth/AuthRouting.kt`, `auth/UserRepository.kt`, `templates/DsPage.kt`
-- **Status:** retest: the email address is checked with the browser's own rule, and a refusal points at the mistake (2026-12-18, `ux-I63`). From 2026-12-18 it starts at the stage `open`, a party with people and compos. Its runs until then started at an empty party, which a visitor sees almost the same.
+- **Status:** tested. From 2026-12-18 it starts at the stage `open`, a party with people and compos. Its runs until then started at an empty party, which a visitor sees almost the same.
 
 **Runs**
 
@@ -169,6 +169,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - 2026-12-16 on `ux-I1-I2-I6` at `91b852a` with changes (the second try), with the mock email: success, 7 commands, no wrong turns. A retest watching I1 and I7. [Report](runs/2026-12-16-A1-3.md)
 - 2026-12-16 on `ux-I4` at `7417e38` with changes, with the mock email: success, 7 commands, no wrong turns. A retest watching I4. [Report](runs/2026-12-16-A1-4.md)
 - 2026-12-16 on `ux-I8` at `5315f68` with changes, with the mock email: success, 7 commands, no wrong turns. A retest watching I8. [Report](runs/2026-12-16-A1-5.md)
+- 2026-12-19 on `ux-I38` at `7e7f76d`, signed out, from the stage `open`, with the mock email: success, 7 commands, no wrong turns. A retest watching I63: no refusal, and the message after signing up answered the tester's one doubt. I9 came up again as a wish. [Report](runs/2026-12-19-A1.md)
 
 **Insights**
 
@@ -198,7 +199,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Change:* help text at the field: "At least 8 characters."
   - *Belongs to:* app copy. Rule: P10.1 (rules are stated before submission).
   - *Attempts:* 2026-12-16 on `ux-I4`: "At least 8 characters." under every field where a password is chosen (sign-up, a new password after a reset; on the profile and the admin's user page with "Leave empty to keep your/the current password."), from one constant shared with the rule. Sign-up now refuses an empty password, which had made an account that could never sign in again (owner's choice, from also checking the length as the field is left, and the hint on the sign-up page only). Retested on 2026-12-16 ([run](runs/2026-12-16-A1-4.md)): the tester read the rule before typing and went through without a pause. The owner called it resolved.
-- **I5. "Register" means both creating an account and using a vote key.** Severity 1, open, seen in 1 of 6 runs of A1, and in both of A4's runs of 2026-12-18.
+- **I5. "Register" means both creating an account and using a vote key.** Severity 1, open, seen in 1 of 7 runs of A1, and in both of A4's runs of 2026-12-18.
   - *What happened:* on the profile, "Register a vote key" made the tester wonder whether it was the same kind of thing as creating an account. In A4, on the page "Register vote key" with its button of the same name: "clear enough on the page itself, though 'enter' or 'use' would feel more natural to me than 'register'."
   - *Also in A4's retest:* "'register' sounds a bit official, as if I were signing up for something" (step 1).
   - *Why:* one word for two different acts.
@@ -211,7 +212,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Belongs to:* app flow. Rule: P11.8.
   - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, with I1 and I2: see I1. The design system's section now keeps a note a group gap from what follows it. Retested on 2026-12-16: the instruction no longer lives only in the status line, but the tester again found the message at the foot of the screen easy to miss, which is I8. The owner said it needs more work.
   - *Attempts:* 2026-12-16 on `ux-I1-I2-I6`, the second try (see I1): the owner called the group resolved.
-- **I7. The message after signing up doesn't say whether the account needs the link first.** Severity 1, open again: called fixed on 2026-12-16 ([run](runs/2026-12-16-A1-3.md)), then seen in a later run, and kept open by the owner. Seen in 2 of 6 runs.
+- **I7. The message after signing up doesn't say whether the account needs the link first.** Severity 1, open again: called fixed on 2026-12-16 ([run](runs/2026-12-16-A1-3.md)), then seen in a later run, and kept open by the owner. Seen in 2 of 7 runs. In the run of 2026-12-19 ([run](runs/2026-12-19-A1.md)) the doubt came up and the message answered it: "The message answered that straight away ('Your account is ready to use')".
   - *What happened:* the tester was sure the account was made, but wondered "whether I must click the email link before I can enter a compo. The message only said a link was sent" (2026-12-16, second run, step 7). After the change, the fifth run of 2026-12-16 said: "the welcome message mentions a confirmation link but not whether I must click it before I can enter a compo. A short note on that would settle my mind before the party." It cost nothing.
   - *Why:* the message says a link went to the address, and nothing says the account works without it. Confirming changes nothing for the person unless the party gives voting rights by an email list, and then the message says so.
   - *Change:* "Welcome, Sanna. Your account is ready to use. We sent a link to sanna@example.com to confirm the address is yours."
@@ -223,8 +224,9 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Change:* none in the app. If it comes back where it costs something, the design system could weigh a message that arrives with a new page showing under the header on a compact window.
   - *Belongs to:* design system: the Status region, on a compact window. Rule: P11.8 decides that it stays, not where.
   - *Attempts:* 2026-12-16 on `ux-I8`: a message that arrives with a new page, after a redirect, is a note at the very top of that page, before its heading, and no longer goes to the status line, which keeps what happens on the page the user is on. The design system's Note and Status region say so (owner's choice, from landing on the profile after signing up, and the status line under the header on a phone). Retested on 2026-12-16 ([run](runs/2026-12-16-A1-5.md)): the welcome was the first thing under the header, and the tester said "the result was clearly confirmed" and nothing about where the message was. The owner called it resolved.
-- **I9. On a phone, a password can't be shown while it's typed.** Severity 1, open, seen in 2 of 6 runs.
+- **I9. On a phone, a password can't be shown while it's typed.** Severity 1, open, seen in 3 of 7 runs.
   - *What happened:* "on a phone I couldn't see the password I typed, and there was no 'show password' option. I could only check that both fields had the same number of dots" (2026-12-16, fourth run, steps 4 and 5). It typed it correctly, so the run cost nothing. The fifth run of 2026-12-16 said the same: "I couldn't tell whether my two passwords matched until I submitted".
+  - *Again in A1, 2026-12-19 ([run](runs/2026-12-19-A1.md)):* "I couldn't see whether the password fields matched until I submitted. That was fine because I typed carefully, but on a phone a show-password toggle would make mistakes less likely."
   - *Why:* the password fields are plain `type=password` inputs. Safari on iOS and Chrome on Android give a web page's password field no way to show it, and the design system has no rule for password fields.
   - *Change:* a "Show password" control on the field. With it, "Password again" could go, since a person who sees the password needs no second field to catch a typo. Android's own password fields carry such a toggle, so on a phone it's the platform's way.
   - *Belongs to:* design system: the Field, for a password. No rule yet.
@@ -332,21 +334,30 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 4. Most attendees, and people who weren't there, after the party.
 - **Done when:** the tester names the winner and their points as the results show them: at the stage `ended`, "Saunatonttu Returns: The Steam Strikes Back" by Mökki Collective, with 92 points.
 - **Touches:** `/results`, `/results.txt`, `compos/`
-- **Status:** retest: on a phone the entries list, an entry's file versions and the results stack, each row's other cells going under its name after their column's header (2026-12-19, `ux-I38`). From 2026-12-18 it starts at the stage `ended`, where every compo's results are published.
+- **Status:** tested. From 2026-12-18 it starts at the stage `ended`, where every compo's results are published.
 
 **Runs**
 
 - 2026-12-18 on `main` at `cdcf7cd`, signed out, from the stage `ended`, with the mock email: success, 7 commands, no wrong turns. [Report](runs/2026-12-18-A5.md)
+- 2026-12-19 on `ux-I38` at `7e7f76d`, signed out, from the stage `ended`, with the mock email: success, 11 commands, no wrong turns, where the run before the tables stacked took 7. Each result is now a tall stacked row, so reaching the PC demo took five scrolls (I116), and the page still has no list of its compos (I33). [Report](runs/2026-12-19-A5.md)
 
 **Insights**
 
-- **I33. The results page has no list of its compos.** Severity 1, open, seen in 1 of 1 runs of A5 and in A37, A38 and A16.
+- **I33. The results page has no list of its compos.** Severity 2 (raised on 2026-12-19: it cost scrolls in every run that met it, more since the phone rows stack), open, seen in 2 of 2 runs of A5 and in A37, A38 and A16.
   - *What happened:* "the Results page has no list of its compos and no way to jump to one. The demo compo is the fourth of seven, so on a phone I scrolled past three full tables before I reached it" (steps 3 to 5). Then "I couldn't tell how many compos the page held without scrolling all the way down", so it scrolled to the end to be sure there was no other demo compo (steps 6 and 7).
   - *Also in A38 and A16:* the photo compo, fifth, took three scrolls (A38, steps 3 to 5). An organiser checking the PC demo's results scrolled past three tables (A16, steps 10 to 12).
+  - *Again in A5, 2026-12-19, a retest:* "nothing at the top tells me which compos are on the page or lets me jump to one. On a phone I had to scroll past two whole compos and an intro compo (5 scrolls) to reach the demo compo" (steps 2 to 7). And: "I couldn't tell whether 'PC demo' was the only demo compo without scrolling to the very end of the page."
+  - *Again in A37, 2026-12-19:* "Nothing at the top lets me jump to 'Tracked music', so I scrolled through the whole Pixel graphics compo first. With more compos before mine, this would take a lot of scrolling."
   - *Why:* `/results` is every compo's table, one after another, in the compos' order. On a phone a table of seven entries is more than a screen. It is the same pattern as the voting page (I27).
   - *Also in A37:* "Compo shortcuts at the top of the Results page to jump straight to 'Tracked music' on a phone." Tracked music is the second table, so it cost one scroll.
   - *Change:* under the heading, the compos as links to their tables, each with its winner: "PC demo: Saunatonttu Returns: The Steam Strikes Back".
   - *Belongs to:* app flow.
+- **I116. On a phone, each result is a tall row, so the results page is very long.** Severity 2, open, seen in 1 of 2 runs, the first since the phone tables stack, and in A37.
+  - *What happened:* "each entry row is tall because of its thumbnail, the description and a 'Download:' line, so only about 3 entries fit per screen. That makes the page very long when all I want is the winners" (steps 3 to 8). The run before the tables stacked reached the PC demo in 7 commands; this one took 11, nine of them scrolls.
+  - *Also in A37, 2026-12-19:* "the Results page is one long list of every compo, and the picture under each pixel graphics entry makes it very long on a phone. Nothing at the top lets me jump to 'Tracked music', so I scrolled through the whole Pixel graphics compo first" (steps 3 and 4). The run before the tables stacked took 3 commands; this one took 4.
+  - *Why:* since I38's fix the results table stacks on a phone: the place, name and points stay on the first line, and the thumbnail and the downloads each go under the name, labelled. A row with a thumbnail is about 300 pixels tall.
+  - *Change:* on a phone, the thumbnail small beside the name or left out, and the downloads on the name's line as an icon, so a result is two lines. Together with I33's list of compos.
+  - *Belongs to:* app, in which cells the results table keeps when it stacks. If every stacked table with pictures meets it, design system: Data table's stacking variant (`components/README.md`), which could keep a thumbnail beside the name.
 
 ### A6. Send your demo to the demo compo
 
@@ -439,8 +450,9 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 
 **Insights**
 
-- **I78. The run's Next and its "On screen" preview are a screen apart.** Severity 1, open, seen in 1 of 1 runs.
+- **I78. The run's Next and its "On screen" preview are a screen apart.** Severity 1, open, seen in 1 of 1 runs, and in A50.
   - *What happened:* "the controls (Previous/Next) are at the top and the 'On screen' preview is below the step list, out of view. To check what the hall sees I had to scroll down, and then scroll back up to press Next. While running a compo live I would want the buttons and the preview in view together" (steps 5, 9 and 17).
+  - *Also in A50,* on the results' run: "the Previous/Next buttons are at the top and the big-screen preview is under the steps table, below the fold. Seeing what the hall sees means scrolling down after every Next, then back up to press the next one" (steps 5, 6 and 11).
   - *Why:* the run's page is Previous and Next, the list of its ten steps, then the preview, one under another.
   - *Change:* the preview beside the step list on a wide screen, as the slide sets have it (`split`), with Previous and Next above both.
   - *Belongs to:* app flow.
@@ -457,24 +469,36 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. A few organisers, after every compo.
 - **Done when:** voting is open in the demo compo.
 - **Touches:** `/admin/compos/{id}`, `/admin/compos/{id}/setVoting/{state}`, `compos/admin/`
-- **Status:** retest: the compo list's "Shown" tick box is "Seen by: Everyone / Only organisers", and so is the state on a compo's page (2026-12-18, `ux-I46`). From 2026-12-18 it starts at the stage `deadline`. The PC demo compo's event at 22:00 on the second day opens voting by itself: test before then.
+- **Status:** tested. From 2026-12-18 it starts at the stage `deadline`. The PC demo compo's event at 22:00 on the second day opens voting by itself: test before then.
 
 **Runs**
 
 - 2026-12-18 on `ux-I30` at `8310162`, from the stage `deadline` after 22:00, with the mock email: success, 7 commands, no wrong turns. It chose "Voting" in the compo list's Phase, then checked it on the public Compos page, since its own Voting page asked for a vote key (I75). [Report](runs/2026-12-18-A10.md)
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `deadline`, with the mock email: success, 7 commands, no wrong turns, the same path as the run before. It chose "Voting" in the compo list's Phase, which said only "PC demo saved." (I117), and checked it on the public Compos page, since Voting asked it for a vote key (I75). [Report](runs/2026-12-19-A10.md)
 
 **Insights**
 
-- **I74. "Not open" is a compo's phase both before its entries and after them.** Severity 1, open, seen in 1 of 1 runs.
+- **I74. "Not open" is a compo's phase both before its entries and after them.** Severity 1, open, seen in 1 of 1 runs, and in A45, A46, A48, A10.
   - *What happened:* "PC demo had been shown already, yet its phase said 'Not open', the same as every other compo. I couldn't tell what 'not open' referred to: submissions, voting, or both" (step 2).
+  - *Also in A45:* "'Phase' with 'Not open' on every compo, on the party's second day: confusing, but I left it alone."
+  - *Also in A46:* "Every compo's phase was 'Not open'. At first I thought I would have to reopen the whole compo, and I worried that would let everyone send new versions" (steps 2 and 3).
+  - *Also in A48:* "Fast music showed 'Not open' with a blank entry count even though the compo had been shown. For a moment I wondered whether something was broken" (step 2). A compo whose results are entered by hand has only the phases "Not open" and "Results out".
+  - *Again in A10, 2026-12-19:* "Every compo, all eight, was 'Not open' on Friday evening of day 2, and most already had entries. I wasn't sure whether 'Not open' meant 'not started yet' or 'closed after the deadline'" (step 2).
   - *Why:* the phases are "Not open", "Taking entries", "Voting" and "Results out". A compo whose entries are in goes back to the first.
   - *Change:* "Not open" before entries, "Entries in" after them, or one "Closed" with a hint: "No entries or votes are taken."
   - *Belongs to:* app copy.
-- **I75. An organiser who can't vote can't see what voters see: Voting asks for a vote key.** Severity 1, open, seen in 1 of 1 runs.
+- **I75. An organiser who can't vote can't see what voters see: Voting asks for a vote key.** Severity 1, open, seen in 1 of 1 runs, and in A10.
   - *What happened:* "As an organiser I couldn't see the voting page the way a voter does. 'Voting' only asked me for a vote key. I had to go to the Compos page to find any sign that voting was open" (step 5).
+  - *Again in A10, 2026-12-19:* "As an organiser, clicking Voting sent me to 'Register vote key' and told me to 'ask the organizers', which is me. Nothing there showed which compos are open for voting" (step 5).
   - *Why:* the Voting page shows the compos only to a person with voting rights. Everyone else gets the page that says how to get them.
   - *Change:* for an organiser, that page also lists the compos open for voting now, or the compos list's phase links to what voters see.
   - *Belongs to:* app flow.
+- **I117. Choosing a compo's phase says only "PC demo saved."** Severity 1, open, seen in 1 of 2 runs, and in A16.
+  - *What happened:* "The change took effect as soon as I picked it. That's convenient, but opening voting to the whole party is a big step, and nothing asked 'are you sure?' or said what had changed for visitors. 'PC demo saved.' is generic. It didn't say 'Voting is open for PC demo'" (step 4).
+  - *Also in A16:* "A message after the phase change that says what happened ('PC demo's results are now public') rather than just 'PC demo saved.'"
+  - *Why:* the Phase dropdown saves itself, and the status line names only the compo.
+  - *Change:* the status line says what the phase now means for the party: "Voting is open in PC demo.", "PC demo takes entries.", "PC demo's results are out." The way I28's fix names a vote.
+  - *Belongs to:* app copy.
 
 ### A11. Move the demo compo half an hour later
 
@@ -571,16 +595,19 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Why:* `/admin/schedule` is a table for each day, then "New event". `/admin/compos` is the compos' table, then "Rules for every compo", then "New compo". Neither page has anything at its top that leads to its form.
   - *Change:* an "Add event" (and "Add compo") button by the page's heading that goes to the form.
   - *Belongs to:* app flow.
-- **I44. A new event comes filled with the party's last day and time, and its end keeps that day when the start changes.** Severity 2, open, seen in 1 of 1 runs.
+- **I44. A new event comes filled with the party's last day and time, and its end keeps that day when the start changes.** Severity 2, open, seen in 1 of 1 runs, and in A54.
   - *What happened:* "The new event's day and time came filled in as Sunday 27.12.2026 at 14.00, the last event of the party. That's an easy trap: if I hadn't looked closely, the quiz would have gone on Sunday afternoon" (steps 4 and 6). "Changing the start day to Friday left the 'Ends' day on Sunday. … I paused, because it read as if the event ran from Friday to Sunday" (steps 6 to 8).
+  - *Also in A54:* "The new event's day defaulted to Monday (the last day), and its 'Ends' day stayed on Monday after I picked Sunday for the start. I wasn't sure an empty end time with a Monday end day was harmless" (steps 12 and 13).
   - *Why:* "New event" starts at the schedule's last event, and its Ends day is a field of its own that starts on that day too. An organiser who fills in only the name and the time adds the event to the party's last afternoon.
   - *Change:* the Ends day follows the Starts day until it is changed. The start day is empty, or the party's first day, so it has to be chosen.
   - *Belongs to:* app flow.
-- **I45. Adding an event or a compo, or saving a compo's settings, says nothing.** Severity 2, open, seen in 2 of 2 runs (A14, A13), and in A31 and A7.
+- **I45. Adding an event or a compo, or saving a compo's settings, says nothing.** Severity 2, open, seen in 2 of 2 runs (A14, A13), and in A31, A7, A52, A54.
   - *What happened:* "After 'Add event' the page jumped back to the top with no message. I had to find the new row in Friday's table myself to know it was saved" (A14, step 8). "After 'Add compo' I got no confirmation message. I had to spot the new row in the table myself" (A13, step 6). "After 'Save settings' the page jumped back to the top with no 'saved' message. I had to trust that the ticks were still there" (A13, step 12).
   - *Also in A31 and A7:* after "Set preview" "the page jumped back to the top, far from the Preview section, and said nothing" (A31, step 6), and the tester sent the file again. After "Show now", "I only knew it worked because I noticed the preview had changed" (A7, step 5).
   - *Again in A31, 2026-12-18 ([run](runs/2026-12-18-A31-2.md)), in part:* "Set preview" now says "Preview saved." (I52's attempt), but "the page jumped back to the top. 'Preview saved.' told me it worked, but I had to scroll down again to see the new picture" (step 8).
   - *Again in A13, 2026-12-18 ([run](runs/2026-12-18-A13-2.md)):* "After 'Add compo' no message appeared. Only the new row at the top of the table told me it worked" (step 4).
+  - *Also in A52:* "after 'Save settings' there was no 'Saved' message. The page just jumped to the top. I had to go to the public Compos page to be sure the change was kept" (steps 8 to 11).
+  - *Also in A54:* "After 'Add event' the page jumped to the top with no confirmation. I had to scroll to find out whether it was added" (steps 14 and 15). It then had to find the event again for its triggers: "I'd have liked to pick the trigger while making the event, or be taken to the new event's page."
   - *Why:* these forms post and redirect to their page without a message, while the forms that save themselves on the same pages say "… saved." in the status line. The design system's note for an action that led to a page is there to say it.
   - *Change:* "Demoscene quiz added to Friday 25.12.2026 at 19:00.", "4k intro added.", "4k intro saved." as the note at the top of the page they lead to.
   - *Belongs to:* app copy.
@@ -629,26 +656,32 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. A few organisers, once a compo, at the end of the party.
 - **Done when:** the demo compo's results are on the public results page.
 - **Touches:** `/admin/compos/{id}`, `/admin/compos/{id}/publishResults`, `/results`, `compos/admin/`
-- **Status:** retest: the compo list's "Shown" tick box is "Seen by: Everyone / Only organisers", and so is the state on a compo's page (2026-12-18, `ux-I46`). From 2026-12-18 it starts at the stage `voting`: the PC demo has votes, and its voting is still open on the site.
+- **Status:** tested. From 2026-12-18 it starts at the stage `voting`: the PC demo has votes, and its voting is still open on the site.
 
 **Runs**
 
 - 2026-12-18 on `ux-I30` at `ee046de`, from the stage `voting`, with the mock email: success with trouble, 12 commands, 1 wrong turn: into the compo's entries, where nothing is about results. The phase is the last thing on the compo's settings (I67), and the results page calls it by another name (I66). [Report](runs/2026-12-18-A16.md)
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `voting`, with the mock email: success with trouble, 12 commands, 1 wrong turn: into the compo's own page, as in the run before. The phase saved with "PC demo saved." (I117), and the Results page's own "Publish results" made the tester doubt it (I66). [Report](runs/2026-12-19-A16.md)
 
 **Insights**
 
-- **I66. "Results out" and "Publish results" are one switch with two names.** Severity 2, open, seen in 1 of 1 runs.
+- **I66. "Results out" and "Publish results" are one switch with two names.** Severity 2, open, seen in 2 of 2 runs.
   - *What happened:* "the Results page has its own 'Publish results' button for each compo, plus the 'Only admins see these results until they're published' note. I didn't know 'Results out' and 'Publish results' were the same thing until I found PC demo with 'Hide results'" (step 9).
+  - *Again in A16, 2026-12-19:* "The Results page has its own 'Publish results' button for each compo. This made me unsure whether changing the phase had published anything, or whether I still had to press a button there ... There are two places that do the same thing ... and neither page mentions the other" (step 10).
   - *Why:* the compo's phase calls it "Results out". The results page, for organisers, says "Publish results", "Hide results" and "until they're published".
   - *Change:* one name for it in both places. After the phase changes, the status line says "PC demo's results are public."
   - *Belongs to:* app copy.
-- **I67. A compo's phase is the last thing on its Settings tab.** Severity 2, open, seen in 1 of 1 runs.
+- **I67. A compo's phase is the last thing on its Settings tab.** Severity 2, open, seen in 2 of 2 runs.
   - *What happened:* "the phase control is at the very bottom of a long Settings tab, under dozens of file-format checkboxes and below the 'Save settings' button. Nothing at the top of the page hints that it's there" (steps 5 to 7).
+  - *Again in A16, 2026-12-19:* "I opened the compo's own page expecting a 'publish results' control there, but it has only Settings and Entries. That cost two commands" (steps 4 and 5). The phase was below the settings' first screen.
   - *Why:* the compo's page puts its state after the settings form.
   - *Change:* the phase first on the compo's page, above its settings, as the thing organisers change during the party.
   - *Belongs to:* app flow.
-- **I68. "Place" in a compo's entries is the running order, and reads as a ranking.** Severity 1, open, seen in 1 of 1 runs.
+- **I68. "Place" in a compo's entries is the running order, and reads as a ranking.** Severity 1, open, seen in 2 of 2 runs, and in A44, A51.
   - *What happened:* "'Place' (Entries tab of the compo): looked like a ranking, but it seems to be the running order" (step 4).
+  - *Also in A44:* "the column header 'Place' made me stop for a second. At a party, 'place' also means a result ... Here it means the order the entries are shown in" (step 3). It suggested "Running order".
+  - *Also in A51,* after the party: "'Place', the column header on the Pixel graphics entries page: after the party I read it as the result place. But 'Lighthouse Keeper's Last Night Shift' is Place 1 there and 3rd in the results" (step 13).
+  - *Again in A16, 2026-12-19:* "'Place' on the compo's Entries tab: it looked like the running order, not the results. Next to a results task this was a bit confusing" (step 4).
   - *Why:* the column of the running order is "Place", the word the results use for the ranking.
   - *Change:* "Order" or "Running order".
   - *Belongs to:* app copy.
@@ -699,10 +732,11 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 
 **Insights**
 
-- **I56. A section that saves itself sits under another form's Save, and nothing says which saves how.** Severity 1, open, seen in 1 of 1 runs, and in A40 and A16.
+- **I56. A section that saves itself sits under another form's Save, and nothing says which saves how.** Severity 1, open, seen in 1 of 1 runs, and in A40 and A16, and in A60.
   - *What happened:* "I wasn't sure whether ticking 'Admin' was enough or whether I also had to press 'Save'. The only Save button is in the Account section above the Rights heading" (step 3). "Changes saved." answered it.
   - *Also in A40:* "The account form's 'Save' button sat just above. For a moment I wasn't sure whether the theme also needed Save" (step 5).
   - *Also in A16:* "the State section has no save button of its own, and 'Save settings' sits just above it. I wasn't sure whether choosing a radio button would save or whether I had to press 'Save settings'" (step 8).
+  - *Also in A60,* on a slide set's "Images per round": "the field has no Save button and no hint that it saves itself. After typing 1, I couldn't tell whether anything had happened. I pressed Enter out of habit, and only then did a confirmation appear. Someone who typed 1 and clicked away might not know whether it saved" (steps 3 and 4).
   - *Why:* a user's page, the profile and a compo's settings each have a form with a Save button and, under it, a section that saves itself. The two kinds look alike until something changes.
   - *Change:* a section that saves itself says so where it starts, such as "Changes here are saved as you make them", or stands apart from the form whose Save it isn't.
   - *Belongs to:* design system: Autosave (`components/README.md`), which keeps a Save button out of a form that saves itself, and says nothing of one placed under a form that has one. Rule: P2.9 (the save state visible).
@@ -724,11 +758,12 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some attendees, once, when the first mail went astray.
 - **Done when:** a mail to confirm the address went to kim@kernelpanic.example after the tester started (`/test/mock-emails`).
 - **Touches:** `/profile`, `/profile/send-verification`, `users/ProfilePage.kt`, `users/UserMgmtRouting.kt`, `auth/UserService.kt`
-- **Status:** retest: the Account section's note on an unconfirmed address says "Mail goes to … Open the link we sent there to confirm it’s yours." (2026-12-18, `ux-I63`). Added on 2026-12-16, when the profile gained the way to do it. From 2026-12-18 it starts at the stage `entries`.
+- **Status:** tested. Added on 2026-12-16, when the profile gained the way to do it. From 2026-12-18 it starts at the stage `entries`.
 
 **Runs**
 
 - 2026-12-18 on `ux-I30` at `ee046de`, from the stage `entries`, with the mock email: success, 4 commands, no wrong turns. The user menu, Profile, and "Send the link again" under the note. [Report](runs/2026-12-18-A19.md)
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `entries`, with the mock email: success, 4 commands, no wrong turns, as before. A retest watching I81: the note didn't read as a contradiction, but its first words didn't say the address isn't confirmed (I123). [Report](runs/2026-12-19-A19.md)
 
 **Insights**
 
@@ -736,6 +771,11 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *What happened:* "The note still says 'isn't confirmed yet. Open the link we sent…' right under the new 'We sent a new link' message. For a moment I wondered whether the old link still works or only the new one. It doesn't say" (step 3).
   - *Why:* a new link replaces the old one (`generateVerificationCode` writes a new code over it), so the earlier mail's link no longer works. The profile's note keeps its words, "Open the link we sent to …", and the message above it says only "We sent a new link to …".
   - *Change:* the message: "We sent a new link to kim@kernelpanic.example. Use the newest mail: the earlier links no longer work."
+  - *Belongs to:* app copy.
+- **I123. The note on an unconfirmed address doesn't say outright that it isn't confirmed.** Severity 1, open, seen in 1 of 2 runs, the first since the note changed.
+  - *What happened:* "The note starts 'Mail goes to ...', which reads like a plain statement of where mail is sent. It doesn't say outright that my address isn't confirmed yet. I worked that out from 'Open the link we sent there to confirm it's yours' and the button. It wasn't a real problem" (step 3).
+  - *Why:* since I81's fix the note leads with where mail goes, so that a new address reads as used at once. The word "confirmed" is only in its last clause.
+  - *Change:* "Mail goes to kim@kernelpanic.example. It isn't confirmed yet: open the link we sent there." Keeping I81's order, which the A41 retests read as one answer.
   - *Belongs to:* app copy.
 
 ### A20. You've forgotten your password: get back into your account
@@ -745,18 +785,25 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some attendees, once a party.
 - **Done when:** `Sanna Leinonen` is signed in with a new password, and the old one, `harbour-lights`, no longer works.
 - **Touches:** `/login`, `/reset-password`, `/reset-password/{code}`, `auth/PasswordResetPage.kt`, `auth/AuthRouting.kt`, `auth/UserService.kt`
-- **Status:** retest: the email address is checked with the browser's own rule, and a refusal points at the mistake (2026-12-18, `ux-I63`). Added on 2026-12-16: the app had it all along, and the first survey missed it. Changed on 2026-12-18, before its first run: the address is the party's own Sanna's.
+- **Status:** tested. Added on 2026-12-16: the app had it all along, and the first survey missed it. Changed on 2026-12-18, before its first run: the address is the party's own Sanna's.
 
 **Runs**
 
 - 2026-12-18 on `ux-I30` at `ee046de`, from the stage `entries`, signed out, with the mock email: success, 13 commands, no wrong turns on the site. The tester stopped at the mail after 8 commands, 3 of them waiting for it. The researcher opened the mail's link in its browser and gave it the mail's words, as "Running it for a test" says, and it set a new password in 5 more. [Report](runs/2026-12-18-A20.md)
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `entries`, signed out, with the mock email: success, 11 commands, no wrong turns on the site. The tester stopped at the mail after 6; the researcher opened the mail's link in its browser and went on with the same tester, as in the run before. The new password signed it in at once, but nothing named its user name (I50). [Report](runs/2026-12-19-A20.md)
 
 **Insights**
 
-- **I50. A password reset never says the account's user name, and signing in asks for it.** Severity 2, open, seen in 1 of 1 runs.
+- **I50. A password reset never says the account's user name, and signing in asks for it.** Severity 2, open, seen in 2 of 2 runs.
   - *What happened:* "The log-in form asks for a 'User name', while the reset asks for my email. I wasn't sure whether my user name was my email or something else I picked when I registered" (before the mail). "'Set a new password' doesn't say which account I'm changing it for (no user name or email)" (step 9). "I still don't know my user name for next time. Neither the reset page nor the email told me" (step 12).
+  - *Again in A20, 2026-12-19:* "the 'Set a new password' page doesn't say which account the new password is for, or what my user name is. The login form asks for a 'User name', and I'm still not sure what mine is: maybe 'Sanna Leinonen' as the header shows, or something else. Next time I log in I may have to guess, or reset again" (step 7).
   - *Why:* the reset is asked by email address, the mail begins "Hi!", the page "Set a new password" names no account, and the message after it is "Your password has been changed." Signing in, next time, asks for the user name, which a person who forgot the password may have forgotten too.
   - *Change:* the mail and the page say the user name: "Set a new password for Sanna Leinonen". Or signing in takes the email address as well.
+  - *Belongs to:* app copy.
+- **I124. "Check your email" doesn't repeat the address, or say what to do if no mail comes.** Severity 1, open, seen in 1 of 2 runs.
+  - *What happened:* "'If an account has that address' made me unsure whether my account really has this address. The page doesn't repeat the address I typed, so I couldn't check it for a typo." And: "the page doesn't say how soon the email should arrive, or what to do if it doesn't (look in spam, try again, ask at the info desk)" (step 5).
+  - *Why:* the page says only "If an account has that address, a link to reset its password is on its way. It works once.", so as not to tell whether an address has an account.
+  - *Change:* "If an account has sanna.leinonen@example.fi, a link to reset its password is on its way. No mail in a few minutes? Look in spam, try again, or ask at the info desk." Naming the address typed tells nothing about the account.
   - *Belongs to:* app copy.
 
 ### A21. No printed vote keys this year: let everyone who confirms their email address vote
@@ -787,8 +834,9 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Why:* the list and the box are fields of their own, a group gap below the radio group, the same whatever rule is chosen. Only the last rule uses them, and nothing groups them with it.
   - *Change:* put the list and its box inside the option "Those whose email address is on the list", shown only while it's chosen, as GOV.UK's radios reveal a related question.
   - *Belongs to:* design system: Radio group and Checkbox (`components/README.md`), which has no way for an option to carry fields of its own. Rule: P7.1 (grouping by proximity).
-- **I12. The page says "confirms" and "verified" for the same thing.** Severity 1, open, seen in 5 of 6 runs (A21 and A22 both times, A23 the first time).
+- **I12. The page says "confirms" and "verified" for the same thing.** Severity 1, open, seen in 5 of 6 runs (A21 and A22 both times, A23 the first time), and in A64.
   - *What happened:* "two different words made me wonder whether they are different steps" (step 7). Part of the doubt in I11.
+  - *Also in A64,* on a person's page: "'Send a verification email': Otto said 'the email to confirm their address'. I took 'verification' to mean the same thing, and the result suggests it does, but the label said 'send' and not 'send again', so I wasn't sure at first that it was the same email" (step 5). The page says "not verified yet" and "Send a verification email", and the mail it sends is "Confirm your Harbour Lights 2026 email address".
   - *Why:* the rule says "Everyone who confirms their email address", the box "Only once the email address is verified". The user's own pages say "confirm".
   - *Change:* "Only once the address is confirmed".
   - *Belongs to:* app copy.
@@ -866,16 +914,18 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. Many attendees, once a party, before their first vote.
 - **Done when:** the tester names confirming the email address with the link that was sent.
 - **Touches:** `/vote/register`, `/profile`, `voting/RegisterVoteKeyPage.kt`, `voting/HowToVote.kt`, `users/ProfilePage.kt`, `templates/Navigation.kt`
-- **Status:** retest: the Account section's note on an unconfirmed address says "Mail goes to … Open the link we sent there to confirm it’s yours." (2026-12-18, `ux-I63`). Added on 2026-12-16 at `776a0db`. From 2026-12-18 it starts at the stage `voting`, with the rule and no tickets.
+- **Status:** tested. Added on 2026-12-16 at `776a0db`. From 2026-12-18 it starts at the stage `voting`, with the rule and no tickets.
 
 **Runs**
 
 - 2026-12-18 on `main` at `cdcf7cd`, from the stage `voting` with `--rule confirmed --no-tickets`, with the mock email: success, 4 commands, no wrong turns. It knew the answer at step 2, and went on to find how to get the link again. [Report](runs/2026-12-18-A24.md)
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `voting` with `--rule confirmed --no-tickets`, with the mock email: success, 4 commands, no wrong turns, the same path as before. A retest watching I81: the profile's note read as one answer. The Voting page still has no way to get the link again (I29). [Report](runs/2026-12-19-A24.md)
 
 **Insights**
 
-- **I29. The voting page asks for the confirmation, but the way to have the link sent again is on the profile.** Severity 1, open, seen in 1 of 1 runs.
+- **I29. The voting page asks for the confirmation, but the way to have the link sent again is on the profile.** Severity 1, open, seen in 2 of 2 runs.
   - *What happened:* "The Voting page says what to do, but it offers nothing if I can't find the email (spam, a typo in my address, it never came). I had to guess the resend button might be on Profile. I found it there, but I'd have expected it right under the message on the Voting page" (steps 3 and 4).
+  - *Again in A24, 2026-12-19:* "The Voting page told me what to do but left me stuck if the email never arrived or I had lost it. It had no 'send it again' button and no pointer to Profile. I guessed the resend was in my account. It was, but I had to look for it" (step 2).
   - *Why:* the page says "Confirm your email address with the link we sent to kim@kernelpanic.example." and nothing else. `HowToVote` leads to the profile only when the user has no address (`toProfile`), not when the address is there but unconfirmed, and the profile is where "Send the link again" is.
   - *Change:* under the line, "Send the link again", the same button as on the profile.
   - *Belongs to:* app flow.
@@ -991,16 +1041,18 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some entrants, once an entry.
 - **Done when:** the entry "Sunset at Pier 4" has the message to the audience "Greetings to everyone at the harbour!", and its title, author and file are as they were.
 - **Touches:** `/entries`, `/entries/{id}`, `entries/EditEntryPage.kt`, `entries/EntriesRouting.kt`
-- **Status:** retest: on a phone the entries list, an entry's file versions and the results stack, each row's other cells going under its name after their column's header (2026-12-19, `ux-I38`). Added on 2026-12-18, when the owner asked for every situation a participant meets.
+- **Status:** tested. Added on 2026-12-18, when the owner asked for every situation a participant meets.
 
 **Runs**
 
 - 2026-12-18 on `ux-I30` at `ee046de`, from the stage `entries`, with the mock email: success, 7 commands, no wrong turns. It wasn't sure when the big screen shows the message (I51). [Report](runs/2026-12-18-A30.md)
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `entries`, with the mock email: success, 7 commands, no wrong turns, as before. The stacked entries list read at once. The hint under "Message to the audience" still didn't say it shows while the song plays (I51). [Report](runs/2026-12-19-A30.md)
 
 **Insights**
 
-- **I51. The hint under "Message to the audience" doesn't say when the big screen shows it.** Severity 1, open, seen in 1 of 1 runs.
+- **I51. The hint under "Message to the audience" doesn't say when the big screen shows it.** Severity 1, open, seen in 2 of 2 runs.
   - *What happened:* "The field's hint says the message appears on the big screen, the voting page and the results. I only wanted it on the hall screen while my song plays. The hint doesn't say when it appears on the big screen (only while my song is played, or at other times too)" (step 2).
+  - *Again in A30, 2026-12-19:* "the task was about what the screen says during the show, so I wasn't sure at first whether 'Message to the audience' was the right field. Its hint, 'Shown on the big screen…', settled it. I still scrolled to the end of the form in case there was a field just for the screen" (steps 3 and 4).
   - *Why:* the hint is "Shown on the big screen, on the voting page and in the results."
   - *Change:* "Shown on the big screen while your entry plays, on the voting page and in the results."
   - *Belongs to:* app copy.
@@ -1140,16 +1192,18 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 4. Every entrant, once a compo.
 - **Done when:** the tester names the place the results page gives "Sunset at Pier 4" at the stage `ended`.
 - **Touches:** `/results`, `/entries`, `compos/ResultsPage.kt`
-- **Status:** retest: on a phone the entries list, an entry's file versions and the results stack, each row's other cells going under its name after their column's header (2026-12-19, `ux-I38`). Added on 2026-12-18, when the owner asked for every situation a participant meets.
+- **Status:** tested. Added on 2026-12-18, when the owner asked for every situation a participant meets.
 
 **Runs**
 
 - 2026-12-18 on `ux-I30` at `ee046de`, from the stage `ended`, with the mock email: success, 3 commands, no wrong turns. It paused at its own name in Pixel graphics before it reached Tracked music (I35). [Report](runs/2026-12-18-A37.md)
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `ended`, with the mock email: success, 4 commands, no wrong turns, one more than before: the stacked pixel graphics table, with a picture under each entry, now fills two screens before tracked music (I116). [Report](runs/2026-12-19-A37.md)
 
 **Insights**
 
-- **I35. Nothing marks your own entries in the results.** Severity 1, open, seen in 1 of 1 runs.
+- **I35. Nothing marks your own entries in the results.** Severity 1, open, seen in 2 of 2 runs.
   - *What happened:* "In the Pixel graphics results I saw my own name, 'Pixelmancer / Polar Pixel', on 'Lighthouse Keeper's Last Night Shift' in place 3. For a moment I wondered whether that was my result. I only sent a song, so I kept scrolling" (step 2). "Nothing marks which compo or row is mine. I had to scroll and scan the long page for the compo heading and then my title."
+  - *Again in A37, 2026-12-19:* "nothing marks my own entry in the results. I found it by reading the titles. My name also appears on a Pixel graphics entry ('Lighthouse Keeper's Last Night Shift', 3rd), which caught my eye for a moment before I moved on" (step 4).
   - *Why:* `/results` is the same page for everyone. Signed in, an entrant's own rows look like every other row, and the entrant's name is all that ties them to the entrant.
   - *Change:* signed in, a line under the heading with the entrant's own places: "Your entries: Sunset at Pier 4, 3rd in Tracked music. Lighthouse Keeper's Last Night Shift, 3rd in Pixel graphics."
   - *Belongs to:* app flow.
@@ -1175,8 +1229,9 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Why:* the viewer holds the file and a close button. The picture's name is only in the thumbnail's alt text.
   - *Change:* the viewer shows the name as a caption under the picture, with "Open the original" beside its Close, and the Close outside the picture.
   - *Belongs to:* design system: Preview (`components/README.md`), whose viewer has no caption and no way to the file.
-- **I54. After the party, the Info page doesn't lead to the results.** Severity 1, open, seen in 1 of 1 runs.
+- **I54. After the party, the Info page doesn't lead to the results.** Severity 1, open, seen in 1 of 1 runs, and in A5.
   - *What happened:* "I wasn't sure whether to go to Compos or Results. Results was right, but nothing on the Info page says the results are out now that the party has ended" (step 2). Coming up said "Nothing more on the schedule."
+  - *Also in A5, 2026-12-19:* "Nothing on the front page said the results were out or pointed to them. I found them only because there is a Results tab" (step 1). At noon on the last day, Coming up still had the prizegiving.
   - *Why:* Info shows what's coming. When nothing is, it says so and stops.
   - *Change:* when the schedule is over and results are out, Coming up says "The party is over. See the results", with a link.
   - *Belongs to:* app flow.
@@ -1263,8 +1318,9 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Belongs to:* app copy.
   - *Attempts:* 2026-12-18 on `ux-I63`, with I63's second try: see I63. Retested on 2026-12-18 ([run](runs/2026-12-18-A41-3.md)): the stumble came back: "from now on" right above "isn't confirmed yet" read as a contradiction, "I'm not certain what happens if I never click it". The owner said it needs more work.
   - *Attempts:* 2026-12-18 on `ux-I63`, with I63's third try: see I63. Retested on 2026-12-18 ([run](runs/2026-12-18-A41-4.md)): went through without trouble: "The note says mail goes to the new address and asks me to confirm it from that mailbox, which is what I expected". A smaller doubt is left, what happens if the link is never opened, which "didn't worry me". The owner called it resolved.
-- **I82. The Email field's hint names the software, "Partyboi", and not the party.** Severity 1, open, seen in 2 of 4 runs.
+- **I82. The Email field's hint names the software, "Partyboi", and not the party.** Severity 1, open, seen in 2 of 4 runs, and in A19.
   - *What happened:* "'Emails given to Partyboi', in the Email field's hint: the party is called Harbour Lights, so I guessed Partyboi is the name of the site's system. It didn't stop me."
+  - *Also in A19, 2026-12-19:* "'Partyboi', in the help text under the Email field ('Emails given to Partyboi are never used for any other purpose'): I don't know this name. The site calls itself Harbour Lights 2026. I guessed it is the system the site runs on, but it made me wonder briefly who gets my email."
   - *Why:* the hint is fixed text in `auth/UserRepository.kt`, written before the site took the party's name.
   - *Change:* "Emails given to Harbour Lights 2026 …", with the party's name from the settings, or "Your address is never used for anything else."
   - *Belongs to:* app copy.
@@ -1323,7 +1379,26 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. The organisers, for every compo of every party.
 - **Done when:** the PC demo's run order has "Glass Harbour" first and "Beyond the Breakwater" last, and the other entries in the order they had.
 - **Touches:** `/admin/compos/{id}/entries`, `compos/admin/AdminEditCompoPage.kt`, `compos/admin/AdminComposRouting.kt`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `deadline`, with the mock email: success, 8 commands, no wrong turns. It found the moves under each row's grip, and stopped over "Place" for the running order (I68), over compo names that don't look like links, and over the line of running times. [Report](runs/2026-12-19-A44.md)
+
+**Insights**
+
+- **I86. A compo's name in the organisers' compo list doesn't look like it opens the compo.** Severity 1, open, seen in 1 of 1 runs, and in A52, A30.
+  - *What happened:* "in the compo list the names are plain bold text, not styled as links, so it wasn't obvious from the picture that the name opens the compo" (step 3). The tester knew it was a link from the browser's list, which a person doesn't have.
+  - *Also in A52:* "The compo names in the table don't look like links (plain bold text, no underline or arrow), so I clicked 'Photo' on a guess" (step 3).
+  - *Also in A30,* in a participant's own entries on a phone: "The entry list doesn't show the audience message or offer an 'Edit' link. I guessed that tapping the title opens an editable form, and it did, but a visible 'Edit' would have been more certain" (step 3).
+  - *Why:* a row's name is a link by its place: in ink, underlined only under the pointer or with the focus. In the compo list every other cell is a control, so nothing in view says the name opens the compo until the pointer is on it.
+  - *Change:* in the design system, a row whose name opens a page could show it before the pointer comes, such as a chevron at the row's end, or the name in the link colour in a table of controls.
+  - *Belongs to:* design system: Data table, "The name of a row ... is a link by its place" (`components/README.md`, Links). Rule: P8.3.
+- **I87. A compo's running time reads as a row of clock times.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "'7 qualified entries run for about 60:30: 56:00 of entries and 4:30 of changeovers.', at the top of the Entries tab: I understood it after reading it twice. The two colons in a row make it hard to read at first."
+  - *Why:* the line on a compo's entries gives durations as minutes and seconds, and puts a colon after one.
+  - *Change:* "The 7 qualified entries take about an hour: 56 minutes of entries and 4½ of changeovers."
+  - *Belongs to:* app copy.
 
 ### A45. Keep a photo out of the photo compo
 
@@ -1332,7 +1407,31 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some parties, now and then.
 - **Done when:** the entry "Fog" isn't qualified, and it still exists with its file.
 - **Touches:** `/admin/compos/{id}/entries`, `compos/admin/AdminEditCompoPage.kt`, `compos/admin/AdminComposRouting.kt`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `deadline`, with the mock email: success, 11 commands, no wrong turns. It guessed what "Qualified" leaves an entry out of and couldn't confirm voting, the count above the table stayed at 6, and Fog's own page didn't say it was out. [Report](runs/2026-12-19-A45.md)
+
+**Insights**
+
+- **I91. An entry's boxes "Qualified" and "Entrant can edit" don't say what they do.** Severity 2, open, seen in 1 of 1 runs, and in A46.
+  - *What happened:* "I wasn't sure 'Qualified' was the right control. Nothing on the page says what unticking it does (out of the show? out of voting? hidden from the public?). I guessed from the 'N qualified entries run for…' line" (step 4). It looked for the answer on Fog's page and the compo's slides, and ended unsure: "Nothing I saw says that a disqualified entry is also out of voting."
+  - *Also in A46,* for "Entrant can edit": "I wasn't sure that covers uploading a new file rather than just fixing the title" (step 4). It opened the entry to find out (steps 5 to 7).
+  - *Why:* the compo's entries have the two boxes under bare column headers. An entry that isn't qualified keeps its files but is left out of the show, the voting, the results and the download. An entry its entrant can edit takes changes and a new file after the deadline. Neither is said on the page.
+  - *Change:* a line under the table: "An entry that isn't qualified is kept, but left out of the show, the voting and the results. Its entrant can edit an entry, and send a new file, after the deadline when you tick it."
+  - *Belongs to:* app copy.
+- **I92. The count of qualified entries doesn't change with the box.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "the summary line still said '6 qualified entries' after the save. For a moment I thought the change hadn't counted. It only updated after I reopened the tab" (steps 4 and 5).
+  - *Why:* the box saves itself and its row changes at once, grey and without a place, but the line "6 qualified entries run for about 2:25" above the table is drawn once with the page.
+  - *Change:* the line refreshes when a box saves, with the design system's `data-ds-refresh`.
+  - *Belongs to:* app flow.
+- **I93. An entry's own page doesn't show what the organisers set on it.** Severity 2, open, seen in 1 of 1 runs, and in A46.
+  - *What happened:* "I hoped Fog's own page would say it's disqualified, or let me give a reason (like 'shown on Instagram before the party'). It shows nothing about its qualified state. Someone opening it later wouldn't know it's out" (steps 6 to 8).
+  - *Also in A46:* "I opened the entry hoping to see 'Tsunami can change this entry and send a new file until …'. The entry page doesn't mention the permission at all" (steps 5 to 7).
+  - *Why:* whether an entry is qualified, and whether its entrant can change it, are set and shown only in the compo's entries. The entry's page, the same page its entrant edits, has neither.
+  - *Change:* for organisers, the entry's page says "Not qualified: left out of the show, the voting and the results." or "The entrant can change this entry.", each with its box.
+  - *Belongs to:* app flow.
 
 ### A46. Let an entrant fix their song after the deadline
 
@@ -1341,16 +1440,41 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some entrants each party, after a deadline.
 - **Done when:** "Undertow" can be changed by its entrant (`entry.allow_edit`), and no other entry can.
 - **Touches:** `/admin/compos/{id}/entries`, `compos/admin/AdminEditCompoPage.kt`, `compos/admin/AdminComposRouting.kt`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `deadline`, with the mock email: success, 9 commands, no wrong turns. It doubted that "Entrant can edit" covers a new file (I91), looked for it on the entry's page (I93), and after Back the status line still showed the old message. [Report](runs/2026-12-19-A46.md)
+
+**Insights**
+
+- **I95. After the browser's Back, the status line still shows an old message.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "After going back, the old 'saved' message was still on screen, so I couldn't tell whether I was seeing fresh or cached data. I reloaded to be sure" (steps 8 and 9).
+  - *Why:* the browser brings the page back from its back-forward cache as it was, with "Undertow saved." from before the tester left it.
+  - *Change:* the status line clears when a page comes back from that cache (`pageshow` with `persisted`).
+  - *Belongs to:* design system: the status line that autosave and other scripts write to.
 
 ### A47. Get the demo compo's entries onto the compo machine
 
 - **Task:** Get all of the demo compo's entries onto this computer, the compo machine, for the show.
 - **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `deadline`. **Device:** desktop.
 - **How often:** 3. The organisers, for every compo of every party.
-- **Done when:** the browser downloaded the PC demo's entries (`/admin/compos/{id}/download` in the browser's log).
+- **Done when:** the tester used the link that gives the PC demo's entries (`/admin/compos/{id}/download`): its click is in the command log, and the address, opened as an organiser, answers with the entries' zip. The test browser keeps no record of downloads.
 - **Touches:** `/admin/compos`, `/admin/compos/{id}/entries`, `/admin/compos/{id}/download`, `compos/admin/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view. The "Done when" first named the browser's log, which keeps no downloads, and was corrected after the first run.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `deadline`, with the mock email: success, 7 commands, no wrong turns. The tester doubted that anything downloaded, mostly because the test browser shows no download bar, and couldn't tell what the archive holds. [Report](runs/2026-12-19-A47.md)
+
+**Insights**
+
+- **I94. "Download files" doesn't say what it gives.** Severity 1, open, seen in 1 of 1 runs, and in A51.
+  - *What happened:* "I didn't know what 'Download files' includes. Only qualified entries, or disqualified ones too? Are they named or numbered by their place in the running order so the compo machine plays them in the right sequence? One archive, or seven separate downloads? The page doesn't say" (step 4).
+  - *Also in A51,* for the party's own downloads: "'Every entry, for scene.org': clear in purpose, but nothing says what it contains: a zip? per-compo folders? results.txt included? disqualified entries?" And "'Results with the screen's comments': I guessed a version of the results with remarks shown on the big screen, but I'm not sure what comments, or who it is for." The zip holds the qualified entries by compo, with both results files.
+  - *Why:* the button gives one zip of the qualified entries, each in a folder numbered by its place in the running order. Its name says none of that. Most of the tester's doubt whether anything downloaded comes from the test browser, which shows no download bar.
+  - *Change:* "Download the 7 entries", with a hint: "One zip of the qualified entries, numbered in running order."
+  - *Belongs to:* app copy.
 
 ### A48. Put the jury's ranking of the fast music compo on the site
 
@@ -1359,7 +1483,24 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some parties, for a compo with a jury.
 - **Done when:** the fast music compo has three results: DJ Saimaa's "Sample Pack Surprise" first, Tsunami's "Sixteen Bars of Panic" second and Otto von Oscilloscope's third.
 - **Touches:** `/admin/compos/{id}/results`, `/admin/compos/{id}/manual-results/{rid}`, `compos/admin/AdminEditCompoPage.kt`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `voting`, with the mock email: success with trouble, 22 commands, no wrong turns. It made up scores, since the form asked for one, and they went public. Publishing meant finding fast music at the bottom of the site's Results page. [Report](runs/2026-12-19-A48.md)
+
+**Insights**
+
+- **I113. A hand-entered result asks for a score as if it were needed, and shows it publicly.** Severity 3, open, seen in 1 of 1 runs.
+  - *What happened:* "the Settings hint promised I'd enter 'places', but the form asked for a 'Score' and had no Place field. The jury gave places, not points. I had to guess whether a higher or lower score means first, and I made up 3/2/1" (step 4). After publishing: "the 'Score' column (3, 2, 1) is public. A visitor would read those as jury points, which they aren't" (step 21).
+  - *Why:* the form's fields are "Title (optional)", "Author", "Score" and "Screen comment". Score is optional too, but only Title says so, and the place comes from the rows' order, which the form doesn't say until a row is added. Whatever is typed as a score is shown on the public results.
+  - *Change:* "Score (optional)", with a hint: "Shown beside the place, such as '1st, jury'. The places follow the order of the rows." No score column on the results when no row has one.
+  - *Belongs to:* app copy.
+- **I114. A compo's own results don't say whether they are public, or offer to publish them.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "the compo's Results tab has no 'publish' or 'results out' control and doesn't say the results are still hidden. I had to remember the phase from the Settings tab and then find the public Results page, where Fast music is last after six long compo tables. It took four scrolls to reach it" (steps 16 to 21). And: "'Results out' versus 'Publish results': two names for what turned out to be the same thing."
+  - *Why:* the compo's Results tab holds the rows only. Making them public is the phase "Results out" on its Settings, or "Publish results" on the site's Results page, which lists every compo.
+  - *Change:* on the compo's Results tab: "Only organisers see these results." with "Publish results".
+  - *Belongs to:* app flow.
 
 ### A49. See who leads the tracked music compo
 
@@ -1368,7 +1509,19 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. The organisers, for every compo of every party.
 - **Done when:** the tester names the tracked music entry with the most points, and the results aren't public.
 - **Touches:** `/admin/compos/{id}/results`, `compos/admin/AdminEditCompoPage.kt`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `voting`, with the mock email: success, 3 commands, no wrong turns. The site's Results page showed the organiser the hidden standings, but not that they may still change. [Report](runs/2026-12-19-A49.md)
+
+**Insights**
+
+- **I90. While voting is open, the results don't say their points may still change.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "I wondered whether these were the live points or a snapshot. The page doesn't say voting is still open, how many votes have come in, or when it was last updated. With a 2-point lead between first and second, I'd want to know that before trusting it for the prizegiving" (step 3).
+  - *Why:* the Results page shows organisers every compo's results, with "Only admins see these results until they're published.", the same while voting is open as after it.
+  - *Change:* under a compo whose voting is open: "Voting is open, so these points can still change.", perhaps with how many have voted.
+  - *Belongs to:* app copy.
 
 ### A50. Show the pixel graphics results at the prizegiving
 
@@ -1377,16 +1530,45 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. The organisers, for every compo of every party.
 - **Done when:** the big screen has shown the pixel graphics results up to first place.
 - **Touches:** `/admin/screen/compos`, `/admin/compos/{id}/run-results`, `compos/admin/ResultsRunService.kt`, `compos/admin/CompoScreenRunningPage.kt`, `infoscreen/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `ended`, with the mock email: success, 12 commands, no wrong turns. Four only checked what the hall saw: the preview is under the steps (I78), and after the winner the page looked as it did before the start. [Report](runs/2026-12-19-A50.md)
+
+**Insights**
+
+- **I88. After the winner, the results run looks as if it never started.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "after the last Next, the page dropped back to 'Start' with no step marked 'On screen' and nothing saying the run had finished or that the results were now published. For a moment I thought I had ended the show or skipped the winner" (step 10). It scrolled to the preview and opened the public results to be sure (steps 11 and 12).
+  - *Why:* when the last step is on the screen the results run ends (`ResultsRunService` clears its current step), and the page draws an ended run as one not started: "Start", and no step marked, though the screen shows the winner. Nothing says that the results are now public or what the screen does next.
+  - *Change:* after the last step, the winner's step stays marked "On screen", and the page says "The results are on the screen and public." with "Back to the slides".
+  - *Belongs to:* app flow.
 
 ### A51. Get the entries and the results ready for scene.org
 
 - **Task:** The party is over. Get every entry and the results file, ready to put on scene.org.
 - **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `ended`. **Device:** desktop.
 - **How often:** 1. One organiser, once a party.
-- **Done when:** the browser downloaded every entry (`/admin/compos/entries.zip`) and the results (`/admin/compos/results.txt` or `results-with-info.txt`).
+- **Done when:** the tester clicked the links that give every entry (`/admin/compos/entries.zip`) and the results (`/admin/compos/results.txt` or `results-with-info.txt`), as the command log shows. The test browser keeps no record of downloads.
 - **Touches:** `/admin/compos`, `/admin/compos/entries.zip`, `/admin/compos/results.txt`, `/admin/compos/results-with-info.txt`, `compos/admin/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view. The "Done when" first named the browser's log, which keeps no downloads, and was corrected before the first run.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `ended`, with the mock email: success, 13 commands, no wrong turns. The downloads were at the bottom of the Compos page, the zip didn't say what it holds, and results.txt printed the jury's places as "1.1st, jury". [Report](runs/2026-12-19-A51.md)
+
+**Insights**
+
+- **I112. results.txt runs a hand-entered place's own text into its number.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "in results.txt the Fast music section reads '1.1st, jury   Sample Pack Surprise by DJ Saimaa', '2.2nd, jury …', '3.3rd, jury   Otto von Oscilloscope'. The place number runs into the label, and the 3rd place shows only a name, with no entry title. I would not want to put that on scene.org as it is" (step 7).
+  - *Why:* a compo whose results are entered by hand prints each row as its place, a dot, and the text the organisers gave it, where a voted compo has its points. An untitled entry prints its author alone, without "by".
+  - *Change:* the hand-entered text after the place's number, with a space and in the points' column: "1.  1st, jury   Sample Pack Surprise by DJ Saimaa"; an untitled entry as "(untitled) by Otto von Oscilloscope".
+  - *Belongs to:* app.
+- **I111. The files for after the party are at the bottom of the Compos page.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "the downloads sit at the very bottom of the admin Compos page, below 'Rules for every compo' and the 'New compo' form. I only found them by scrolling past forms that have nothing to do with the end of the party" (steps 2 and 3).
+  - *Why:* "Downloads", with the results and every entry, is the last section of `/admin/compos`.
+  - *Change:* once results are out, the downloads at the top of the Compos page, or on the Results page.
+  - *Belongs to:* app flow.
 
 ### A52. Add a rule to the photo compo
 
@@ -1395,7 +1577,19 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some organisers, before and during a party.
 - **Done when:** the photo compo's rules hold the new sentence and everything they held before.
 - **Touches:** `/admin/compos/{id}`, `compos/admin/AdminEditCompoPage.kt`, `compos/admin/AdminComposRouting.kt`, `/compos`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success, 11 commands, no wrong turns. It found the compo by a guess (I86), the save far below the rules (I98), and no word after saving (I45). [Report](runs/2026-12-19-A52.md)
+
+**Insights**
+
+- **I98. A compo's "Save settings" is far below its rules, on a page whose other controls save themselves.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "the save button for the rules is far below the field, past dozens of file format checkboxes. Nothing near the text box says how or where to save. On some pages things seem to save on their own (the 'Seen by' and 'Phase' dropdowns in the table have no button), so I wasn't sure whether this text box needed a save at all" (step 7).
+  - *Why:* the compo's Settings are one long form, from Name and rules through every accepted format to its timings, with one button at the end. The compo list, one click before, saves each change by itself.
+  - *Change:* the compo's Settings save themselves like the list (`data-ds-autosave`), or the form is cut into sections, each with its own save.
+  - *Belongs to:* app flow.
 
 ### A53. Take a cancelled seminar off the schedule
 
@@ -1404,7 +1598,19 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some parties, now and then.
 - **Done when:** the schedule has no event "Seminar: Sizecoding on the Commodore 64 in 256 bytes or less", and every other event is there.
 - **Touches:** `/admin/schedule`, `/admin/schedule/events/{id}/delete`, `schedule/admin/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success, 6 commands, no wrong turns. It paused over the dialog's warning that the event's triggers won't run, not knowing whether it had any. [Report](runs/2026-12-19-A53.md)
+
+**Insights**
+
+- **I96. Deleting an event warns of its triggers, whether it has any or not.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "'Its triggers won't run' made me pause. I didn't know whether this seminar had any triggers, or what they would have done (maybe something on the big screen?) ... If a trigger had done something I still needed, I wouldn't have known" (step 4).
+  - *Why:* the question says "Its triggers won't run. This can't be undone." for every event (`AdminSchedulePage.deleteQuestion`). The seminar had none.
+  - *Change:* name them when there are any: "Its 2 triggers won't run: Close submitting entries to Pixel graphics compo, Open voting in Pixel graphics compo." With none, only "This can't be undone."
+  - *Belongs to:* app copy.
 
 ### A54. Make a compo stop taking entries by itself
 
@@ -1413,7 +1619,24 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. Some organisers, when they plan the schedule.
 - **Done when:** an event at 18:00 on the party's second day has a trigger that closes submitting to the shader showdown.
 - **Touches:** `/admin/schedule`, `/admin/schedule/events/{id}`, `schedule/admin/`, `triggers/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view. The first run showed that the test party's shader showdown has results entered by hand and takes no entries, which the task contradicts. Before its next run the task needs a compo that takes entries, or to open the shader showdown for entries too (the owner's decision).
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success with trouble, 23 commands, one wrong turn. It looked for a deadline on the compo, learned triggers from another event, and made an event and its trigger in separate steps. The task's compo takes no entries, which the tester noticed. [Report](runs/2026-12-19-A54.md)
+
+**Insights**
+
+- **I102. When a compo stops taking entries is set in the schedule, and neither the compo nor the schedule says so.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "I expected the compo to have a deadline or closing time. It had none and didn't point to the schedule, so I had to guess that timed actions live under Schedule" (steps 3 and 4). "I only found out what triggers are because an existing event happened to have one. Nothing on the Schedule page says events can do things. 'Triggers' is hidden in a '...' menu" (steps 6 and 7). After adding it: "The compo page also doesn't show that a close is scheduled, so another organiser looking at the compo wouldn't know" (step 23).
+  - *Why:* a compo's phases change by triggers, which hang on schedule events and are reached through an event's "More" menu. The compo's page shows its phase but not what will change it, and the schedule doesn't mark the events that have triggers.
+  - *Change:* the compo's page says what is scheduled for it, "Stops taking entries on Sunday at 18:00 (Shader showdown deadline).", with a way to set that time there. The schedule marks events with triggers.
+  - *Belongs to:* app flow.
+- **I103. A trigger that closes entries can be set on a compo that takes none.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "The site let me add 'Close submitting' to a compo that is set to 'No entries', 'Not open' and visible only to organisers, without a word. The trigger probably has nothing to do at 18:00" (step 21).
+  - *Why:* the new trigger's compos are every compo, whatever it takes. The tester met it because the task contradicted the test party (see the action's status).
+  - *Change:* a compo whose results are entered by hand isn't offered for triggers about entries or voting, or the trigger says it has nothing to do.
+  - *Belongs to:* app flow.
 
 ### A55. Get the big screen going through the slides again
 
@@ -1422,7 +1645,32 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. The organisers, many times a party.
 - **Done when:** the screen runs the default slide set on its own (auto run is on).
 - **Touches:** `/admin/screen`, `/admin/screen/{slideSet}`, `infoscreen/admin/AdminScreenPage.kt`, `infoscreen/admin/AdminScreenRouting.kt`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `midparty`, with the mock email: success, 4 commands, no wrong turns. It guessed which of the screen's views the hall shows (I84), and the page said nothing of auto run until it was on (I85). [Report](runs/2026-12-19-A55.md)
+
+**Insights**
+
+- **I84. The info screen's views don't say which one the big screen shows.** Severity 1, open, seen in 2 of 2 runs (A55, A56), and in A57, A59, A58, A60.
+  - *What happened:* "I wasn't sure at first which of the six 'Info screen' links was the one on the big screen. 'Default' was a guess. The page then marked the welcome slide 'On screen', which confirmed it, but the sidebar doesn't say which set is the one being shown" (A55, step 2). "I guessed 'Default'. Only after opening it did the 'On screen' mark on the Welcome row tell me I had guessed right" (A56, step 1).
+  - *Also in A57:* "I wasn't sure which list the hall screen is playing. Both Default and Morning loop have a 'Start auto run' button ... Only the 'On screen' tag on Welcome in Default hinted that Default is the one on air" (step 2). And: "the Morning loop page's 'On screen' preview shows the Welcome slide, which isn't in that list. I was briefly unsure whether that preview belongs to the list I'm looking at or to the screen as a whole" (step 8).
+  - *Also in A59:* "The 'On screen' preview on the Sponsors page shows a slide from another set, and the page doesn't say whether the Sponsors set is ever shown or when" (step 10).
+  - *Also in A58:* "'Default', 'Morning loop', 'Sponsors'…: I guessed these are sets of slides. Only the 'On screen' label told me Default is the one the screen is using."
+  - *Also in A60:* "the preview under 'On screen' on the Sponsors page showed a slide from a different set. At first I thought it was a preview of the Sponsors set" (step 5).
+  - *Why:* the navigation's group "Info screen" lists the slide sets, the compo slides and the timer alike (`Navigation.screenViews`). Only a set's own page marks the slide on the screen.
+  - *Change:* the view the screen shows is marked in the navigation, such as "On screen" after its name.
+  - *Belongs to:* app flow. A mark beside a destination's name may need the design system's navigation to hold one.
+- **I85. While auto run is off, the slide set's page doesn't say so, or what the screen holds.** Severity 3, open, seen in 2 of 2 runs (A55, A56), and in A57, A59, A58, A60.
+  - *What happened:* "the page could have said that auto run was off and the screen was holding one slide, the way it says 'Auto run is on' afterwards" (A55). "the 'Start auto run' button suggests auto run is off, so the screen may be stuck on the Welcome slide ... I couldn't tell whether my new slide will actually come up" (A56, steps 2 and 8).
+  - *Also in A57:* "'Start auto run': I wasn't sure whether the screen is running a loop right now, or is held on one slide until I press it" (step 2).
+  - *Also in A59:* "'Start auto run' on both Sponsors and Default made me unsure anything is running. I couldn't find out when the sponsor logos (and so mine) actually play in the hall" (step 15).
+  - *Also in A58:* "'Party photos added' with 'Shown' ticked made it look finished. But with auto run off, the slide would never have appeared on the big screen. Someone who stopped there would believe it was done" (step 8). And "'Shown' read as 'is on the screen', when the screen was actually stuck on one slide." The severity rose to 3 with this run, as a real risk of a mistake. The test party leaves auto run off at every stage, so every test of the screen has met it.
+  - *Also in A60:* "every set page has a 'Start auto run' button, including Default, which is the set on screen. That made me unsure whether anything is cycling at all, or how the sponsor logos reach the big screen" (step 6).
+  - *Why:* the set's page says "Auto run is on: the shown slides take turns on the screen." while it runs (`AdminScreenPage.autoRun`). With it off there is only "Start auto run".
+  - *Change:* with auto run off: "Auto run is off: the screen holds “Welcome to Harbour Lights 2026”." above "Start auto run".
+  - *Belongs to:* app copy.
 
 ### A56. Add a slide about the last bus
 
@@ -1431,7 +1679,23 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. The organisers, several times a party.
 - **Done when:** the default slide set has a shown text slide with that sentence.
 - **Touches:** `/admin/screen/{slideSet}`, `/admin/screen/{slideSet}/new/textslide`, `infoscreen/admin/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success, 9 commands, no wrong turns. It guessed which view the hall shows (I84), doubted whether the new slide comes up with auto run off (I85), and made up a title it didn't know the screen shows. [Report](runs/2026-12-19-A56.md)
+
+**Insights**
+
+- **I89. A text slide's form asks for a title without saying where it shows, and a slide's page has no preview.** Severity 2, open, seen in 1 of 1 runs, and in A57, A59, A58, A62.
+  - *What happened:* "the form wants a Title, but I only had a sentence. I made one up ('Last bus'). The form doesn't say whether the title appears on the big screen" (step 5). "the slide's own page has no preview of how it will look on the screen" (step 9).
+  - *Also in A57:* "I wanted to see the corrected slide as the hall screen will show it. The 'On screen' preview only shows what is on air now. I found no preview of one slide that doesn't put it on the screen, so I checked the Info page instead" (step 6).
+  - *Also in A59,* for an image slide: "The slide's own page has no picture of the image, only a list of file names. I had no way to see how the logo would look on the big screen ... without 'Show on screen', which would interrupt the live screen" (step 11).
+  - *Also in A58:* "Opening the slide gave only the edit form. I expected a preview of the slide. The only way I found to see it was 'Show on screen', which puts it in front of the whole hall" (steps 9 and 14).
+  - *Also in A62:* "The text slide form has no hint about what Content accepts ... It also has no preview of how the slide will look on the big screen. I had to trust that one sentence would look fine" (steps 8 to 10).
+  - *Why:* "New text slide" has Title and Content with no hint. The slide's page has the form only; the set's page previews what is on the screen, not the slide being edited.
+  - *Change:* a hint under Title, "The slide's heading on the screen.", and on the slide's page a preview of the slide as the screen shows it.
+  - *Belongs to:* app flow.
 
 ### A57. Correct the Wi-Fi password on the big screen
 
@@ -1440,7 +1704,21 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some organisers, now and then.
 - **Done when:** the slide "Wi-Fi and network" says harbourNights26 and no longer byTheSea2026, and the rest of its text is as it was.
 - **Touches:** `/admin/screen/{slideSet}`, `/admin/screen/{slideSet}/{slideId}`, `infoscreen/admin/`, `/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `midparty`, with the mock email: success, 8 commands, no wrong turns. It guessed which set the screen runs (I84, I85), found no way to see the slide as the screen shows it (I89), and guessed that ** makes bold. [Report](runs/2026-12-19-A57.md)
+
+**Insights**
+
+- **I97. Fields whose text the site formats don't say how.** Severity 1, open, seen in 1 of 1 runs, and in A52, A62.
+  - *What happened:* "the content uses ** marks with no explanation. I guessed they mean bold and kept them. I could only confirm that later on the Info page" (step 4).
+  - *Also in A52,* for a compo's rules: "it was only the '- ' bullets already in the box that told me it takes list formatting (it looks like Markdown, with **bold**). Nothing on the page says formatting is supported" (step 4).
+  - *Also in A62:* "The text slide form has no hint about what Content accepts (plain text? formatting? line breaks?)" (steps 8 to 10).
+  - *Why:* a slide's Content and a compo's rules are Markdown, shown formatted on the screen and the site. The fields say nothing about it; only the text already in them shows the marks.
+  - *Change:* a hint under such a field: "**bold**, and lines that start with - make a list."
+  - *Belongs to:* app copy. If the design system has a field for formatted text, its hint belongs there.
 
 ### A58. Show a QR code of the photo gallery on the big screen
 
@@ -1449,7 +1727,11 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. Some organisers, once a party.
 - **Done when:** a shown QR code slide in the default set holds https://harbourlights.example/photos.
 - **Touches:** `/admin/screen/{slideSet}`, `/admin/screen/{slideSet}/new/qrcodeslide`, `infoscreen/admin/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success, 17 commands, no wrong turns. "Party photos added" looked finished while auto run was off (I85), and the only way to see the slide was to put it on the screen (I89). [Report](runs/2026-12-19-A58.md)
 
 ### A59. Put a new sponsor's logo on the big screen
 
@@ -1458,7 +1740,30 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some organisers, a few times a party.
 - **Done when:** the sponsors' slide set has a shown image slide of lighthouse-labs.png.
 - **Touches:** `/admin/screen/{slideSet}`, `/admin/assets`, `assets/`, `infoscreen/admin/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success, 15 commands, no wrong turns. The uploaded logo had to be ticked again to become a slide, landed outside the sponsors' folder, and the tester couldn't see it as the screen shows it or tell when it plays. [Report](runs/2026-12-19-A59.md)
+
+**Insights**
+
+- **I99. An image uploaded to make slides isn't chosen for them, and the upload says nothing.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "After Upload, nothing said it had worked. The file just appeared in the list, unticked. Since I had come here to add a slide, I expected the file I just uploaded to be ticked, or added straight away. I needed a second step to tick it and press 'Add slides'" (steps 7 to 9).
+  - *Why:* "New image slides" lists the site's images to tick, with "Upload images" under them. An upload goes to the site's files and comes back as one more unticked row, with no message.
+  - *Change:* the upload adds its images to the set at once: "lighthouse-labs.png added to Sponsors." Or it comes back ticked, with "lighthouse-labs.png uploaded. Add slides to put it on the screen."
+  - *Belongs to:* app flow.
+- **I100. An image uploaded for a slide can't go in a folder.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "The other logos are named 'sponsors / ...', but the upload didn't let me put mine in that folder, so my logo is just 'lighthouse-labs.png' and stands out from the others in the list. I wondered whether it would count as a sponsor logo" (step 7).
+  - *Why:* the set's images are named by their place among the site's files, and the upload on "New image slides" puts a file at the top. Only the Assets page has folders.
+  - *Change:* the upload goes into the folder of the set's other images, or asks for one.
+  - *Belongs to:* app flow.
+- **I101. "Images per round" doesn't say what it means for a set's images.** Severity 1, open, seen in 1 of 1 runs, and in A60.
+  - *What happened:* "Images per round is 2, and there are now 4 sponsor logos. I wasn't sure whether my logo shows every round or only every other round, or whether I should change that number. I left it alone."
+  - *Also in A60:* "It also doesn't say whether the shown logo takes turns so each sponsor gets airtime. That matters to sponsors."
+  - *Why:* the setting caps how many of the set's image slides show each time the slides go round, taking turns, but the page says nothing of how many images there are or how often each shows.
+  - *Change:* a hint under it, worked out from the set: "4 images, 2 each round: each shows every other round."
+  - *Belongs to:* app copy.
 
 ### A60. Show fewer sponsor logos each round
 
@@ -1467,7 +1772,11 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. Some organisers, once a party.
 - **Done when:** the sponsors' slide set shows one image slide a round (`slideset.max_image_slides` is 1).
 - **Touches:** `/admin/screen/{slideSet}`, `/admin/screen/slideset/{id}/images`, `infoscreen/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success, 7 commands, no wrong turns. Nothing said the field saves itself until Enter (I56), and the page didn't say whether the sponsors' set plays at all (I84, I85). [Report](runs/2026-12-19-A60.md)
 
 ### A61. Put the big screen on the hall's projector
 
@@ -1476,7 +1785,19 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. One organiser, once a party, and again after a restart.
 - **Done when:** the browser shows the info screen (`/screen` in the browser's log).
 - **Touches:** `/admin/screen`, `/screen`, `infoscreen/InfoScreenRouting.kt`, `assets/screen/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view. The first run doesn't count: the test browser shows no new tab, and the link to the screen opens one. The action is to run again once the test browser follows new tabs.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: doesn't count. The tester found the link at the fourth command, but the test browser never showed the tab it opened, and the tester gave up after 18. [Report](runs/2026-12-19-A61.md)
+
+**Insights**
+
+- **I104. The way to open the big screen is a small link at the bottom of a slide set's page.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "The way to open the screen is a small text link at the very bottom of the page, under a big preview. On a laptop it's below the fold, so I had to scroll past the whole slide list to find it. For the main thing you do with a projector on party day, it's very easy to miss" (step 3). And: "Nothing in the navigation says 'open the big screen' or 'screen for the projector'. 'Info screen' is a heading over a list of slide sets" (step 2). It tried the preview too: "I expected the big preview to be clickable and open the real screen" (step 6).
+  - *Why:* "Open the screen in a new tab" is a link in a paragraph under each set's "On screen" preview (`AdminScreenPage`), and nowhere else for organisers. The run doesn't count for its result (see the action's status), but the tester met this before the test browser's gap.
+  - *Change:* "Open the big screen" in the navigation's Info screen group, or as a button at the top of each set's page, with a hint: "Opens in a new tab. Move it to the projector and press F11." The preview opens it too.
+  - *Belongs to:* app flow.
 
 ### A62. Make a set of slides for the prizegiving
 
@@ -1485,7 +1806,30 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. Some organisers, once a party.
 - **Done when:** a new slide set holds a shown text slide with that sentence.
 - **Touches:** `/admin/screen/new`, `/admin/screen/{slideSet}`, `/admin/screen/{slideSet}/new/textslide`, `infoscreen/admin/`, `templates/Navigation.kt`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `midparty`, with the mock email: success, 12 commands, no wrong turns. It found "New slide set" in the default set's menu and wondered whether it would copy that set, and read "Shown" as on the screen now. [Report](runs/2026-12-19-A62.md)
+
+**Insights**
+
+- **I105. "New slide set" is in another set's menu, as if it belonged to it.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "Nothing in the sidebar or anywhere visible says how to make a new set. I guessed that opening an existing set and looking under its '...' menu would work, and it did. It feels odd that 'New slide set' lives in the menu of another set ('More for Default'), as if it belonged to Default. I wasn't sure whether it would make a copy of Default or a set inside it" (steps 2 and 3).
+  - *Why:* the only way to a new set is "More for <set>" on a set's page. The navigation's Info screen group lists the sets and nothing else.
+  - *Change:* "New slide set" at the end of the navigation's Info screen group, or as a button on the page of the sets.
+  - *Belongs to:* app flow.
+- **I106. The slides' column "Shown" reads as "on the screen now".** Severity 1, open, seen in 1 of 1 runs, and in A58.
+  - *What happened:* "The 'Shown' column was ticked from the start. For a moment I worried that 'Shown' meant the slide was already on the big screen in the hall. The 'On screen' preview below, still showing the Welcome slide, reassured me" (step 11).
+  - *Also in A58:* "'Shown' read as 'is on the screen', when the screen was actually stuck on one slide."
+  - *Why:* the column's header is "Shown", while its boxes are named "Show … in auto run", and the slide on the screen is marked "On screen" in the same table.
+  - *Change:* the header "In auto run".
+  - *Belongs to:* app copy.
+- **I107. A slide's page doesn't name its set or lead back to it.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "The set, the slide and the success message ('Prizegiving added') all say 'Prizegiving'. The slide's edit page is headed only 'Prizegiving', with no hint of which set it belongs to and no link back to the set" (step 12).
+  - *Why:* the slide's page is headed with the slide's title alone. The navigation marks the set, but the page doesn't say it.
+  - *Change:* "Prizegiving › Prizegiving" as the page's way back, or "In the set Prizegiving" under its heading.
+  - *Belongs to:* app copy.
 
 ### A63. Delete the poster's draft from the site's files
 
@@ -1494,7 +1838,24 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. Some organisers, rarely.
 - **Done when:** the asset `_drafts/poster-draft.png` is gone, and every other asset is there.
 - **Touches:** `/admin/assets`, `/admin/assets/delete/{file...}`, `assets/admin/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success with trouble, 11 commands, one wrong turn. Only the real poster was in view, and the tester nearly took it for the draft. The draft was in a folder left out of the list, said only at its bottom. [Report](runs/2026-12-19-A63.md)
+
+**Insights**
+
+- **I108. Hidden files are left out of the list, said only at its bottom.** Severity 3, open, seen in 1 of 1 runs.
+  - *What happened:* "The normal Assets view shows only harbour-lights-poster.png. The draft was in a hidden folder, and the only sign of it was a small grey line at the very bottom of the page, below all the folders. I came very close to deleting the real poster, because it was the only poster-like file I could see and its picture (bare coloured circles, no text) looked draft-like. ... Someone in a hurry would probably have deleted the wrong file" (steps 3 to 6).
+  - *Why:* the Assets page leaves out files whose name or folder starts with `.` or `_`, and says so in a line after the last folder, "Files whose name or folder starts with . or _ are hidden. Show the hidden file". The list has no pictures, so two posters can only be told apart by opening each.
+  - *Change:* hidden files in the list, each marked "Hidden", or the note at the top: "1 hidden file: _drafts / poster-draft.png. Show it". A small picture beside each image.
+  - *Belongs to:* app flow.
+- **I109. "Hidden" doesn't say that a hidden file is still public.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "'hidden' made me think the file wasn't public. But it opened at an address like any other file (step 7), so it can be reached. The page doesn't say that hidden only means hidden from this list, not from visitors" (step 6).
+  - *Why:* a hidden file is only left out of the Assets list; it is served at its address like the others.
+  - *Change:* "Files whose name or folder starts with . or _ are left out of this list, but anyone with their address can still open them."
+  - *Belongs to:* app copy.
 
 ### A64. Send a participant a new email to confirm their address
 
@@ -1503,16 +1864,40 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some organisers, at the info desk.
 - **Done when:** the mock email has a new confirmation email to otto@example.de, sent after the test started.
 - **Touches:** `/admin/users`, `/admin/users/{id}`, `users/UserEditPage.kt`, `users/UserMgmtRouting.kt`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success, 6 commands, no wrong turns. The button was at the bottom of Otto's page and said "verification" where the mail says "confirm". [Report](runs/2026-12-19-A64.md)
+
+**Insights**
+
+- **I110. A person's unconfirmed address shows only at the bottom of their page, which doesn't say when the last email went.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "the Email section, where the action is, is the last thing on the user page, below the account form, Rights and Voting rights. ... Nothing near the top of the page or in the users list (no 'not verified' mark there) told me Otto's address was unconfirmed" (step 4). After sending: "The Email section itself still said only 'not verified yet' with the same button, with no 'sent just now' or time. If I came back later, or another organiser looked, nothing would show that an email had been sent again" (step 6).
+  - *Why:* the users list shows each address without its state, and a person's page keeps the address's state and its button in the last section. When a confirmation email last went isn't kept anywhere the page shows.
+  - *Change:* "Not confirmed" beside the address in the users list, and in the Email section "Not confirmed yet. The last email to confirm it went today at 14:02." with "Send it again".
+  - *Belongs to:* app flow.
 
 ### A65. Save this year's setup for next year's party
 
 - **Task:** The party is over. Save its compos, schedule and slides so next year's party can start from them.
 - **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `ended`. **Device:** desktop.
 - **How often:** 1. One organiser, once a party.
-- **Done when:** the browser downloaded the party template (`/admin/settings/export` in the browser's log), with the compos, the events and the slide sets in it.
+- **Done when:** the tester sent the export form (`/admin/settings/export`) with the compos, the events and the slide sets ticked, as the command log shows. The test browser keeps no record of downloads.
 - **Touches:** `/admin/settings`, `/admin/settings/export`, `partytemplate/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view. The "Done when" first named the browser's log, which keeps no downloads, and was corrected before the first run.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `ended`, with the mock email: success, 11 commands, no wrong turns. It found the export under Settings at once and sent it with everything ticked. The note under the slides read as if the schedule were left out. [Report](runs/2026-12-19-A65.md)
+
+**Insights**
+
+- **I115. The export's note on slides reads as if the schedule were left out.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "'Pictures and the schedule don't' (go in the template), under Info screen, made me worry the schedule would be left out. The page's opening text and the separate Schedule section further down then said the schedule is kept. I had to read on to sort out the contradiction" (step 3). And: "The menu has six info screen sets ... but only three are offered for export. Nothing on the page explains why Ad hoc, Compo slides and Timer are missing."
+  - *Why:* "Text and QR code slides go in the template. Pictures and the schedule don't." means picture slides and schedule slides. The sets made by the site itself aren't offered, and the page doesn't say so.
+  - *Change:* "Text and QR code slides go in the template; picture and schedule slides don't. The ad hoc set, the compo slides and the timer are made by the site and aren't kept."
+  - *Belongs to:* app copy.
 
 ### A66. Set up next year's party from this year's
 
@@ -1521,7 +1906,40 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. One organiser, once a year.
 - **Done when:** the party starts on 6 August 2027 and lasts three days, and its compos and schedule are the template's, with the events on 6–8 August 2027.
 - **Touches:** `/wizard`, `/wizard/import`, `/wizard/import/confirm`, `/admin/settings`, `partytemplate/`, `wizard/`
-- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+**Runs**
+
+- 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `empty`, with the mock email: success with trouble, 26 commands, one wrong turn: an ISO date in a day.month.year field. The test browser can't type into a date field's parts, which cost about ten more. The import went through; "Save and finish" then landed on Voting rights with no word (I118), and the site still said 2026 (I119). [Report](runs/2026-12-19-A66.md)
+
+**Insights**
+
+- **I118. "Save and finish" leads to Voting rights without a word that the party is set up.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "after 'Save and finish' I expected 'Your party is set up' or the front page. Instead I got a Voting rights page without a word of explanation. I wondered whether I was supposed to do something there as part of setup" (step 23).
+  - *Why:* the setup's last step saves the settings and goes to `/admin/voting`, with no message.
+  - *Change:* "Harbour Lights is set up. Next, choose how people get the right to vote." in the status line on Voting rights, or the front page with "The party is set up." and a list of what to do next.
+  - *Belongs to:* app flow.
+- **I119. After the import, nothing points out the texts that still name the old party.** Severity 2, open, seen in 1 of 1 runs.
+  - *What happened:* "step 2 has no field for the party's name. The site still says 'Harbour Lights 2026' everywhere, in the header and the browser tab. I didn't know whether I'm meant to rename it, or where." And: "The ASCII art in it still says '2026 results', and I didn't know whether I should change it for next year." The slides came in as "Welcome to Harbour Lights 2026".
+  - *Why:* the party's name is the server's `INSTANCE_NAME`, set when it is installed, and no page shows or changes it. The template brings last year's results header and slides word for word.
+  - *Change:* after the import: "The results header and 2 slides mention 2026." with links to them. The party's name in the settings, or a line saying where it comes from.
+  - *Belongs to:* app flow. Partly the fixture's: its new install keeps the 2026 name (see the run report).
+- **I120. The import's pages don't say which step of setup they are, and their buttons are at the foot of long lists.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "the preview page has no 'Step 1 of 2' or 'Step 2 of 2' line, and it doesn't repeat the start date I chose. I only learned the date had carried through by reading the event dates further down" (step 18). "The Import button is at the very bottom of a long list (about 40 checkboxes)." Then: "'Party template imported' is a long list. The way on ('Continue') is again only at the bottom, and nothing at the top says there's a second step still to do" (step 22).
+  - *Why:* the preview and the summary are the template import's own pages, shown inside the setup without its step line.
+  - *Change:* the setup's "Step 1 of 2" on both, a line at the top of the preview: "The schedule starts on Friday 6 August 2027.", and the summary's "Continue" at its top as well.
+  - *Belongs to:* app flow.
+- **I121. A start date typed as 2027-08-06 goes into the wrong parts of the date field.** Severity 1, open, seen in 1 of 1 runs.
+  - *What happened:* "Filling or typing a whole date put all the digits into the year part (70806, 82027). ... That's the browser's own date field, but on the very first step of setup it was the hardest part of the whole task" (steps 3 to 15).
+  - *Why:* the field is the browser's own date box, whose parts follow the locale: day, month, year. Typed in the ISO order, 2027-08-06 fills 20.02.70806. Most of the twelve commands after it were the test browser's (see the run report); the first wrong try was not.
+  - *Change:* a hint under the field with its order, such as "Day, month, year", or the date's parts as separate labelled fields.
+  - *Belongs to:* design system: dates and times use the browser's own box (`components/README.md`, Forms), which says nothing of the order typed.
+- **I122. "Trigger" isn't explained on the template's pages.** Severity 1, open, seen in 1 of 1 runs, and in A65.
+  - *What happened:* "'14 schedule triggers', in the import summary: I guess they're the 'Close submitting / Open voting' actions attached to events, but the word 'triggers' wasn't used anywhere before" (step 20).
+  - *Also in A65:* "'A trigger that starts a compo left out of the template is left out too', under Schedule: I didn't know what a 'trigger' is here. Maybe something an event does automatically, like opening voting?"
+  - *Why:* the template's pages use the schedule's word for what an event does at its time, which is shown only on an event's own page.
+  - *Change:* "14 things the schedule does at its times, such as opening voting", or "trigger" explained once at its first use.
+  - *Belongs to:* app copy.
 
 ### A67. Find out why a video entry has no preview
 
