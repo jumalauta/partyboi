@@ -8,6 +8,8 @@ import party.jml.partyboi.compos.Compo
 import party.jml.partyboi.data.AppError
 import party.jml.partyboi.data.nonEmptyString
 import party.jml.partyboi.form.*
+import party.jml.partyboi.templates.NavItem
+import party.jml.partyboi.templates.Navigation
 import party.jml.partyboi.infoscreen.*
 import party.jml.partyboi.infoscreen.slides.Slide
 import party.jml.partyboi.infoscreen.slides.TextSlide
@@ -45,6 +47,7 @@ object AdminScreenPage {
         screenState: InfoScreenState,
         isRunning: Boolean,
         slides: List<SlideEditData>,
+        onScreen: NavItem? = null,
     ) = DsPage(set.name) {
         val deletable = set.id != SlideSetRow.ADHOC && set.id != SlideSetRow.DEFAULT
         header {
@@ -56,7 +59,7 @@ object AdminScreenPage {
         }
         div(classes = "split") {
             div {
-                slideList(set, screenState, isRunning, slides)
+                slideList(set, screenState, isRunning, slides, onScreen)
                 imagesPerRound(set)
             }
             screenPreview()
@@ -131,11 +134,12 @@ object AdminScreenPage {
         screenState: InfoScreenState,
         isRunning: Boolean,
         slides: List<SlideEditData>,
+        onScreen: NavItem?,
     ) {
         div(classes = "page") {
             id = "slides"
             attributes["data-ds-refresh"] = "/signals/${SignalType.slideShown}"
-            autoRun(set, screenState, isRunning, slides)
+            autoRun(set, screenState, isRunning, slides, onScreen)
             if (slides.isEmpty()) {
                 p { +"No slides yet. Add one with Add slide." }
             } else {
@@ -280,12 +284,21 @@ object AdminScreenPage {
     }
 
     /**
-     * Auto run shows the set's shown slides in turn. A set of slides that wait for the organiser, such as a compo's
-     * entries, is stepped through by hand instead.
+     * What the screen does now, said on every set's page with the way to change it. Auto run shows the set's shown
+     * slides in turn. While it is off the screen holds one slide, and a slide added to the set never comes up: testers
+     * believed their new slide was on the screen, and couldn't tell which set the hall was seeing. A set of slides
+     * that wait for the organiser, such as a compo's entries, is stepped through by hand instead.
      */
-    private fun FlowContent.autoRun(set: SlideSetRow, screenState: InfoScreenState, isRunning: Boolean, slides: List<SlideEditData>) {
+    private fun FlowContent.autoRun(
+        set: SlideSetRow,
+        screenState: InfoScreenState,
+        isRunning: Boolean,
+        slides: List<SlideEditData>,
+        onScreen: NavItem?,
+    ) {
         val byHand = slides.any { it.slide is AutoRunHalting && it.slide.haltAutoRun() }
-        val runningHere = isRunning && screenState.slideSet == set.id
+        val here = screenState.slideSet == set.id
+        val holding = "“${screenState.slide.getName().nonEmptyString() ?: "Untitled slide"}”"
         when {
             byHand -> {
                 p { +"These slides stay on the screen until the next one is shown." }
@@ -293,15 +306,49 @@ object AdminScreenPage {
                     div { button(type = ButtonType.submit, classes = "primary") { dsIcon("player-play"); +"Show next slide" } }
                 }
             }
-            runningHere -> {
+            here && isRunning -> {
                 p { +"Auto run is on: the shown slides take turns on the screen." }
                 form(action = "/admin/screen/${set.id}/stop", method = FormMethod.post) {
                     div { button(type = ButtonType.submit) { +"Pause auto run" } }
                 }
             }
-            slides.isNotEmpty() -> form(action = "/admin/screen/${set.id}/start", method = FormMethod.post) {
-                div { button(type = ButtonType.submit, classes = "primary") { dsIcon("player-play"); +"Start auto run" } }
+            here -> screenNote("warning", "alert-triangle") {
+                p { attributes["data-user-text"] = ""; +"Auto run is off, so the screen stays on $holding." }
+                startForm(set, "Start auto run")
             }
+            slides.isEmpty() -> {}
+            else -> screenNote("info", "info-circle") {
+                p {
+                    attributes["data-user-text"] = ""
+                    +when {
+                        onScreen == null -> "Nothing is on the screen yet."
+                        onScreen.url == Navigation.COMPO_SLIDES -> "The screen shows a compo’s slides, not these."
+                        onScreen.url == Navigation.TIMER -> "The screen shows the timer, not these slides."
+                        onScreen.url == "/admin/screen/${SlideSetRow.ADHOC}" -> "The screen shows the message $holding, not these slides."
+                        isRunning -> "The screen runs ${onScreen.label}, not these slides."
+                        else -> "The screen stays on $holding from ${onScreen.label}, and auto run is off."
+                    }
+                }
+                if (onScreen != null) {
+                    p { a(href = onScreen.url) { attributes["data-user-text"] = ""; +"Go to ${onScreen.label}" } }
+                }
+                startForm(set, if (onScreen == null) "Start auto run" else "Run these slides instead")
+            }
+        }
+    }
+
+    private fun FlowContent.screenNote(tone: String, icon: String, content: DIV.() -> Unit) {
+        div {
+            attributes["data-tone"] = tone
+            attributes["role"] = "note"
+            dsIcon(icon)
+            div { content() }
+        }
+    }
+
+    private fun FlowContent.startForm(set: SlideSetRow, label: String) {
+        form(action = "/admin/screen/${set.id}/start", method = FormMethod.post) {
+            div { button(type = ButtonType.submit, classes = "primary") { dsIcon("player-play"); +label } }
         }
     }
 

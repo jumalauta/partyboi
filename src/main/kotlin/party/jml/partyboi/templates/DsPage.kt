@@ -172,6 +172,7 @@ private fun FlowContent.navList(items: List<NavItem>, current: NavItem?, labelle
                     if (item == current) attributes["aria-current"] = "page"
                     dsIcon(item.icon)
                     span { +item.label }
+                    item.state?.let { +" "; small { +it } }
                 }
             }
         }

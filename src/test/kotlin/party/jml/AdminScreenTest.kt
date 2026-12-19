@@ -169,6 +169,68 @@ class AdminScreenTest : PartyboiTester {
         assertEquals(null, maxImageSlides())
     }
 
+    // The navigation marks the view the screen shows, and every set's page says what the screen does with the way
+    // to change it, also while auto run is off and the screen holds one slide.
+    @Test
+    fun testEverySetSaysWhatTheScreenShows() = test {
+        var app: AppServices? = null
+        setupServices {
+            app = this
+            either {
+                addTestAdmin(this@setupServices).bind()
+                screen.addSlide(SlideSetRow.DEFAULT, TextSlide("Welcome", "Hello"), makeVisible = true).bind()
+                val sponsors = screen.createSlideSet("Sponsors").bind()
+                screen.addSlide(sponsors, TextSlide("Thanks", "To our sponsors"), makeVisible = true).bind()
+            }
+        }
+        it.login("admin")
+        val screen = app!!.screen
+
+        it.get("/admin/screen/sponsors", HttpStatusCode.OK) {
+            relaxed = true
+            assertTrue(findAll("nav small").isEmpty(), "nothing is on the screen yet")
+            relaxed = false
+            findFirst("#slides [role=note] p") { text.toBe("Nothing is on the screen yet.") }
+            findFirst("#slides [role=note] button") { text.toBe("Start auto run") }
+        }
+
+        // One slide held on the screen, with auto run off
+        val welcome = screen.getSlideSet(SlideSetRow.DEFAULT).getOrNull()!!.first().id
+        screen.showStoredSlide(welcome)
+        it.get("/admin/screen/default", HttpStatusCode.OK) {
+            findFirst("nav a[href='/admin/screen/default']") { text.toBe("Default On screen") }
+            findFirst("nav a[href='/admin/screen/sponsors']") { text.toBe("Sponsors") }
+            findFirst("#slides [role=note][data-tone=warning] p") { text.toBe("Auto run is off, so the screen stays on “Welcome”.") }
+            findFirst("#slides [role=note] button") { text.toBe("Start auto run") }
+        }
+        it.get("/admin/screen/sponsors", HttpStatusCode.OK) {
+            findFirst("#slides [role=note] p") { text.toBe("The screen stays on “Welcome” from Default, and auto run is off.") }
+            findFirst("#slides [role=note] a") {
+                text.toBe("Go to Default")
+                attribute("href").toBe("/admin/screen/default")
+            }
+            findFirst("#slides [role=note] button") { text.toBe("Run these slides instead") }
+        }
+
+        // Auto run on another set
+        it.post("/admin/screen/sponsors/start", formData {}) { _ -> }
+        try {
+            it.get("/admin/screen/default", HttpStatusCode.OK) {
+                findFirst("nav a[href='/admin/screen/sponsors']") { text.toBe("Sponsors On screen") }
+                findFirst("nav a[href='/admin/screen/default']") { text.toBe("Default") }
+                findFirst("#slides [role=note] p") { text.toBe("The screen runs Sponsors, not these slides.") }
+            }
+            it.get("/admin/screen/sponsors", HttpStatusCode.OK) {
+                relaxed = true
+                assertTrue(findAll("#slides [role=note]").isEmpty(), "the set on screen, running, needs no note")
+                relaxed = false
+                findFirst("#slides > p") { text.toBe("Auto run is on: the shown slides take turns on the screen.") }
+            }
+        } finally {
+            screen.stopSlideSet()
+        }
+    }
+
     /** Sends the images-per-round field as its autosave does. */
     private suspend fun TestHtmlClient.saveImages(value: String, expectedStatus: HttpStatusCode) {
         client.submitForm("/admin/screen/slideset/default/images", parameters { append("maxImageSlides", value) }) {

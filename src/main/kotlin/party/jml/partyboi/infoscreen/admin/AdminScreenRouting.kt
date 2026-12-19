@@ -28,6 +28,7 @@ import party.jml.partyboi.templates.Renderable
 import party.jml.partyboi.templates.reorder
 import party.jml.partyboi.templates.reorderedId
 import party.jml.partyboi.templates.respondEither
+import party.jml.partyboi.templates.Navigation
 import party.jml.partyboi.templates.respondToForm
 import party.jml.partyboi.validation.Validateable
 import java.util.*
@@ -53,6 +54,9 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
             screenState = state,
             isRunning = isRunning,
             slides = slides.map(SlideEditData.fromRow),
+            onScreen = Navigation.onScreen(state)?.let { url ->
+                Navigation.screenViews(app.screen.getSlideSets().bind(), url).find { it.url == url }
+            },
         )
     }
 

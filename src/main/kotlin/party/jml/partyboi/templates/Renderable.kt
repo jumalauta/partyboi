@@ -79,7 +79,10 @@ suspend fun ApplicationCall.respondPage(answer: Renderable) {
 
     // An admin's navigation lists the info screen's slide sets
     if (renderable is DsPage && user?.isAdmin == true) {
-        either { renderable.setScreenViews(Navigation.screenViews(application.services().screen.getSlideSets().bind())) }
+        either {
+            val screen = application.services().screen
+            renderable.setScreenViews(Navigation.screenViews(screen.getSlideSets().bind(), Navigation.onScreen(screen.currentState().first)))
+        }
     }
 
     if (renderable is Themeable) {

@@ -133,7 +133,11 @@ class InfoScreenService(app: AppServices) : Service(app) {
 
     suspend fun delete(id: UUID) = repository.delete(id)
 
-    suspend fun deleteAll() = repository.deleteAll()
+    // With every slide gone the screen holds none of them, and auto run has nothing to run
+    suspend fun deleteAll() = repository.deleteAll().onRight {
+        stopSlideSet()
+        state.emit(InfoScreenState.Empty)
+    }
 
     suspend fun setVisible(id: UUID, visible: Boolean) = repository.setVisible(id, visible)
 

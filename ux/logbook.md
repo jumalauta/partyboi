@@ -2,7 +2,7 @@
 
 This is Partyboi, a demoparty competition and info screen management system.
 
-Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change. Surveyed again at `cdcf7cd` on `main` on 2026-12-18: the I10 change was committed as surveyed, and a dependency update changed no page. Every action now names the fixture's stage it starts at, and the ones whose details the party didn't hold use its own people and entries. Surveyed again the same day at `cdcf7cd` with the uncommitted changes on `ux-I26`: the voting page says the scale under each compo's heading, and "How voting works" no longer does. A3 is marked for a retest. Surveyed again the same day at `86d3052` with the uncommitted changes on `ux-I28`: each vote says what it saved, its points and its entry, in the status line, and in the note at the top of the page when it is posted with scripts off. A3 is marked for a retest. Surveyed again the same day at `bb60d2a` with the uncommitted changes on `ux-I30`: the Info page opens with "Coming up", the next three events, and a button to the whole schedule, which moved to its own page, `/schedule`, counted as Info's in the navigation. A2 is marked for a retest. A17 starts at `/` too, at a party with no schedule, where it meets only "The schedule will be published soon.", now above the organisers' notes on a narrow window and in the same place on its desktop. Surveyed again at `ee046de` on `ux-I30`, after the I30 change was committed as surveyed. The owner asked for every situation a participant meets, and the actions grew by 18, A26 to A43: 15 for participants and 3 for visitors. A31 and A35 can't run from a stage yet. Surveyed again at `8310162` with the uncommitted changes on `ux-I63`: the server checks an email address with the rule of the browser's own email field, and a refusal points at the mistake ("An email address can’t have spaces"). The profile's save says "Profile saved.", and while the address isn't confirmed the Account section's note says "Mail goes to … Open the link we sent there to confirm it’s yours." A41 was retested. A1 and A20, which ask for an address, and A19 and A24, which meet the note, are marked for a retest. Surveyed again at `50aa52e` with the uncommitted changes on `ux-I52`: each preview's address names the file it shows, so a new preview is a new address, and "Set preview" says "Preview saved." Previews look the same everywhere, so only A31 was retested. Surveyed again at `dde0f28` with the uncommitted changes on `ux-I46`: the compo list's "Shown" tick box is "Seen by: Everyone / Only organisers", and so is the state on a compo's page; a hidden compo's page opens with a note and "Show it to everyone", and the organiser's entry form marks it "(only organisers see it)". A13 is marked for a retest that may fix I46, and A10 and A16, which use the compo's state, for a retest. Surveyed again at `a23f8fe` with the uncommitted changes on `ux-I38` and the design system's working copy: on a phone the entries list, an entry's file versions and the results stack, each row's other cells going under its name after their column's header. Wider screens are unchanged. A29 and A32 are retested for I38, and A5, A30 and A37, which reach these tables on a phone, are marked for a retest. On 2026-12-19 the owner asked for an action for every admin view: A44 to A70 cover a compo's entries, its downloads and results, results at the prizegiving, the schedule's triggers, the slide sets, the screen itself, assets, a user's confirmation email, party templates, tasks, the error log and sync. A67, A68, A69 and A70 need what `./fixture` doesn't set up: a failed task, errors in the log, a second copy of the site and a duplicate from it. An entry hosted in the browser (`/admin/host/{fileId}`) has no action, as the party has no entry made for a browser. Surveyed again at `5e9a550` with the uncommitted changes on `ux-I34` on 2026-12-19: under each day that "Coming up" on the Info page shows only in part, a link to that day on the whole schedule says how many of its events follow. A2, A14 and A36 are retested for I34. Surveyed again at `7dd01ac` with the uncommitted changes on `ux-I31-I32` on 2026-12-19: each compo on the Compos page says when its entries close, when it's shown and when its voting closes. A compo's Settings view has a new choice, "Held in", the event in the schedule where it is shown. The entry form gives each compo's closing time, and the schedule and "Coming up" say under each compo event what it means for the compos. A2, A27 and A36 are retested for I31 and I32.
+Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change. Surveyed again at `cdcf7cd` on `main` on 2026-12-18: the I10 change was committed as surveyed, and a dependency update changed no page. Every action now names the fixture's stage it starts at, and the ones whose details the party didn't hold use its own people and entries. Surveyed again the same day at `cdcf7cd` with the uncommitted changes on `ux-I26`: the voting page says the scale under each compo's heading, and "How voting works" no longer does. A3 is marked for a retest. Surveyed again the same day at `86d3052` with the uncommitted changes on `ux-I28`: each vote says what it saved, its points and its entry, in the status line, and in the note at the top of the page when it is posted with scripts off. A3 is marked for a retest. Surveyed again the same day at `bb60d2a` with the uncommitted changes on `ux-I30`: the Info page opens with "Coming up", the next three events, and a button to the whole schedule, which moved to its own page, `/schedule`, counted as Info's in the navigation. A2 is marked for a retest. A17 starts at `/` too, at a party with no schedule, where it meets only "The schedule will be published soon.", now above the organisers' notes on a narrow window and in the same place on its desktop. Surveyed again at `ee046de` on `ux-I30`, after the I30 change was committed as surveyed. The owner asked for every situation a participant meets, and the actions grew by 18, A26 to A43: 15 for participants and 3 for visitors. A31 and A35 can't run from a stage yet. Surveyed again at `8310162` with the uncommitted changes on `ux-I63`: the server checks an email address with the rule of the browser's own email field, and a refusal points at the mistake ("An email address can’t have spaces"). The profile's save says "Profile saved.", and while the address isn't confirmed the Account section's note says "Mail goes to … Open the link we sent there to confirm it’s yours." A41 was retested. A1 and A20, which ask for an address, and A19 and A24, which meet the note, are marked for a retest. Surveyed again at `50aa52e` with the uncommitted changes on `ux-I52`: each preview's address names the file it shows, so a new preview is a new address, and "Set preview" says "Preview saved." Previews look the same everywhere, so only A31 was retested. Surveyed again at `dde0f28` with the uncommitted changes on `ux-I46`: the compo list's "Shown" tick box is "Seen by: Everyone / Only organisers", and so is the state on a compo's page; a hidden compo's page opens with a note and "Show it to everyone", and the organiser's entry form marks it "(only organisers see it)". A13 is marked for a retest that may fix I46, and A10 and A16, which use the compo's state, for a retest. Surveyed again at `a23f8fe` with the uncommitted changes on `ux-I38` and the design system's working copy: on a phone the entries list, an entry's file versions and the results stack, each row's other cells going under its name after their column's header. Wider screens are unchanged. A29 and A32 are retested for I38, and A5, A30 and A37, which reach these tables on a phone, are marked for a retest. On 2026-12-19 the owner asked for an action for every admin view: A44 to A70 cover a compo's entries, its downloads and results, results at the prizegiving, the schedule's triggers, the slide sets, the screen itself, assets, a user's confirmation email, party templates, tasks, the error log and sync. A67, A68, A69 and A70 need what `./fixture` doesn't set up: a failed task, errors in the log, a second copy of the site and a duplicate from it. An entry hosted in the browser (`/admin/host/{fileId}`) has no action, as the party has no entry made for a browser. Surveyed again at `5e9a550` with the uncommitted changes on `ux-I34` on 2026-12-19: under each day that "Coming up" on the Info page shows only in part, a link to that day on the whole schedule says how many of its events follow. A2, A14 and A36 are retested for I34. Surveyed again at `7dd01ac` with the uncommitted changes on `ux-I31-I32` on 2026-12-19: each compo on the Compos page says when its entries close, when it's shown and when its voting closes. A compo's Settings view has a new choice, "Held in", the event in the schedule where it is shown. The entry form gives each compo's closing time, and the schedule and "Coming up" say under each compo event what it means for the compos. A2, A27 and A36 are retested for I31 and I32. Surveyed again at `619a4e6` with the uncommitted changes on `ux-I84-I85` on 2026-12-19: every slide set's page says what the screen does now, with the way to change it, and the navigation says "On screen" after the view of the screen that the hall sees. No action was added or removed.
 
 ## Running it for a test
 
@@ -135,10 +135,10 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 | A52 | Organiser | Add a rule to the photo compo. | 2 | Desktop | 2026-12-19 | Success | 1, and 1 in A14, 1 in A44, 1 in A57 |
 | A53 | Organiser | Take a cancelled seminar off the schedule. | 2 | Desktop | 2026-12-19 | Success | 1 |
 | A54 | Organiser | Make a compo stop taking entries by itself. | 1 | Desktop | 2026-12-19 | With trouble | 2, and 2 in A14 |
-| A55 | Organiser | Get the big screen going through the slides again. | 3 | Desktop | 2026-12-19 | Success | 2 |
-| A56 | Organiser | Add a slide about the last bus. | 3 | Desktop | 2026-12-19 | Success | 1, and 2 in A55 |
-| A57 | Organiser | Correct the Wi-Fi password on the big screen. | 2 | Desktop | 2026-12-19 | Success | 1, and 3 in A55, A56 |
-| A58 | Organiser | Show a QR code of the photo gallery on the big screen. | 1 | Desktop | 2026-12-19 | Success | 2 in A55, 1 in A56 |
+| A55 | Organiser | Get the big screen going through the slides again. | 3 | Desktop | 2026-12-19 | Success | 1 in A62 |
+| A56 | Organiser | Add a slide about the last bus. | 3 | Desktop | 2026-12-19 | Success | 2, and 1 in A62 |
+| A57 | Organiser | Correct the Wi-Fi password on the big screen. | 2 | Desktop | 2026-12-19 | Success | 1, and 1 in A56, 1 in A62 |
+| A58 | Organiser | Show a QR code of the photo gallery on the big screen. | 1 | Desktop | 2026-12-19 | Success with trouble | 2, and 2 in A56, 1 in A62 |
 | A59 | Organiser | Put a new sponsor's logo on the big screen. | 2 | Desktop | 2026-12-19 | Success | 3, and 2 in A55, 1 in A56 |
 | A60 | Organiser | Show fewer sponsor logos each round. | 1 | Desktop | 2026-12-19 | Success | 1 in A18, 2 in A55, 1 in A59 |
 | A61 | Organiser | Put the big screen on the hall's projector. | 2 | Desktop | 2026-12-19 | Not counted | 1 |
@@ -408,7 +408,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. A few organisers, often during the party.
 - **Done when:** the big screen (`/screen`) shows the message.
 - **Touches:** `/admin/screen`, `/admin/screen/adhoc`, `infoscreen/`
-- **Status:** tested.
+- **Status:** retest: every slide set's page says what the screen does now, and the navigation says "On screen" after the view the screen shows (2026-12-19, `ux-I84-I85`).
 
 **Runs**
 
@@ -434,7 +434,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. A few organisers, before every compo.
 - **Done when:** the big screen shows a timer counting down from about ten minutes.
 - **Touches:** `/admin/screen/timer`, `timer/`
-- **Status:** tested.
+- **Status:** retest: every slide set's page says what the screen does now, and the navigation says "On screen" after the view the screen shows (2026-12-19, `ux-I84-I85`).
 
 **Runs**
 
@@ -455,7 +455,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. A few organisers, for every compo.
 - **Done when:** the big screen has shown the first entry and then the second.
 - **Touches:** `/admin/compos/{id}/run`, `/admin/screen/compos`, `compos/admin/`, `infoscreen/`
-- **Status:** retest: each compo says when its entries close and when it's shown, a compo's settings choose the event it is held in, and the schedule says what each event means for the compos (2026-12-19, `ux-I31-I32`). From 2026-12-18 it starts at the stage `deadline`, with the PC demo's seven entries.
+- **Status:** retest: every slide set's page says what the screen does now, and the navigation says "On screen" after the view the screen shows (2026-12-19, `ux-I84-I85`), and each compo says when its entries close and when it's shown, a compo's settings choose the event it is held in, and the schedule says what each event means for the compos (2026-12-19, `ux-I31-I32`). From 2026-12-18 it starts at the stage `deadline`, with the PC demo's seven entries.
 
 **Runs**
 
@@ -1568,7 +1568,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 3. The organisers, for every compo of every party.
 - **Done when:** the big screen has shown the pixel graphics results up to first place.
 - **Touches:** `/admin/screen/compos`, `/admin/compos/{id}/run-results`, `compos/admin/ResultsRunService.kt`, `compos/admin/CompoScreenRunningPage.kt`, `infoscreen/`
-- **Status:** retest: each compo says when its entries close and when it's shown, a compo's settings choose the event it is held in, and the schedule says what each event means for the compos (2026-12-19, `ux-I31-I32`). Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** retest: every slide set's page says what the screen does now, and the navigation says "On screen" after the view the screen shows (2026-12-19, `ux-I84-I85`), and each compo says when its entries close and when it's shown, a compo's settings choose the event it is held in, and the schedule says what each event means for the compos (2026-12-19, `ux-I31-I32`). Added on 2026-12-19, when the owner asked for an action for every admin view.
 
 **Runs**
 
@@ -1688,10 +1688,11 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 **Runs**
 
 - 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `midparty`, with the mock email: success, 4 commands, no wrong turns. It guessed which of the screen's views the hall shows (I84), and the page said nothing of auto run until it was on (I85). [Report](runs/2026-12-19-A55.md)
+- 2026-12-19 on `ux-I84-I85` at `619a4e6` with changes, from the stage `midparty`, with the mock email: success, 4 commands, no wrong turns, as in the run before. A retest watching I84 and I85: the tester went to the set the navigation marks "On screen", read why the screen held the welcome slide, and started auto run. [Report](runs/2026-12-19-A55-2.md)
 
 **Insights**
 
-- **I84. The info screen's views don't say which one the big screen shows.** Severity 1, open, seen in 2 of 2 runs (A55, A56), and in A57, A59, A58, A60.
+- **I84. The info screen's views don't say which one the big screen shows.** Severity 1, fixed on 2026-12-19 ([run](runs/2026-12-19-A57-2.md)), seen in 2 of 4 runs (A55, A56), and in A57, A59, A58, A60.
   - *What happened:* "I wasn't sure at first which of the six 'Info screen' links was the one on the big screen. 'Default' was a guess. The page then marked the welcome slide 'On screen', which confirmed it, but the sidebar doesn't say which set is the one being shown" (A55, step 2). "I guessed 'Default'. Only after opening it did the 'On screen' mark on the Welcome row tell me I had guessed right" (A56, step 1).
   - *Also in A57:* "I wasn't sure which list the hall screen is playing. Both Default and Morning loop have a 'Start auto run' button ... Only the 'On screen' tag on Welcome in Default hinted that Default is the one on air" (step 2). And: "the Morning loop page's 'On screen' preview shows the Welcome slide, which isn't in that list. I was briefly unsure whether that preview belongs to the list I'm looking at or to the screen as a whole" (step 8).
   - *Also in A59:* "The 'On screen' preview on the Sponsors page shows a slide from another set, and the page doesn't say whether the Sponsors set is ever shown or when" (step 10).
@@ -1700,7 +1701,8 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Why:* the navigation's group "Info screen" lists the slide sets, the compo slides and the timer alike (`Navigation.screenViews`). Only a set's own page marks the slide on the screen.
   - *Change:* the view the screen shows is marked in the navigation, such as "On screen" after its name.
   - *Belongs to:* app flow. A mark beside a destination's name may need the design system's navigation to hold one.
-- **I85. While auto run is off, the slide set's page doesn't say so, or what the screen holds.** Severity 3, open, seen in 2 of 2 runs (A55, A56), and in A57, A59, A58, A60.
+  - *Attempts:* 2026-12-19 on `ux-I84-I85`: the navigation's Info screen group says "On screen" after the view the screen shows: a slide set, Ad hoc, Compo slides or Timer. The design system gained the state: an item in a navigation group may say a changing state after its name, at the item's end, smaller than the name. Every set's page also names the set the screen shows, with a link to it (I85). Retested on 2026-12-19 with A55, A56, A57 and A58 ([A55](runs/2026-12-19-A55-2.md), [A56](runs/2026-12-19-A56-2.md), [A57](runs/2026-12-19-A57-2.md), [A58](runs/2026-12-19-A58-2.md)): the stumble didn't come back. Every tester went first to the set marked "On screen": "The 'On screen' label in the sidebar took me to the right set" (A55). The parties were built against the design system as pinned, so the mark sat right after the name rather than at the end of the line. Resolved: the owner had it committed and pushed.
+- **I85. While auto run is off, the slide set's page doesn't say so, or what the screen holds.** Severity 3, fixed on 2026-12-19 ([run](runs/2026-12-19-A58-2.md)), seen in 2 of 4 runs (A55, A56), and in A57, A59, A58, A60.
   - *What happened:* "the page could have said that auto run was off and the screen was holding one slide, the way it says 'Auto run is on' afterwards" (A55). "the 'Start auto run' button suggests auto run is off, so the screen may be stuck on the Welcome slide ... I couldn't tell whether my new slide will actually come up" (A56, steps 2 and 8).
   - *Also in A57:* "'Start auto run': I wasn't sure whether the screen is running a loop right now, or is held on one slide until I press it" (step 2).
   - *Also in A59:* "'Start auto run' on both Sponsors and Default made me unsure anything is running. I couldn't find out when the sponsor logos (and so mine) actually play in the hall" (step 15).
@@ -1709,6 +1711,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Why:* the set's page says "Auto run is on: the shown slides take turns on the screen." while it runs (`AdminScreenPage.autoRun`). With it off there is only "Start auto run".
   - *Change:* with auto run off: "Auto run is off: the screen holds “Welcome to Harbour Lights 2026”." above "Start auto run".
   - *Belongs to:* app copy.
+  - *Attempts:* 2026-12-19 on `ux-I84-I85`: every slide set's page starts with what the screen does now. On the set on screen while auto run is off, a warning: "Auto run is off, so the screen stays on “Welcome to Harbour Lights 2026”." with Start auto run. On any other set, a note: "The screen stays on “Welcome to Harbour Lights 2026” from Default, and auto run is off.", or while it runs "The screen runs Default, not these slides.", with "Go to Default" and "Run these slides instead" in place of Start auto run. Retested on 2026-12-19 with A55, A56, A57 and A58 ([A55](runs/2026-12-19-A55-2.md), [A56](runs/2026-12-19-A56-2.md), [A57](runs/2026-12-19-A57-2.md), [A58](runs/2026-12-19-A58-2.md)): the stumble didn't come back. Every tester read that auto run was off and what the screen held. A58's, which in the run before believed its new slide was on the way, "reasoned that my slide would never come up while the screen stays on Welcome". Two wished the result of adding a slide said so too (I128). Resolved: the owner had it committed and pushed.
 
 ### A56. Add a slide about the last bus
 
@@ -1722,18 +1725,28 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 **Runs**
 
 - 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success, 9 commands, no wrong turns. It guessed which view the hall shows (I84), doubted whether the new slide comes up with auto run off (I85), and made up a title it didn't know the screen shows. [Report](runs/2026-12-19-A56.md)
+- 2026-12-19 on `ux-I84-I85` at `619a4e6` with changes, from the stage `open`, with the mock email: success, 10 commands, no wrong turns, where the run before took 9. A retest watching I84 and I85: the tester went to the set marked "On screen", and knew from the warning that its slide wouldn't come up while auto run was off, so it started auto run, unsure whether a colleague had paused it on purpose (I128). [Report](runs/2026-12-19-A56-2.md)
 
 **Insights**
 
-- **I89. A text slide's form asks for a title without saying where it shows, and a slide's page has no preview.** Severity 2, open, seen in 1 of 1 runs, and in A57, A59, A58, A62.
+- **I89. A text slide's form asks for a title without saying where it shows, and a slide's page has no preview.** Severity 2, open, seen in 1 of 2 runs, and in A57, A59, A58, A62.
   - *What happened:* "the form wants a Title, but I only had a sentence. I made one up ('Last bus'). The form doesn't say whether the title appears on the big screen" (step 5). "the slide's own page has no preview of how it will look on the screen" (step 9).
   - *Also in A57:* "I wanted to see the corrected slide as the hall screen will show it. The 'On screen' preview only shows what is on air now. I found no preview of one slide that doesn't put it on the screen, so I checked the Info page instead" (step 6).
   - *Also in A59,* for an image slide: "The slide's own page has no picture of the image, only a list of file names. I had no way to see how the logo would look on the big screen ... without 'Show on screen', which would interrupt the live screen" (step 11).
   - *Also in A58:* "Opening the slide gave only the edit form. I expected a preview of the slide. The only way I found to see it was 'Show on screen', which puts it in front of the whole hall" (steps 9 and 14).
   - *Also in A62:* "The text slide form has no hint about what Content accepts ... It also has no preview of how the slide will look on the big screen. I had to trust that one sentence would look fine" (steps 8 to 10).
+  - *Also in A57, the retest of 2026-12-19:* "I would have liked a preview of the slide I had just edited" (step 5).
+  - *Also in A58, the retest of 2026-12-19:* "The slide's own page has no preview. I couldn't check what the QR slide looks like without watching the live screen" (step 8).
   - *Why:* "New text slide" has Title and Content with no hint. The slide's page has the form only; the set's page previews what is on the screen, not the slide being edited.
   - *Change:* a hint under Title, "The slide's heading on the screen.", and on the slide's page a preview of the slide as the screen shows it.
   - *Belongs to:* app flow.
+- **I128. After a slide is added while auto run is off, the result doesn't say it won't come up, or why auto run is off.** Severity 1, open, seen in 1 of 2 runs, and in A58.
+  - *What happened:* "The 'Last bus added' note did not say whether, or when, the slide would come up on the screen. I only knew because the auto run warning was right below it." And: "I had to decide whether starting auto run was part of my job or would undo something another organiser had chosen on purpose ... The page did not say who turned auto run off, or why" (steps 1 and 6).
+  - *Also in A58:* "the 'Party photos added' message didn't say the new slide wouldn't come up until auto run is on. I only knew because the warning stayed above the list" (step 7).
+  - *Why:* the result of adding a slide is "… added", and the set's page says auto run is off in a note under it. Auto run also stops by itself when a compo's slides are shown, and the page doesn't say when or why it stopped.
+  - *Change:* while auto run is off, the result "Last bus added. Auto run is off, so it comes up once you start it." The note could say when and why auto run stopped, such as "since PC demo's slides at 21:40".
+  - *Belongs to:* app copy.
+
 
 ### A57. Correct the Wi-Fi password on the big screen
 
@@ -1742,11 +1755,12 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some organisers, now and then.
 - **Done when:** the slide "Wi-Fi and network" says harbourNights26 and no longer byTheSea2026, and the rest of its text is as it was.
 - **Touches:** `/admin/screen/{slideSet}`, `/admin/screen/{slideSet}/{slideId}`, `infoscreen/admin/`, `/`
-- **Status:** retest: each compo says when its entries close and when it's shown, a compo's settings choose the event it is held in, and the schedule says what each event means for the compos (2026-12-19, `ux-I31-I32`). Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
 
 **Runs**
 
 - 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `midparty`, with the mock email: success, 8 commands, no wrong turns. It guessed which set the screen runs (I84, I85), found no way to see the slide as the screen shows it (I89), and guessed that ** makes bold. [Report](runs/2026-12-19-A57.md)
+- 2026-12-19 on `ux-I84-I85` at `619a4e6` with changes, from the stage `midparty`, with the mock email: success, 7 commands, no wrong turns, where the run before took 8. A retest watching I84 and I85: the tester went to the set marked "On screen", and knew the corrected slide wasn't on the screen while auto run was off. It wished for a preview of the slide (I89). [Report](runs/2026-12-19-A57-2.md)
 
 **Insights**
 
@@ -1770,6 +1784,22 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 **Runs**
 
 - 2026-12-19 on `ux-I38` at `7e7f76d`, from the stage `open`, with the mock email: success, 17 commands, no wrong turns. "Party photos added" looked finished while auto run was off (I85), and the only way to see the slide was to put it on the screen (I89). [Report](runs/2026-12-19-A58.md)
+- 2026-12-19 on `ux-I84-I85` at `619a4e6` with changes, from the stage `open`, with the mock email: success with trouble, 25 commands, no wrong turns, where the run before took 17. A retest watching I84 and I85: the slide was added at the 7th command, and the tester knew it wouldn't come up while auto run was off, so it started auto run. The other 18 went to seeing the slide on the screen: no preview (I89), a slide shown by hand had moved on before it looked (I130), and its code came out small without a description (I129). [Report](runs/2026-12-19-A58-2.md)
+
+**Insights**
+
+- **I129. A QR code slide without a description draws its code small.** Severity 2, open, seen in 1 of 2 runs.
+  - *What happened:* "My QR code came out much smaller than the one on 'Vote from your phone', probably because I left Description empty. I worry it is too small to scan from across the hall. Nothing told me the description changes the layout" (step 13). In the preview the new code was about 140 px wide, and the one of "Vote from your phone" about 310 px.
+  - *Why:* the code takes 35% of the slide's column (`assets/screen/`, `.QrCodeSlide .qrcode`), and the column is only as wide as its text. Without a description it is as wide as the title, "Party photos".
+  - *Change:* the code at one size, large enough to scan across the hall, with or without a description.
+  - *Belongs to:* app: the info screen's own stylesheet.
+
+- **I130. A slide shown by hand while auto run is on moves on after ten seconds.** Severity 1, open, seen in 1 of 2 runs.
+  - *What happened:* "'Show on screen' said 'Party photos on screen', but the list right away said Welcome was on screen and the preview showed Wi-Fi. With auto run on, 'Show on screen' seems to flash the slide and move on at once, so it didn't help me check it. The message and the list disagreed" (step 12).
+  - *Why:* a slide shown by hand gets one turn of auto run, ten seconds. By the time the tester looked, the list marked the next slide, under the result "Party photos on screen". The tester wanted to see its slide, which a preview would give (I89).
+  - *Change:* the result says how long: "Party photos is on screen until auto run moves on in 10 seconds". Or showing a slide by hand pauses auto run, and says so.
+  - *Belongs to:* app flow.
+
 
 ### A59. Put a new sponsor's logo on the big screen
 
@@ -1778,7 +1808,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some organisers, a few times a party.
 - **Done when:** the sponsors' slide set has a shown image slide of lighthouse-labs.png.
 - **Touches:** `/admin/screen/{slideSet}`, `/admin/assets`, `assets/`, `infoscreen/admin/`
-- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** retest: every slide set's page says what the screen does now, and the navigation says "On screen" after the view the screen shows (2026-12-19, `ux-I84-I85`). Added on 2026-12-19, when the owner asked for an action for every admin view.
 
 **Runs**
 
@@ -1810,7 +1840,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. Some organisers, once a party.
 - **Done when:** the sponsors' slide set shows one image slide a round (`slideset.max_image_slides` is 1).
 - **Touches:** `/admin/screen/{slideSet}`, `/admin/screen/slideset/{id}/images`, `infoscreen/`
-- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** retest: every slide set's page says what the screen does now, and the navigation says "On screen" after the view the screen shows (2026-12-19, `ux-I84-I85`). Added on 2026-12-19, when the owner asked for an action for every admin view.
 
 **Runs**
 
@@ -1823,7 +1853,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. One organiser, once a party, and again after a restart.
 - **Done when:** the browser shows the info screen (`/screen` in the browser's log).
 - **Touches:** `/admin/screen`, `/screen`, `infoscreen/InfoScreenRouting.kt`, `assets/screen/`
-- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view. The first run doesn't count: the test browser shows no new tab, and the link to the screen opens one. The action is to run again once the test browser follows new tabs.
+- **Status:** retest: every slide set's page says what the screen does now, and the navigation says "On screen" after the view the screen shows (2026-12-19, `ux-I84-I85`). Added on 2026-12-19, when the owner asked for an action for every admin view. The first run doesn't count: the test browser shows no new tab, and the link to the screen opens one. The action is to run again once the test browser follows new tabs.
 
 **Runs**
 
@@ -1844,7 +1874,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. Some organisers, once a party.
 - **Done when:** a new slide set holds a shown text slide with that sentence.
 - **Touches:** `/admin/screen/new`, `/admin/screen/{slideSet}`, `/admin/screen/{slideSet}/new/textslide`, `infoscreen/admin/`, `templates/Navigation.kt`
-- **Status:** tested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+- **Status:** retest: every slide set's page says what the screen does now, and the navigation says "On screen" after the view the screen shows (2026-12-19, `ux-I84-I85`). Added on 2026-12-19, when the owner asked for an action for every admin view.
 
 **Runs**
 
@@ -1857,9 +1887,13 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Why:* the only way to a new set is "More for <set>" on a set's page. The navigation's Info screen group lists the sets and nothing else.
   - *Change:* "New slide set" at the end of the navigation's Info screen group, or as a button on the page of the sets.
   - *Belongs to:* app flow.
-- **I106. The slides' column "Shown" reads as "on the screen now".** Severity 1, open, seen in 1 of 1 runs, and in A58.
+- **I106. The slides' column "Shown" reads as "on the screen now".** Severity 1, open, seen in 1 of 1 runs, and in A58, A55, A56, A57.
   - *What happened:* "The 'Shown' column was ticked from the start. For a moment I worried that 'Shown' meant the slide was already on the big screen in the hall. The 'On screen' preview below, still showing the Welcome slide, reassured me" (step 11).
   - *Also in A58:* "'Shown' read as 'is on the screen', when the screen was actually stuck on one slide."
+  - *Also in A55, the retest of 2026-12-19:* "Without the checkbox names, 'Shown' on its own could read as 'is on screen now'."
+  - *Also in A56, the retest of 2026-12-19:* "I took 'Shown' to mean the slide is part of the big screen's rotation ... The checkbox names in the list helped."
+  - *Also in A57, the retest of 2026-12-19:* "the heading 'Shown' alone could mean 'on screen now', but the slide on screen is marked separately with 'On screen'."
+  - *Also in A58, the retest of 2026-12-19:* "I guessed it means 'in the rotation'. The checkbox's spoken label 'Show … in auto run' is clearer than the header."
   - *Why:* the column's header is "Shown", while its boxes are named "Show … in auto run", and the slide on the screen is marked "On screen" in the same table.
   - *Change:* the header "In auto run".
   - *Belongs to:* app copy.

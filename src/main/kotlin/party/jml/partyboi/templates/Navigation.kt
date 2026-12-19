@@ -1,7 +1,10 @@
 package party.jml.partyboi.templates
 
 import party.jml.partyboi.auth.User
+import party.jml.partyboi.data.UUIDv7
+import party.jml.partyboi.infoscreen.InfoScreenState
 import party.jml.partyboi.infoscreen.SlideSetRow
+import party.jml.partyboi.infoscreen.slides.TimerSlide
 
 /**
  * A destination. [icon] names the design system's icon for it, which the new layout shows beside the label. A path
@@ -12,6 +15,8 @@ data class NavItem(
     val label: String,
     val icon: String = "file",
     val also: Regex? = null,
+    /** A state said after the label, such as "On screen": one that changes, never a normal one. */
+    val state: String? = null,
 )
 
 object Navigation {
@@ -57,13 +62,29 @@ object Navigation {
     /**
      * The info screen's views: the default set first, the others by name, the set shown at once (ad hoc), then
      * the compos' slides and the timer. Running a compo's slides is a page of the compo's, but a view of the screen.
+     * The view whose address is [onScreen] says "On screen": testers couldn't tell which set the hall was seeing.
      */
-    fun screenViews(slideSets: List<SlideSetRow>): List<NavItem> {
+    fun screenViews(slideSets: List<SlideSetRow>, onScreen: String? = null): List<NavItem> {
         val (adhoc, sets) = slideSets.partition { it.id == SlideSetRow.ADHOC }
         val ordered = sets.sortedWith(compareBy({ it.id != SlideSetRow.DEFAULT }, { it.name.lowercase() })) + adhoc
-        return ordered.map { NavItem("/admin/screen/${it.id}", it.name, icon = if (it.id == SlideSetRow.ADHOC) "speakerphone" else "playlist") } +
-            NavItem("/admin/screen/compos", "Compo slides", icon = "trophy", also = Regex("^/admin/compos/[^/]+/run(-results)?$")) +
-            NavItem("/admin/screen/timer", "Timer", icon = "hourglass")
+        val views = ordered.map { NavItem("/admin/screen/${it.id}", it.name, icon = if (it.id == SlideSetRow.ADHOC) "speakerphone" else "playlist") } +
+            NavItem(COMPO_SLIDES, "Compo slides", icon = "trophy", also = Regex("^/admin/compos/[^/]+/run(-results)?$")) +
+            NavItem(TIMER, "Timer", icon = "hourglass")
+        return views.map { if (it.url == onScreen) it.copy(state = "On screen") else it }
+    }
+
+    const val COMPO_SLIDES = "/admin/screen/compos"
+    const val TIMER = "/admin/screen/timer"
+
+    /**
+     * The address of the view the screen shows now: a slide set's, the ad hoc message's, or for a slide that is in
+     * no set, the timer's or the compos' slides'. Null while the screen has shown nothing yet.
+     */
+    fun onScreen(state: InfoScreenState): String? = when {
+        state.id == UUIDv7.Empty -> null
+        state.slideSet != null -> "/admin/screen/${state.slideSet}"
+        state.slide is TimerSlide -> TIMER
+        else -> COMPO_SLIDES
     }
 
     /**
