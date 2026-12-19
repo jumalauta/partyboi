@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
-val kotlin_version = "2.4.21"
+val kotlin_version = "2.5.0"
 val logback_version: String = "1.6.10"
 val postgres_version: String = "42.7.15"
 val h2_version: String = "2.5.252"
