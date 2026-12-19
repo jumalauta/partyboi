@@ -1,0 +1,442 @@
+{
+  "partyboiTemplate": 1,
+  "exportedAt": "2026-06-30T18:00:00Z",
+  "instanceName": "Harbour Lights 2026",
+  "generalRules": "All entries must be **released for the first time** at Harbour Lights 2026 and must not have been shown in public before.\n\n- One entry per author in each compo. Group entries count for every member.\n- Deadlines are firm — ask the organisers at the info desk before the deadline if you need more time; we'll try to help.\n- Include an `info.txt` with the names of the authors, the platform and anything the organisers should know to show the entry.\n- Entries that use AI generated content must say so when they are submitted.\n- The organisers may disqualify an entry that breaks these rules or the code of conduct.\n\nThe results are announced at the prizegiving on Sunday. Prizes are paid within two weeks after the party.",
+  "partyDays": 3,
+  "timeZone": "Europe/Helsinki",
+  "resultsFileHeader": "   __ __          __                    __   _      __   __\n  / // /__ _____ / /  ___  __ ______   / /  (_)__ _/ /  / /____\n / _  / _ `/ __// _ \\/ _ \\/ // / __/  / /__/ / _ `/ _ \\/ __(_-<\n/_//_/\\_,_/_/  /_.__/\\___/\\_,_/_/    /____/_/\\_, /_//_/\\__/___/\n                                            /___/   2026 results",
+  "compos": [
+    {
+      "name": "Pixel graphics",
+      "rules": "Pixel art made by hand, one pixel at a time.\n\n- Maximum resolution 640 × 512 pixels, at most 256 colours.\n- Submit the final picture as PNG and **at least four work stages** in the same archive.\n- No scanned, traced or converted pictures. No AI generated content.",
+      "requireFile": true,
+      "fileFormats": [
+        "png",
+        "gif",
+        "zip"
+      ],
+      "changeoverSec": 15,
+      "defaultSlotSec": 30
+    },
+    {
+      "name": "Fast music",
+      "rules": "Everyone gets the same sample pack at 18:00 on Friday and has two hours to make a song with it. The jury chooses the winners on stage.",
+      "requireFile": false,
+      "manualResults": true
+    },
+    {
+      "name": "Tracked music",
+      "rules": "Music made with a tracker.\n\n- Any tracker and format that OpenMPT plays: MOD, S3M, XM or IT.\n- Maximum length 4 minutes. Longer songs are faded out on the big screen.\n- Maximum file size 8 MB.\n- Samples are fine; \"ripped from a commercial song\" isn't.",
+      "requireFile": true,
+      "fileFormats": [
+        "mod",
+        "s3m",
+        "xm",
+        "it",
+        "zip"
+      ],
+      "changeoverSec": 10,
+      "defaultSlotSec": 240
+    },
+    {
+      "name": "Combined intro",
+      "rules": "Intros of at most 64 kilobytes for any platform.\n\n- The size limit counts the whole executable, data included.\n- Windows intros run on the compo machine: AMD Ryzen 9, Radeon RX 7900 XTX, Windows 11.\n- Other platforms run on real hardware where the organisers have it, and on an emulator otherwise.",
+      "requireFile": true,
+      "fileFormats": [
+        "zip"
+      ],
+      "changeoverSec": 30,
+      "defaultSlotSec": 300
+    },
+    {
+      "name": "PC demo",
+      "rules": "Demos for Windows with no size limit.\n\n- The demo must run on the compo machine: AMD Ryzen 9, Radeon RX 7900 XTX, Windows 11.\n- Maximum length 8 minutes.\n- Send a video capture as well, in case the demo does not run.",
+      "requireFile": true,
+      "fileFormats": [
+        "zip"
+      ],
+      "changeoverSec": 45,
+      "defaultSlotSec": 480
+    },
+    {
+      "name": "Photo",
+      "rules": "This year’s theme is **Harbour at night**. The photos are shown without the names of their authors.\n\n- Taken by you during the last twelve months.\n- Colour correction is allowed, collages and composites are not.\n- JPEG, at least 2000 pixels on the long side.",
+      "requireFile": true,
+      "fileFormats": [
+        "jpeg",
+        "png"
+      ],
+      "hideAuthor": true,
+      "changeoverSec": 5,
+      "defaultSlotSec": 20
+    },
+    {
+      "name": "Wild",
+      "rules": "Anything that does not fit another compo: videos, animations, hardware hacks and live acts.\n\n- Maximum length 6 minutes.\n- Live acts must be agreed with the organisers before the deadline.",
+      "requireFile": true,
+      "fileFormats": [
+        "mp4",
+        "webm",
+        "zip"
+      ],
+      "changeoverSec": 60,
+      "defaultSlotSec": 360
+    },
+    {
+      "name": "Shader showdown",
+      "rules": "A live coding tournament on stage. Sign up at the info desk.",
+      "requireFile": false,
+      "manualResults": true
+    }
+  ],
+  "events": [
+    {
+      "name": "Organisers set up the hall and the network",
+      "start": {
+        "dayOffset": 0,
+        "time": "10:00"
+      },
+      "end": {
+        "dayOffset": 0,
+        "time": "15:30"
+      },
+      "visible": false
+    },
+    {
+      "name": "Doors open",
+      "start": {
+        "dayOffset": 0,
+        "time": "16:00"
+      }
+    },
+    {
+      "name": "Opening ceremony",
+      "start": {
+        "dayOffset": 0,
+        "time": "17:00"
+      },
+      "end": {
+        "dayOffset": 0,
+        "time": "17:30"
+      }
+    },
+    {
+      "name": "Seminar: Sizecoding on the Commodore 64 in 256 bytes or less",
+      "start": {
+        "dayOffset": 0,
+        "time": "18:00"
+      },
+      "end": {
+        "dayOffset": 0,
+        "time": "19:00"
+      }
+    },
+    {
+      "name": "Fast music compo",
+      "start": {
+        "dayOffset": 0,
+        "time": "20:00"
+      },
+      "end": {
+        "dayOffset": 0,
+        "time": "21:00"
+      }
+    },
+    {
+      "name": "Live set: Mökki Collective",
+      "start": {
+        "dayOffset": 0,
+        "time": "22:00"
+      },
+      "end": {
+        "dayOffset": 0,
+        "time": "23:30"
+      }
+    },
+    {
+      "name": "Breakfast and coffee at the info desk",
+      "start": {
+        "dayOffset": 1,
+        "time": "10:00"
+      },
+      "end": {
+        "dayOffset": 1,
+        "time": "11:00"
+      }
+    },
+    {
+      "name": "Seminar: From a Shadertoy sketch to a party demo",
+      "start": {
+        "dayOffset": 1,
+        "time": "12:00"
+      },
+      "end": {
+        "dayOffset": 1,
+        "time": "13:00"
+      }
+    },
+    {
+      "name": "Pixel graphics compo",
+      "start": {
+        "dayOffset": 1,
+        "time": "14:00"
+      },
+      "triggers": [
+        {
+          "type": "openCloseSubmitting",
+          "compoIndex": 0,
+          "open": false
+        },
+        {
+          "type": "openCloseVoting",
+          "compoIndex": 0,
+          "open": true
+        }
+      ]
+    },
+    {
+      "name": "Sauna opens",
+      "start": {
+        "dayOffset": 1,
+        "time": "15:00"
+      },
+      "end": {
+        "dayOffset": 1,
+        "time": "23:00"
+      }
+    },
+    {
+      "name": "Tracked music compo",
+      "start": {
+        "dayOffset": 1,
+        "time": "16:30"
+      },
+      "triggers": [
+        {
+          "type": "openCloseSubmitting",
+          "compoIndex": 2,
+          "open": false
+        },
+        {
+          "type": "openCloseVoting",
+          "compoIndex": 2,
+          "open": true
+        }
+      ]
+    },
+    {
+      "name": "Pixel graphics voting closes",
+      "start": {
+        "dayOffset": 1,
+        "time": "18:00"
+      },
+      "visible": false,
+      "triggers": [
+        {
+          "type": "openCloseVoting",
+          "compoIndex": 0,
+          "open": false
+        }
+      ]
+    },
+    {
+      "name": "Combined intro compo",
+      "start": {
+        "dayOffset": 1,
+        "time": "19:00"
+      },
+      "triggers": [
+        {
+          "type": "openCloseSubmitting",
+          "compoIndex": 3,
+          "open": false
+        },
+        {
+          "type": "openCloseVoting",
+          "compoIndex": 3,
+          "open": true
+        }
+      ]
+    },
+    {
+      "name": "Panel: Running a demoparty with twelve volunteers",
+      "start": {
+        "dayOffset": 1,
+        "time": "20:00"
+      },
+      "end": {
+        "dayOffset": 1,
+        "time": "21:00"
+      }
+    },
+    {
+      "name": "PC demo deadline",
+      "start": {
+        "dayOffset": 1,
+        "time": "21:00"
+      },
+      "triggers": [
+        {
+          "type": "openCloseSubmitting",
+          "compoIndex": 4,
+          "open": false
+        }
+      ]
+    },
+    {
+      "name": "Photo and wild deadline",
+      "start": {
+        "dayOffset": 1,
+        "time": "21:30"
+      },
+      "triggers": [
+        {
+          "type": "openCloseSubmitting",
+          "compoIndex": 5,
+          "open": false
+        },
+        {
+          "type": "openCloseSubmitting",
+          "compoIndex": 6,
+          "open": false
+        }
+      ]
+    },
+    {
+      "name": "PC demo compo",
+      "start": {
+        "dayOffset": 1,
+        "time": "22:00"
+      },
+      "triggers": [
+        {
+          "type": "openCloseVoting",
+          "compoIndex": 4,
+          "open": true
+        }
+      ]
+    },
+    {
+      "name": "Photo and wild compos",
+      "start": {
+        "dayOffset": 1,
+        "time": "23:30"
+      },
+      "triggers": [
+        {
+          "type": "openCloseVoting",
+          "compoIndex": 5,
+          "open": true
+        },
+        {
+          "type": "openCloseVoting",
+          "compoIndex": 6,
+          "open": true
+        }
+      ]
+    },
+    {
+      "name": "Voting closes",
+      "start": {
+        "dayOffset": 2,
+        "time": "11:00"
+      },
+      "triggers": [
+        {
+          "type": "closeVotingForAllCompos"
+        }
+      ]
+    },
+    {
+      "name": "Prizegiving",
+      "start": {
+        "dayOffset": 2,
+        "time": "12:00"
+      },
+      "end": {
+        "dayOffset": 2,
+        "time": "13:00"
+      }
+    },
+    {
+      "name": "Party ends, see you next summer",
+      "start": {
+        "dayOffset": 2,
+        "time": "14:00"
+      }
+    }
+  ],
+  "slideSets": [
+    {
+      "id": "default",
+      "name": "Default",
+      "icon": "circle-info",
+      "slides": [
+        {
+          "type": "text",
+          "title": "Welcome to Harbour Lights 2026",
+          "content": "Three days of demos, music and graphics by the sea.\n\n- The info desk is open from 9 to 23 by the main entrance.\n- Wear your wristband at all times.\n- Quiet hours in the sleeping hall from 2 to 9."
+        },
+        {
+          "type": "text",
+          "title": "Wi-Fi and network",
+          "content": "Network **harbourlights**, password **byTheSea2026**.\n\nWired network at every seat: plug in and get an address from DHCP. Please don't run your own DHCP or Wi-Fi access points."
+        },
+        {
+          "type": "qrCode",
+          "title": "Vote from your phone",
+          "qrcode": "https://harbourlights.example/vote",
+          "description": "Register your vote key at the info desk, then vote for your favourites until 11:00 on Sunday."
+        },
+        {
+          "type": "text",
+          "title": "Sauna",
+          "content": "The sauna by the pier is heated from 15 to 23 on Saturday. Towels at the info desk.\n\nMen 15–17, women 17–19, mixed 19–23 with swimwear."
+        },
+        {
+          "type": "text",
+          "title": "Code of conduct",
+          "content": "Harbour Lights is for everyone. Harassment of any kind is not tolerated.\n\nIf something happens, talk to anyone in an orange shirt — or call the safety team on **+358 40 123 4567**, day and night. We listen, and we act."
+        },
+        {
+          "type": "qrCode",
+          "title": "Party chat",
+          "qrcode": "https://chat.harbourlights.example/",
+          "description": "Questions, lost and found and the latest schedule changes."
+        }
+      ]
+    },
+    {
+      "id": "sponsors",
+      "name": "Sponsors",
+      "icon": "star",
+      "maxImageSlides": 2,
+      "slides": [
+        {
+          "type": "text",
+          "title": "Thank you to our sponsors",
+          "content": "Harbour Lights is made possible by the people and companies who support the scene. Visit their tables in the lobby."
+        }
+      ]
+    },
+    {
+      "id": "morning",
+      "name": "Morning loop",
+      "icon": "sun",
+      "slides": [
+        {
+          "type": "text",
+          "title": "Good morning",
+          "content": "Breakfast is served at the info desk until 11.\n\nThe seminar room opens at 11:30."
+        },
+        {
+          "type": "qrCode",
+          "title": "Today’s schedule",
+          "qrcode": "https://harbourlights.example/schedule",
+          "description": "Times change during the party. The schedule online is always the latest one."
+        }
+      ]
+    }
+  ]
+}

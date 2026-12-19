@@ -2,7 +2,7 @@
 
 This is Partyboi, a demoparty competition and info screen management system.
 
-Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change. Surveyed again at `cdcf7cd` on `main` on 2026-12-18: the I10 change was committed as surveyed, and a dependency update changed no page. Every action now names the fixture's stage it starts at, and the ones whose details the party didn't hold use its own people and entries. Surveyed again the same day at `cdcf7cd` with the uncommitted changes on `ux-I26`: the voting page says the scale under each compo's heading, and "How voting works" no longer does. A3 is marked for a retest. Surveyed again the same day at `86d3052` with the uncommitted changes on `ux-I28`: each vote says what it saved, its points and its entry, in the status line, and in the note at the top of the page when it is posted with scripts off. A3 is marked for a retest. Surveyed again the same day at `bb60d2a` with the uncommitted changes on `ux-I30`: the Info page opens with "Coming up", the next three events, and a button to the whole schedule, which moved to its own page, `/schedule`, counted as Info's in the navigation. A2 is marked for a retest. A17 starts at `/` too, at a party with no schedule, where it meets only "The schedule will be published soon.", now above the organisers' notes on a narrow window and in the same place on its desktop. Surveyed again at `ee046de` on `ux-I30`, after the I30 change was committed as surveyed. The owner asked for every situation a participant meets, and the actions grew by 18, A26 to A43: 15 for participants and 3 for visitors. A31 and A35 can't run from a stage yet. Surveyed again at `8310162` with the uncommitted changes on `ux-I63`: the server checks an email address with the rule of the browser's own email field, and a refusal points at the mistake ("An email address can’t have spaces"). The profile's save says "Profile saved.", and while the address isn't confirmed the Account section's note says "Mail goes to … Open the link we sent there to confirm it’s yours." A41 was retested. A1 and A20, which ask for an address, and A19 and A24, which meet the note, are marked for a retest. Surveyed again at `50aa52e` with the uncommitted changes on `ux-I52`: each preview's address names the file it shows, so a new preview is a new address, and "Set preview" says "Preview saved." Previews look the same everywhere, so only A31 was retested. Surveyed again at `dde0f28` with the uncommitted changes on `ux-I46`: the compo list's "Shown" tick box is "Seen by: Everyone / Only organisers", and so is the state on a compo's page; a hidden compo's page opens with a note and "Show it to everyone", and the organiser's entry form marks it "(only organisers see it)". A13 is marked for a retest that may fix I46, and A10 and A16, which use the compo's state, for a retest. Surveyed again at `a23f8fe` with the uncommitted changes on `ux-I38` and the design system's working copy: on a phone the entries list, an entry's file versions and the results stack, each row's other cells going under its name after their column's header. Wider screens are unchanged. A29 and A32 are retested for I38, and A5, A30 and A37, which reach these tables on a phone, are marked for a retest.
+Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change. Surveyed again at `cdcf7cd` on `main` on 2026-12-18: the I10 change was committed as surveyed, and a dependency update changed no page. Every action now names the fixture's stage it starts at, and the ones whose details the party didn't hold use its own people and entries. Surveyed again the same day at `cdcf7cd` with the uncommitted changes on `ux-I26`: the voting page says the scale under each compo's heading, and "How voting works" no longer does. A3 is marked for a retest. Surveyed again the same day at `86d3052` with the uncommitted changes on `ux-I28`: each vote says what it saved, its points and its entry, in the status line, and in the note at the top of the page when it is posted with scripts off. A3 is marked for a retest. Surveyed again the same day at `bb60d2a` with the uncommitted changes on `ux-I30`: the Info page opens with "Coming up", the next three events, and a button to the whole schedule, which moved to its own page, `/schedule`, counted as Info's in the navigation. A2 is marked for a retest. A17 starts at `/` too, at a party with no schedule, where it meets only "The schedule will be published soon.", now above the organisers' notes on a narrow window and in the same place on its desktop. Surveyed again at `ee046de` on `ux-I30`, after the I30 change was committed as surveyed. The owner asked for every situation a participant meets, and the actions grew by 18, A26 to A43: 15 for participants and 3 for visitors. A31 and A35 can't run from a stage yet. Surveyed again at `8310162` with the uncommitted changes on `ux-I63`: the server checks an email address with the rule of the browser's own email field, and a refusal points at the mistake ("An email address can’t have spaces"). The profile's save says "Profile saved.", and while the address isn't confirmed the Account section's note says "Mail goes to … Open the link we sent there to confirm it’s yours." A41 was retested. A1 and A20, which ask for an address, and A19 and A24, which meet the note, are marked for a retest. Surveyed again at `50aa52e` with the uncommitted changes on `ux-I52`: each preview's address names the file it shows, so a new preview is a new address, and "Set preview" says "Preview saved." Previews look the same everywhere, so only A31 was retested. Surveyed again at `dde0f28` with the uncommitted changes on `ux-I46`: the compo list's "Shown" tick box is "Seen by: Everyone / Only organisers", and so is the state on a compo's page; a hidden compo's page opens with a note and "Show it to everyone", and the organiser's entry form marks it "(only organisers see it)". A13 is marked for a retest that may fix I46, and A10 and A16, which use the compo's state, for a retest. Surveyed again at `a23f8fe` with the uncommitted changes on `ux-I38` and the design system's working copy: on a phone the entries list, an entry's file versions and the results stack, each row's other cells going under its name after their column's header. Wider screens are unchanged. A29 and A32 are retested for I38, and A5, A30 and A37, which reach these tables on a phone, are marked for a retest. On 2026-12-19 the owner asked for an action for every admin view: A44 to A70 cover a compo's entries, its downloads and results, results at the prizegiving, the schedule's triggers, the slide sets, the screen itself, assets, a user's confirmation email, party templates, tasks, the error log and sync. A67, A68, A69 and A70 need what `./fixture` doesn't set up: a failed task, errors in the log, a second copy of the site and a duplicate from it. An entry hosted in the browser (`/admin/host/{fileId}`) has no action, as the party has no entry made for a browser.
 
 ## Running it for a test
 
@@ -45,7 +45,8 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   While tickets are on, the fixture prints a ticket no one has used yet: `7MYC2F64`, the same on every run.
 - **Files for uploads:** `ux/files/`, made up on 2026-12-18 for A6, A12 and A31: `cubedance.zip` and
   `beyond-the-breakwater-party.zip` (a readme and random bytes as the program) and `breakwater.png` (a 1920 × 1080
-  gradient).
+  gradient). On 2026-12-19, for A59 and A66: `lighthouse-labs.png` (a made-up sponsor's logo, 600 × 300) and
+  `harbour-lights-2026.json` (the party's own template, `src/fixture/resources/fixture/party.json`).
 - **Several at once:** from 2026-12-18 up to three tests run side by side, each on a party of its own: lane n has the
   database container `partyboi-ux` (`partyboi-ux2`, `partyboi-ux3`) on port 5435+n, the files in `build/ux-data`
   (`build/ux-data-2`, `-3`) and the app on 8129+n with `./fixture … --port`. Nothing is shared but the code.
@@ -123,6 +124,33 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 | A41 | Participant | Change the email address of your account. | 1 | Phone | 2026-12-18 | Success | 1 |
 | A42 | Visitor | Find out whom to call if something bad happens. | 1 | Phone | 2026-12-18 | Success | 1 |
 | A43 | Participant | Sign out of the info desk's computer. | 2 | Desktop | 2026-12-18 | Success | 2 |
+| A44 | Organiser | Put the demo compo's entries in the order they'll be shown. | 3 | Desktop | | Untested | |
+| A45 | Organiser | Keep a photo out of the photo compo. | 2 | Desktop | | Untested | |
+| A46 | Organiser | Let an entrant fix their song after the deadline. | 2 | Desktop | | Untested | |
+| A47 | Organiser | Get the demo compo's entries onto the compo machine. | 3 | Desktop | | Untested | |
+| A48 | Organiser | Put the jury's ranking of the fast music compo on the site. | 2 | Desktop | | Untested | |
+| A49 | Organiser | See who leads the tracked music compo. | 3 | Desktop | | Untested | |
+| A50 | Organiser | Show the pixel graphics results at the prizegiving. | 3 | Desktop | | Untested | |
+| A51 | Organiser | Get the entries and the results ready for scene.org. | 1 | Desktop | | Untested | |
+| A52 | Organiser | Add a rule to the photo compo. | 2 | Desktop | | Untested | |
+| A53 | Organiser | Take a cancelled seminar off the schedule. | 2 | Desktop | | Untested | |
+| A54 | Organiser | Make a compo stop taking entries by itself. | 1 | Desktop | | Untested | |
+| A55 | Organiser | Get the big screen going through the slides again. | 3 | Desktop | | Untested | |
+| A56 | Organiser | Add a slide about the last bus. | 3 | Desktop | | Untested | |
+| A57 | Organiser | Correct the Wi-Fi password on the big screen. | 2 | Desktop | | Untested | |
+| A58 | Organiser | Show a QR code of the photo gallery on the big screen. | 1 | Desktop | | Untested | |
+| A59 | Organiser | Put a new sponsor's logo on the big screen. | 2 | Desktop | | Untested | |
+| A60 | Organiser | Show fewer sponsor logos each round. | 1 | Desktop | | Untested | |
+| A61 | Organiser | Put the big screen on the hall's projector. | 2 | Desktop | | Untested | |
+| A62 | Organiser | Make a set of slides for the prizegiving. | 1 | Desktop | | Untested | |
+| A63 | Organiser | Delete the poster's draft from the site's files. | 1 | Desktop | | Untested | |
+| A64 | Organiser | Send a participant a new email to confirm their address. | 2 | Desktop | | Untested | |
+| A65 | Organiser | Save this year's setup for next year's party. | 1 | Desktop | | Untested | |
+| A66 | Organiser | Set up next year's party from this year's. | 1 | Desktop | | Untested | |
+| A67 | Organiser | Find out why a video entry has no preview. | 1 | Desktop | | Untested | |
+| A68 | Organiser | Find out what went wrong for a participant. | 1 | Desktop | | Untested | |
+| A69 | Organiser | Bring the venue's copy of the site up to date. | 1 | Desktop | | Untested | |
+| A70 | Organiser | Make an entry that is there twice one again. | 1 | Desktop | | Untested | |
 
 ### A1. Create yourself a user account
 
@@ -1287,6 +1315,253 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Why:* `/logout` clears the session and goes to the Info page (`AuthRouting.kt`).
   - *Change:* the Info page says "You have logged out." in the status line.
   - *Belongs to:* app copy.
+
+### A44. Put the demo compo's entries in the order they'll be shown
+
+- **Task:** You're getting the demo compo ready to show. Put its entries in the order they'll be shown: "Glass Harbour" first and "Beyond the Breakwater" last, the others as they are.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `deadline`. **Device:** desktop.
+- **How often:** 3. The organisers, for every compo of every party.
+- **Done when:** the PC demo's run order has "Glass Harbour" first and "Beyond the Breakwater" last, and the other entries in the order they had.
+- **Touches:** `/admin/compos/{id}/entries`, `compos/admin/AdminEditCompoPage.kt`, `compos/admin/AdminComposRouting.kt`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A45. Keep a photo out of the photo compo
+
+- **Task:** The photo "Fog" was on Instagram before the party, which the rules don't allow. Keep it out of the photo compo's show and its voting, but don't throw it away.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `deadline`. **Device:** desktop.
+- **How often:** 2. Some parties, now and then.
+- **Done when:** the entry "Fog" isn't qualified, and it still exists with its file.
+- **Touches:** `/admin/compos/{id}/entries`, `compos/admin/AdminEditCompoPage.kt`, `compos/admin/AdminComposRouting.kt`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A46. Let an entrant fix their song after the deadline
+
+- **Task:** Tsunami asks to fix a broken sample in their song "Undertow", though the deadline has passed. You agree: let them send a new version.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `deadline`. **Device:** desktop.
+- **How often:** 2. Some entrants each party, after a deadline.
+- **Done when:** "Undertow" can be changed by its entrant (`entry.allow_edit`), and no other entry can.
+- **Touches:** `/admin/compos/{id}/entries`, `compos/admin/AdminEditCompoPage.kt`, `compos/admin/AdminComposRouting.kt`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A47. Get the demo compo's entries onto the compo machine
+
+- **Task:** Get all of the demo compo's entries onto this computer, the compo machine, for the show.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `deadline`. **Device:** desktop.
+- **How often:** 3. The organisers, for every compo of every party.
+- **Done when:** the browser downloaded the PC demo's entries (`/admin/compos/{id}/download` in the browser's log).
+- **Touches:** `/admin/compos`, `/admin/compos/{id}/entries`, `/admin/compos/{id}/download`, `compos/admin/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A48. Put the jury's ranking of the fast music compo on the site
+
+- **Task:** The fast music compo had a jury, not a vote. It ranked "Sample Pack Surprise" by DJ Saimaa first, "Sixteen Bars of Panic" by Tsunami second, and Otto von Oscilloscope's song, which has no title, third. Put the jury's results on the site.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `voting`. **Device:** desktop.
+- **How often:** 2. Some parties, for a compo with a jury.
+- **Done when:** the fast music compo has three results: DJ Saimaa's "Sample Pack Surprise" first, Tsunami's "Sixteen Bars of Panic" second and Otto von Oscilloscope's third.
+- **Touches:** `/admin/compos/{id}/results`, `/admin/compos/{id}/manual-results/{rid}`, `compos/admin/AdminEditCompoPage.kt`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A49. See who leads the tracked music compo
+
+- **Task:** Voting is still open. Before the prizegiving, find out which song leads the tracked music compo.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `voting`. **Device:** desktop.
+- **How often:** 3. The organisers, for every compo of every party.
+- **Done when:** the tester names the tracked music entry with the most points, and the results aren't public.
+- **Touches:** `/admin/compos/{id}/results`, `compos/admin/AdminEditCompoPage.kt`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A50. Show the pixel graphics results at the prizegiving
+
+- **Task:** It's the prizegiving. Show the pixel graphics compo's results on the big screen, from last place to the winner.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `ended`. **Device:** desktop.
+- **How often:** 3. The organisers, for every compo of every party.
+- **Done when:** the big screen has shown the pixel graphics results up to first place.
+- **Touches:** `/admin/screen/compos`, `/admin/compos/{id}/run-results`, `compos/admin/ResultsRunService.kt`, `compos/admin/CompoScreenRunningPage.kt`, `infoscreen/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A51. Get the entries and the results ready for scene.org
+
+- **Task:** The party is over. Get every entry and the results file, ready to put on scene.org.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `ended`. **Device:** desktop.
+- **How often:** 1. One organiser, once a party.
+- **Done when:** the browser downloaded every entry (`/admin/compos/entries.zip`) and the results (`/admin/compos/results.txt` or `results-with-info.txt`).
+- **Touches:** `/admin/compos`, `/admin/compos/entries.zip`, `/admin/compos/results.txt`, `/admin/compos/results-with-info.txt`, `compos/admin/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A52. Add a rule to the photo compo
+
+- **Task:** Add a rule to the photo compo: "Photos must be taken during the party."
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
+- **How often:** 2. Some organisers, before and during a party.
+- **Done when:** the photo compo's rules hold the new sentence and everything they held before.
+- **Touches:** `/admin/compos/{id}`, `compos/admin/AdminEditCompoPage.kt`, `compos/admin/AdminComposRouting.kt`, `/compos`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A53. Take a cancelled seminar off the schedule
+
+- **Task:** The seminar on sizecoding for the Commodore 64 is cancelled. Take it off the schedule.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
+- **How often:** 2. Some parties, now and then.
+- **Done when:** the schedule has no event "Seminar: Sizecoding on the Commodore 64 in 256 bytes or less", and every other event is there.
+- **Touches:** `/admin/schedule`, `/admin/schedule/events/{id}/delete`, `schedule/admin/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A54. Make a compo stop taking entries by itself
+
+- **Task:** The shader showdown will happen after all. It takes entries until 18:00 on the party's second day. Make it stop taking entries by itself then, so nobody has to be at the computer.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
+- **How often:** 1. Some organisers, when they plan the schedule.
+- **Done when:** an event at 18:00 on the party's second day has a trigger that closes submitting to the shader showdown.
+- **Touches:** `/admin/schedule`, `/admin/schedule/events/{id}`, `schedule/admin/`, `triggers/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A55. Get the big screen going through the slides again
+
+- **Task:** The big screen has shown the welcome slide for an hour. Make it go through the party's slides again.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `midparty`. **Device:** desktop.
+- **How often:** 3. The organisers, many times a party.
+- **Done when:** the screen runs the default slide set on its own (auto run is on).
+- **Touches:** `/admin/screen`, `/admin/screen/{slideSet}`, `infoscreen/admin/AdminScreenPage.kt`, `infoscreen/admin/AdminScreenRouting.kt`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A56. Add a slide about the last bus
+
+- **Task:** Add a slide to the ones the big screen goes through: "The last bus to the city leaves at 23:40 from the harbour gate."
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
+- **How often:** 3. The organisers, several times a party.
+- **Done when:** the default slide set has a shown text slide with that sentence.
+- **Touches:** `/admin/screen/{slideSet}`, `/admin/screen/{slideSet}/new/textslide`, `infoscreen/admin/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A57. Correct the Wi-Fi password on the big screen
+
+- **Task:** The Wi-Fi password is now harbourNights26. Correct it on the big screen.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `midparty`. **Device:** desktop.
+- **How often:** 2. Some organisers, now and then.
+- **Done when:** the slide "Wi-Fi and network" says harbourNights26 and no longer byTheSea2026, and the rest of its text is as it was.
+- **Touches:** `/admin/screen/{slideSet}`, `/admin/screen/{slideSet}/{slideId}`, `infoscreen/admin/`, `/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A58. Show a QR code of the photo gallery on the big screen
+
+- **Task:** The party's photos are at https://harbourlights.example/photos. Show a QR code of that address on the big screen, among its other slides.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
+- **How often:** 1. Some organisers, once a party.
+- **Done when:** a shown QR code slide in the default set holds https://harbourlights.example/photos.
+- **Touches:** `/admin/screen/{slideSet}`, `/admin/screen/{slideSet}/new/qrcodeslide`, `infoscreen/admin/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A59. Put a new sponsor's logo on the big screen
+
+- **Task:** A new sponsor, Lighthouse Labs, sent their logo (lighthouse-labs.png in your files). Put it on the big screen with the other sponsors' logos.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
+- **How often:** 2. Some organisers, a few times a party.
+- **Done when:** the sponsors' slide set has a shown image slide of lighthouse-labs.png.
+- **Touches:** `/admin/screen/{slideSet}`, `/admin/assets`, `assets/`, `infoscreen/admin/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A60. Show fewer sponsor logos each round
+
+- **Task:** The sponsors' logos take too long on the big screen. Show only one of them each time the slides go round.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
+- **How often:** 1. Some organisers, once a party.
+- **Done when:** the sponsors' slide set shows one image slide a round (`slideset.max_image_slides` is 1).
+- **Touches:** `/admin/screen/{slideSet}`, `/admin/screen/slideset/{id}/images`, `infoscreen/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A61. Put the big screen on the hall's projector
+
+- **Task:** This computer is connected to the hall's projector. Make it show the big screen.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
+- **How often:** 2. One organiser, once a party, and again after a restart.
+- **Done when:** the browser shows the info screen (`/screen` in the browser's log).
+- **Touches:** `/admin/screen`, `/screen`, `infoscreen/InfoScreenRouting.kt`, `assets/screen/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A62. Make a set of slides for the prizegiving
+
+- **Task:** Make a separate set of slides for the prizegiving, with one slide for now: "The prizegiving starts at 23:00 in the main hall."
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `midparty`. **Device:** desktop.
+- **How often:** 1. Some organisers, once a party.
+- **Done when:** a new slide set holds a shown text slide with that sentence.
+- **Touches:** `/admin/screen/new`, `/admin/screen/{slideSet}`, `/admin/screen/{slideSet}/new/textslide`, `infoscreen/admin/`, `templates/Navigation.kt`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A63. Delete the poster's draft from the site's files
+
+- **Task:** An early draft of the party's poster is among the site's files, where anyone could find it. Delete it.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
+- **How often:** 1. Some organisers, rarely.
+- **Done when:** the asset `_drafts/poster-draft.png` is gone, and every other asset is there.
+- **Touches:** `/admin/assets`, `/admin/assets/delete/{file...}`, `assets/admin/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A64. Send a participant a new email to confirm their address
+
+- **Task:** Otto von Oscilloscope says the email to confirm their address never came. Send it again.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`, with the mock email. **Device:** desktop.
+- **How often:** 2. Some organisers, at the info desk.
+- **Done when:** the mock email has a new confirmation email to otto@example.de, sent after the test started.
+- **Touches:** `/admin/users`, `/admin/users/{id}`, `users/UserEditPage.kt`, `users/UserMgmtRouting.kt`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A65. Save this year's setup for next year's party
+
+- **Task:** The party is over. Save its compos, schedule and slides so next year's party can start from them.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `ended`. **Device:** desktop.
+- **How often:** 1. One organiser, once a party.
+- **Done when:** the browser downloaded the party template (`/admin/settings/export` in the browser's log), with the compos, the events and the slide sets in it.
+- **Touches:** `/admin/settings`, `/admin/settings/export`, `partytemplate/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A66. Set up next year's party from this year's
+
+- **Task:** You run Harbour Lights again on 6–8 August 2027, on a new server. Set it up from this year's party, whose setup is saved in harbour-lights-2026.json in your files.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `empty`. **Device:** desktop.
+- **How often:** 1. One organiser, once a year.
+- **Done when:** the party starts on 6 August 2027 and lasts three days, and its compos and schedule are the template's, with the events on 6–8 August 2027.
+- **Touches:** `/wizard`, `/wizard/import`, `/wizard/import/confirm`, `/admin/settings`, `partytemplate/`, `wizard/`
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A67. Find out why a video entry has no preview
+
+- **Task:** Hiekka says their video "Stop Motion Sandcastle" never got a preview on the site. Find out why.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `midparty`. **Device:** desktop.
+- **How often:** 1. Some organisers, rarely.
+- **Done when:** the tester names the reason the work queue gives for the failed task.
+- **Touches:** `/admin/tasks`, `/admin/tasks/{id}`, `workqueue/admin/`
+- **Needs:** a failed task in the work queue. `./fixture` drops the media jobs it queues; the visual tests' fixture has one.
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A68. Find out what went wrong for a participant
+
+- **Task:** A participant got an error with the code Hq3Zt9 when sending an entry. Find out what went wrong.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `midparty`. **Device:** desktop.
+- **How often:** 1. Some organisers, rarely.
+- **Done when:** the tester names the error's cause as the log records it.
+- **Touches:** `/admin/errors`, `/admin/errors/{id}`, `system/admin/`
+- **Needs:** errors in the error log. `./fixture` makes none; the visual tests' fixture has three, Hq3Zt9 among them.
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A69. Bring the venue's copy of the site up to date
+
+- **Task:** The party runs a second copy of the site on the venue's own network, in case the internet goes down. Bring it up to date with this one.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `open`. **Device:** desktop.
+- **How often:** 1. One organiser, a few times a party.
+- **Done when:** the second copy holds this one's users, compos and entries, and the sync's log shows the run finished.
+- **Touches:** `/sync`, `sync/`
+- **Needs:** a second Partyboi to sync with, and its token.
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
+
+### A70. Make an entry that is there twice one again
+
+- **Task:** During a network break both copies of the site took entries, and "Stop Motion Sandcastle" is now there twice. Make it one entry again, keeping its votes.
+- **Role:** Organiser, signed in as `admin`. **Starts at:** `/`, at the stage `midparty`. **Device:** desktop.
+- **How often:** 1. One organiser, after a network break.
+- **Done when:** one "Stop Motion Sandcastle" is left, with the files and votes of both.
+- **Touches:** `/sync`, `/sync/reconcile`, `sync/Reconciliation.kt`, `sync/ReconcilePage.kt`
+- **Needs:** an entry there twice, from a second copy of the site. `./fixture` makes none; the visual tests' fixture has "Stop Motion Sandcastle" twice.
+- **Status:** untested. Added on 2026-12-19, when the owner asked for an action for every admin view.
 
 ## Removed actions
 
