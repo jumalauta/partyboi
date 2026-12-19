@@ -68,7 +68,7 @@ dependencies {
     implementation("org.apache.xmlgraphics:batik-codec:1.20")
     implementation("org.jetbrains:markdown:0.7.18")
     implementation("org.jsoup:jsoup:1.24.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.9.0-0.6.x-compat")
     implementation("io.github.g0dkar:qrcode-kotlin:4.5.0")
     implementation("com.github.docker-java:docker-java:3.7.1")
     implementation("com.github.docker-java:docker-java-transport-httpclient5:3.7.1")
