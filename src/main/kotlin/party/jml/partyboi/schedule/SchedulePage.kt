@@ -37,7 +37,16 @@ fun FlowOrPhrasingContent.calendarLink() {
  * it as terms, the time beside each event. [dayHeading] is the level of a day's heading, and [dayTitle] names a day
  * other than by its date.
  */
-fun FlowContent.schedule(events: List<Event>, dayHeading: Int, dayTitle: (LocalDate) -> String = { it.displayDate() }) {
+/**
+ * The schedule as a sheet of days, each with its events. [dayEnd] adds what goes under a day's events, such as a word
+ * on what the list leaves out of it.
+ */
+fun FlowContent.schedule(
+    events: List<Event>,
+    dayHeading: Int,
+    dayTitle: (LocalDate) -> String = { it.displayDate() },
+    dayEnd: FlowContent.(LocalDate) -> Unit = {},
+) {
     val eventsByDate = events.groupBy { it.startTime.toDate() }
     val timeZones = eventsByDate.keys.associateWith { TimeService.timeZoneAt(it) }
     val showTimeZones = timeZones.values.distinct().count() > 1
@@ -57,6 +66,7 @@ fun FlowContent.schedule(events: List<Event>, dayHeading: Int, dayTitle: (LocalD
                             dd { attributes["data-user-text"] = ""; +event.name }
                         }
                     }
+                    dayEnd(date)
                 }
             }
         }

@@ -23,7 +23,8 @@ import kotlin.time.Instant
  * The info page: what's coming up next on the schedule, with the way to the whole schedule, and what the organisers
  * show on it, as a sheet of text. What's coming up comes first, so on a phone it is in the first screen, and it is
  * the top of the side column in an extra-large window. Before the organisers have written anything it is the page.
- * The page refreshes itself when an event starts.
+ * A day it shows only in part says how many of its events follow, with the way to them. The page refreshes itself
+ * when an event starts.
  */
 object FrontPage {
     /** How many of the next events the page shows. */
@@ -101,7 +102,11 @@ object FrontPage {
             when {
                 events.isEmpty() -> p { +SCHEDULE_SOON }
                 next.isEmpty() -> p { +"Nothing more on the schedule." }
-                else -> schedule(next, dayHeading = 3) { dayOf(it, now) }
+                else -> schedule(next, dayHeading = 3, dayTitle = { dayOf(it, now) }) { date ->
+                    // A day shown only in part says how much of it follows, and leads to it in the whole schedule
+                    val more = events.count { it.startTime.toDate() == date && it !in next && (it.endTime ?: it.startTime) >= now }
+                    if (more > 0) p { a(href = "/schedule#day-$date") { +"$more more ${onDay(date, now)}" } }
+                }
             }
         }
     }
@@ -109,6 +114,16 @@ object FrontPage {
     /** The next events: those still on, and those to come, in the order they start. */
     fun comingUp(events: List<Event>, now: Instant): List<Event> =
         events.filter { (it.endTime ?: it.startTime) >= now }.sortedBy { it.startTime }.take(COMING_UP)
+
+    /** A day in a sentence, as the reader counts from today: "today", "tomorrow", or "on Saturday". */
+    fun onDay(date: LocalDate, now: Instant): String {
+        val today = now.toDate()
+        return when (date) {
+            today -> "today"
+            today.plus(1, DateTimeUnit.DAY) -> "tomorrow"
+            else -> "on " + date.dayOfWeek.name.lowercase().replaceFirstChar { it.titlecase() }
+        }
+    }
 
     /** A day as the reader counts from today: "Today", "Tomorrow", or its date. */
     fun dayOf(date: LocalDate, now: Instant): String {

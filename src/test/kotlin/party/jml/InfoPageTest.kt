@@ -104,4 +104,40 @@ class InfoPageTest : PartyboiTester {
             findFirst("nav [aria-current=page]") { text.toBe("Info") }
         }
     }
+
+    @Test
+    fun testComingUpSaysWhatFollows() = test {
+        val zone = TimeZone.currentSystemDefault()
+        val today = Clock.System.todayIn(zone)
+        val tomorrow = today.plus(1, DateTimeUnit.DAY)
+        fun at(days: Int, hour: Int) = LocalDateTime(today.plus(days, DateTimeUnit.DAY), LocalTime(hour, 0)).toInstant(zone)
+
+        setupServices {
+            either {
+                events.add(NewEvent(name = "Breakfast", startTime = at(1, 10), visible = true)).bind()
+                events.add(NewEvent(name = "Seminar", startTime = at(1, 12), visible = true)).bind()
+                events.add(NewEvent(name = "Pixel graphics compo", startTime = at(1, 14), visible = true)).bind()
+                events.add(NewEvent(name = "Tracked music compo", startTime = at(1, 16), visible = true)).bind()
+                events.add(NewEvent(name = "Organisers' dinner", startTime = at(1, 20), visible = false)).bind()
+                events.add(NewEvent(name = "Demo compo", startTime = at(1, 22), visible = true)).bind()
+                events.add(NewEvent(name = "Voting closes", startTime = at(2, 11), visible = true)).bind()
+            }
+        }
+
+        // Tomorrow is shown in part: how many of its public events follow, with the way to that day. A day the list
+        // doesn't reach says nothing.
+        it.get("/") {
+            findAll("main > section dd").joinToString(" | ") { it.text }.toBe("Breakfast | Seminar | Pixel graphics compo")
+            findAll("main > section .sheet a").size.toBe(1)
+            findFirst("main > section .sheet section p a") {
+                text.toBe("2 more tomorrow")
+                attribute("href").toBe("/schedule#day-$tomorrow")
+            }
+        }
+
+        // The link finds its day on the whole schedule
+        it.get("/schedule") {
+            findFirst("#day-$tomorrow") { text.toBe(tomorrow.displayDate()) }
+        }
+    }
 }

@@ -13,6 +13,7 @@ import party.jml.partyboi.infoscreen.SlideSetRow
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.timer.TimerPhase
 import party.jml.fixture.Who
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -197,6 +198,10 @@ object Screens {
             add(Screen("home-entrant", Who.ENTRANT, "/", enforced = true))
             add(Screen("home-live-vote", Who.ENTRANT, "/", enforced = true, before = { liveVote("Combined intro", 2) }, after = { votes.closeLiveVoting() }))
             add(Screen("home-empty", Who.NOBODY, "/", enforced = true, before = { publish(false) }, after = { publish(true) }))
+            // Late on the first evening, what's coming up runs into the next day, of which it shows only the start
+            add(Screen("home-late", Who.ENTRANT, "/", enforced = true,
+                before = { VisualApp.ahead = -(22.hours) },
+                after = { VisualApp.ahead = kotlin.time.Duration.ZERO }))
             add(Screen("profile-saved", Who.ENTRANT, "/profile", enforced = true) { send("form[action='/profile']") })
             add(Screen("account-menu", Who.ENTRANT, "/profile", enforced = true) { openAccountMenu() })
             add(Screen("account-menu-admin", Who.ADMIN, "/profile", enforced = true) { openAccountMenu() })

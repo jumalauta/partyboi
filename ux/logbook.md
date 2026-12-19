@@ -2,7 +2,7 @@
 
 This is Partyboi, a demoparty competition and info screen management system.
 
-Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change. Surveyed again at `cdcf7cd` on `main` on 2026-12-18: the I10 change was committed as surveyed, and a dependency update changed no page. Every action now names the fixture's stage it starts at, and the ones whose details the party didn't hold use its own people and entries. Surveyed again the same day at `cdcf7cd` with the uncommitted changes on `ux-I26`: the voting page says the scale under each compo's heading, and "How voting works" no longer does. A3 is marked for a retest. Surveyed again the same day at `86d3052` with the uncommitted changes on `ux-I28`: each vote says what it saved, its points and its entry, in the status line, and in the note at the top of the page when it is posted with scripts off. A3 is marked for a retest. Surveyed again the same day at `bb60d2a` with the uncommitted changes on `ux-I30`: the Info page opens with "Coming up", the next three events, and a button to the whole schedule, which moved to its own page, `/schedule`, counted as Info's in the navigation. A2 is marked for a retest. A17 starts at `/` too, at a party with no schedule, where it meets only "The schedule will be published soon.", now above the organisers' notes on a narrow window and in the same place on its desktop. Surveyed again at `ee046de` on `ux-I30`, after the I30 change was committed as surveyed. The owner asked for every situation a participant meets, and the actions grew by 18, A26 to A43: 15 for participants and 3 for visitors. A31 and A35 can't run from a stage yet. Surveyed again at `8310162` with the uncommitted changes on `ux-I63`: the server checks an email address with the rule of the browser's own email field, and a refusal points at the mistake ("An email address can’t have spaces"). The profile's save says "Profile saved.", and while the address isn't confirmed the Account section's note says "Mail goes to … Open the link we sent there to confirm it’s yours." A41 was retested. A1 and A20, which ask for an address, and A19 and A24, which meet the note, are marked for a retest. Surveyed again at `50aa52e` with the uncommitted changes on `ux-I52`: each preview's address names the file it shows, so a new preview is a new address, and "Set preview" says "Preview saved." Previews look the same everywhere, so only A31 was retested. Surveyed again at `dde0f28` with the uncommitted changes on `ux-I46`: the compo list's "Shown" tick box is "Seen by: Everyone / Only organisers", and so is the state on a compo's page; a hidden compo's page opens with a note and "Show it to everyone", and the organiser's entry form marks it "(only organisers see it)". A13 is marked for a retest that may fix I46, and A10 and A16, which use the compo's state, for a retest. Surveyed again at `a23f8fe` with the uncommitted changes on `ux-I38` and the design system's working copy: on a phone the entries list, an entry's file versions and the results stack, each row's other cells going under its name after their column's header. Wider screens are unchanged. A29 and A32 are retested for I38, and A5, A30 and A37, which reach these tables on a phone, are marked for a retest. On 2026-12-19 the owner asked for an action for every admin view: A44 to A70 cover a compo's entries, its downloads and results, results at the prizegiving, the schedule's triggers, the slide sets, the screen itself, assets, a user's confirmation email, party templates, tasks, the error log and sync. A67, A68, A69 and A70 need what `./fixture` doesn't set up: a failed task, errors in the log, a second copy of the site and a duplicate from it. An entry hosted in the browser (`/admin/host/{fileId}`) has no action, as the party has no entry made for a browser.
+Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted changes on `ux-I1-I2-I6` on 2026-12-16, at `7417e38` with the uncommitted changes on `ux-I4` the same day, and at `5315f68` with those on `ux-I8`. Surveyed again at `dab140c` on `main` on 2026-12-16, after the voting rights redesign, and on 2026-12-17 with the uncommitted `./fixture` on `main` (no change to the pages). On 2026-12-17 the `ux-I*` branches were merged into `main`, so the fixes of I1 to I8 are on it, after the retests above were run. Surveyed again at `4a56636` with the uncommitted changes on `ux-I10`: no page sends the organiser to the setup wizard any more, and every page offers it in a note until the party is set up. A17 changed with it, by the owner's word (dates only). The organiser actions that start at the stage `ready` don't meet the change. Surveyed again at `cdcf7cd` on `main` on 2026-12-18: the I10 change was committed as surveyed, and a dependency update changed no page. Every action now names the fixture's stage it starts at, and the ones whose details the party didn't hold use its own people and entries. Surveyed again the same day at `cdcf7cd` with the uncommitted changes on `ux-I26`: the voting page says the scale under each compo's heading, and "How voting works" no longer does. A3 is marked for a retest. Surveyed again the same day at `86d3052` with the uncommitted changes on `ux-I28`: each vote says what it saved, its points and its entry, in the status line, and in the note at the top of the page when it is posted with scripts off. A3 is marked for a retest. Surveyed again the same day at `bb60d2a` with the uncommitted changes on `ux-I30`: the Info page opens with "Coming up", the next three events, and a button to the whole schedule, which moved to its own page, `/schedule`, counted as Info's in the navigation. A2 is marked for a retest. A17 starts at `/` too, at a party with no schedule, where it meets only "The schedule will be published soon.", now above the organisers' notes on a narrow window and in the same place on its desktop. Surveyed again at `ee046de` on `ux-I30`, after the I30 change was committed as surveyed. The owner asked for every situation a participant meets, and the actions grew by 18, A26 to A43: 15 for participants and 3 for visitors. A31 and A35 can't run from a stage yet. Surveyed again at `8310162` with the uncommitted changes on `ux-I63`: the server checks an email address with the rule of the browser's own email field, and a refusal points at the mistake ("An email address can’t have spaces"). The profile's save says "Profile saved.", and while the address isn't confirmed the Account section's note says "Mail goes to … Open the link we sent there to confirm it’s yours." A41 was retested. A1 and A20, which ask for an address, and A19 and A24, which meet the note, are marked for a retest. Surveyed again at `50aa52e` with the uncommitted changes on `ux-I52`: each preview's address names the file it shows, so a new preview is a new address, and "Set preview" says "Preview saved." Previews look the same everywhere, so only A31 was retested. Surveyed again at `dde0f28` with the uncommitted changes on `ux-I46`: the compo list's "Shown" tick box is "Seen by: Everyone / Only organisers", and so is the state on a compo's page; a hidden compo's page opens with a note and "Show it to everyone", and the organiser's entry form marks it "(only organisers see it)". A13 is marked for a retest that may fix I46, and A10 and A16, which use the compo's state, for a retest. Surveyed again at `a23f8fe` with the uncommitted changes on `ux-I38` and the design system's working copy: on a phone the entries list, an entry's file versions and the results stack, each row's other cells going under its name after their column's header. Wider screens are unchanged. A29 and A32 are retested for I38, and A5, A30 and A37, which reach these tables on a phone, are marked for a retest. On 2026-12-19 the owner asked for an action for every admin view: A44 to A70 cover a compo's entries, its downloads and results, results at the prizegiving, the schedule's triggers, the slide sets, the screen itself, assets, a user's confirmation email, party templates, tasks, the error log and sync. A67, A68, A69 and A70 need what `./fixture` doesn't set up: a failed task, errors in the log, a second copy of the site and a duplicate from it. An entry hosted in the browser (`/admin/host/{fileId}`) has no action, as the party has no entry made for a browser. Surveyed again at `5e9a550` with the uncommitted changes on `ux-I34` on 2026-12-19: under each day that "Coming up" on the Info page shows only in part, a link to that day on the whole schedule says how many of its events follow. A2, A14 and A36 are retested for I34.
 
 ## Running it for a test
 
@@ -82,7 +82,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 | Id | Role | Task | How often | Device | Last tested | Result | Open insights |
 |---|---|---|---|---|---|---|---|
 | A1 | Visitor | Create yourself a user account. | 4 | Phone | 2026-12-19 | Success | 3 |
-| A2 | Participant | Find out when the demo compo starts. | 5 | Phone | 2026-12-18 | Success | 3 |
+| A2 | Participant | Find out when the demo compo starts. | 5 | Phone | 2026-12-19 | Success | 3 |
 | A3 | Participant | Give your votes in the demo compo. | 5 | Phone | 2026-12-18 | Success | 1 |
 | A4 | Participant | Get the right to vote with the key on your ticket. | 4 | Phone | 2026-12-18 | Success | 1, in A1 |
 | A5 | Visitor | See who won the demo compo. | 4 | Phone | 2026-12-19 | Success | 2, and 1 in A38 |
@@ -94,7 +94,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 | A11 | Organiser | Move the demo compo half an hour later. | 3 | Desktop | 2026-12-18 | Success | 1 |
 | A12 | Participant | Put the final version of your demo in place of the one you sent. | 2 | Desktop | 2026-12-18 | Success | 1, and 1 in A6, 1 in A29 |
 | A13 | Organiser | Add a compo for 4k intros. | 2 | Desktop | 2026-12-18 | Success | 2, and 1 in others |
-| A14 | Organiser | Put a demoscene quiz on the schedule. | 2 | Desktop | 2026-12-18 | With trouble | 3, and 1 in A2 |
+| A14 | Organiser | Put a demoscene quiz on the schedule. | 2 | Desktop | 2026-12-19 | With trouble | 3 |
 | A15 | Organiser | Make vote keys for 100 visitors. | 2 | Desktop | 2026-12-17 | Success | 4, and 2 in A21 |
 | A16 | Organiser | Make the demo compo's results public. | 2 | Desktop | 2026-12-19 | With trouble | 3, and 1 in A10, 1 in A5 |
 | A17 | Organiser | Give the party its dates. | 1 | Desktop | 2026-12-17 | Success | 3 |
@@ -116,7 +116,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 | A33 | Participant | Look at a photo at full size before you vote. | 3 | Phone | 2026-12-18 | Success | 1, and 1 in A3, 1 in A38 |
 | A34 | Participant | Change a vote you gave. | 2 | Phone | 2026-12-18 | Success | 2, in A3 and A6 |
 | A35 | Participant | Vote during the live show of a compo. | 4 | Phone | 2026-12-18 | Success | 2 |
-| A36 | Participant | Find out until when you can vote. | 3 | Phone | 2026-12-18 | With trouble | 1, and 2 in A2 |
+| A36 | Participant | Find out until when you can vote. | 3 | Phone | 2026-12-19 | With trouble | 1, and 1 in A2 |
 | A37 | Participant | Find out which place your song got. | 4 | Phone | 2026-12-19 | Success | 1, and 2 in A5 |
 | A38 | Visitor | Download the photo that won. | 2 | Desktop | 2026-12-18 | Success | 2, and 1 in A5 |
 | A39 | Participant | Put the party's schedule in your phone's calendar. | 2 | Phone | 2026-12-18 | With trouble | 1 |
@@ -244,6 +244,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 
 - 2026-12-18 on `main` at `cdcf7cd`, from the stage `entries`, with the mock email: success with trouble, 8 commands, 1 wrong turn. [Report](runs/2026-12-18-A2.md)
 - 2026-12-18 on `ux-I30` at `bb60d2a` with changes, from the stage `entries`, with the mock email: success, 3 commands, no wrong turns. A retest watching I30. [Report](runs/2026-12-18-A2-2.md)
+- 2026-12-19 on `ux-I34` at `5e9a550` with changes, from the stage `entries`, with the mock email: success, 3 commands, no wrong turns, as before. A retest watching I34: at noon on the first day "Coming up" said "2 more today", which the tester read as today's, and it took "Full schedule". [Report](runs/2026-12-19-A2.md)
 
 **Insights**
 
@@ -253,25 +254,27 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
   - *Change:* make the schedule a destination of the navigation, with its own page.
   - *Belongs to:* app flow.
   - *Attempts:* 2026-12-18 on `ux-I30`: the Info page opens with "Coming up", the next three public events in the whole schedule's own rows, under their days counted from today ("Today", "Tomorrow", then the date), and a "Full schedule" button to `/schedule`, which the navigation counts as Info's. It is the first thing under "Info" on a phone and the top of the side column in a wide window, and the page refreshes itself when an event starts. Until the organisers have written something for the page, "Coming up" is the page. The whole schedule left the Info page for its own (owner's choice, from Schedule in the navigation bar with Entries in a group behind a menu button on phones, and the schedule moved above the organisers' notes). Retested on 2026-12-18 ([run](runs/2026-12-18-A2-2.md)): the stumble didn't come back. In the first screen the tester saw "Coming up" with "Full schedule" beside it and took the button: "It wasn't in 'Coming up', but the 'Full schedule' button sat right beside it." It found the answer in three commands. After the retest, the eye review of the changed screens led to two changes that don't touch its path: the design system now keeps the rule over a sheet that follows an aside put first in a split of one column, so on a phone the organisers' first note no longer reads as a row of "Coming up", and an Info page with nothing from the organisers no longer says "Nothing to share yet." under "Coming up". The owner called it resolved.
-- **I31. The Compos page doesn't say when a compo is shown, or when its deadline is.** Severity 2, open, seen in 1 of 2 runs of A2 and in A27. Raised from 1 on 2026-12-18 by A27, where it was both wrong turns.
+- **I31. The Compos page doesn't say when a compo is shown, or when its deadline is.** Severity 2, open, seen in 1 of 3 runs of A2 and in A27. Raised from 1 on 2026-12-18 by A27, where it was both wrong turns.
   - *What happened:* "I went to Compos because the demo compo is a compo. I expected each compo to say when it's shown, but none of them has a time, nor a link to the schedule. I scrolled the whole long page for nothing" (steps 2 to 5). It was the run's wrong turn, which I30 led to.
   - *Why:* each compo on `/compos` has its name, its rules and "Submit an entry". Its events in the schedule, the deadline and the showing, are tied to it by their triggers, and the page doesn't use them. Neither does the entry form that a compo's "Submit an entry" opens.
   - *Also in A27:* "I expected the Photo compo's own section on the Compos page to show its deadline, since that's where the rules are and the general rules stress that 'Deadlines are firm'. It has the theme and file rules but not when to hand the photo in. That section also has the 'Submit an entry' button, so I'd have been about to submit without knowing the deadline" (steps 2 to 4). "The submit form, opened from the Photo compo, doesn't say when the Photo compo closes either" (steps 5 and 6).
   - *Change:* under each compo's name: "Deadline Saturday 21:00. Shown Saturday 22:00." The entry form says the deadline of the compo chosen.
   - *Belongs to:* app flow.
-- **I32. A compo's deadline and its showing look alike in the schedule.** Severity 2, open, seen in 1 of 2 runs, and in A36.
+- **I32. A compo's deadline and its showing look alike in the schedule.** Severity 2, open, seen in 1 of 3 runs, and in A36.
   - *What happened:* "The first thing I saw was 'PC demo deadline 21:00'. I nearly took that as the answer before seeing 'PC demo compo 22:00' further down. Both rows start with 'PC demo', so they're easy to mix up at a glance" (step 7). The deadline was the last row on the screen, and the showing was below it.
   - *Also in A36:* a voter looking for the end of voting: "'PC demo deadline' and 'Photo and wild deadline' made me stop for a moment: is that the voting deadline for those compos?" (step 6).
+  - *Again in A36, 2026-12-19:* "On Saturday the schedule has 'PC demo deadline' and 'Photo and wild deadline'. For a moment I wondered whether those were voting deadlines. They aren't; they're for handing in entries" (step 6).
   - *Why:* the schedule gives every event the same row, a time and a name. The app knows which events close a compo's entries (their trigger), but only the name the organisers wrote tells them apart. Had the tester stopped at the deadline, it would have been a false success.
   - *Change:* mark an event that closes a compo's entries as a deadline, with the word and an icon before its name.
   - *Belongs to:* app flow.
-- **I34. Under "Coming up", "Tomorrow" holds only its first event, and reads as the whole day.** Severity 2, open, seen in 1 of 1 runs of A2, and in A14 and A36.
+- **I34. Under "Coming up", "Tomorrow" holds only its first event, and reads as the whole day.** Severity 2, fixed on 2026-12-19 ([run](runs/2026-12-19-A14.md)), seen in 1 of 2 runs of A2 since "Coming up" came, and in A14 and A36.
   - *What happened:* "'Coming up' has a 'Tomorrow' section showing only breakfast, but the full schedule shows tomorrow (Saturday) is full of events, including the demo compo. Nothing said the list was cut short. If I had read 'Tomorrow' as all of tomorrow, I could have thought there was no demo compo tomorrow. The 'Full schedule' button right beside it kept me from relying on it" (step 1, in the second run).
   - *Also in A36:* "The Info page's 'Coming up' only shows today, so the voting deadline (tomorrow) didn't appear on the front page" (step 1). The list held three of today's events and nothing of the next day.
   - *Why:* "Coming up" shows the next three events in the whole schedule's rows, under their days. In the evening the third falls on the next day, so that day's heading has one row of its twelve, laid out as the full schedule lays out a whole day. Nothing says that more follow. Made by the I30 attempt on `ux-I30`.
   - *Also in A14:* an organiser who had just added an event at 19:00 on the first day checked Info: "'Coming up' showed only three Friday events (up to the 18:00 seminar), so the quiz wasn't there. That made me unsure for a moment" (step 9). The same cause: nothing says the list goes on.
   - *Change:* say what the list leaves out, such as "9 more tomorrow" under the day's last row, or end the list at the end of today.
   - *Belongs to:* app copy.
+  - *Attempts:* 2026-12-19 on `ux-I34`: under each day that "Coming up" shows only in part, a link to that day on the whole schedule says how many of its public events follow: "9 more tomorrow", "3 more today", "4 more on Saturday". The list stays three events long, and a day it doesn't reach says nothing. A new visual screen, `home-late`, shows the first evening at 22:40 (owner's choice, over showing whole days). Retested on 2026-12-19 with A2, A14 and A36 ([A2](runs/2026-12-19-A2.md), [A14](runs/2026-12-19-A14.md), [A36](runs/2026-12-19-A36.md)): the stumble didn't come back. A14 checked its new quiz by the link, "'Coming up' went from '2 more on Saturday' to '3 more on Saturday'", and followed it to the schedule. A2 and A36 read "2 more today" and "7 more today" as today's events. The tests ran at noon, so no tester met "Tomorrow" in part, the evening case, which the `home-late` visual screen shows. Resolved.
 
 ### A3. Give your votes in the demo compo
 
@@ -587,27 +590,31 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 **Runs**
 
 - 2026-12-18 on `ux-I30` at `ee046de`, from the stage `ready`, with the mock email: success with trouble, 10 commands, no wrong turns. The form was at the page's foot (I43), it came filled with the party's last day at 14:00 (I44), and adding said nothing (I45). Coming up didn't hold the quiz, which made it doubt for a moment (I34). [Report](runs/2026-12-18-A14.md)
+- 2026-12-19 on `ux-I34` at `5e9a550` with changes, from the stage `ready`, with the mock email: success with trouble, 9 commands, no wrong turns. A retest watching I34: the tester checked the quiz on Info by "3 more on Saturday", which had said 2, and followed the link to it. The form at the foot (I43), its last day (I44) and the silence after adding (I45) came back. [Report](runs/2026-12-19-A14.md)
 
 **Insights**
 
-- **I43. The forms that add an event and a compo are at the foot of their pages.** Severity 1, open, seen in 2 of 2 runs (A14, A13).
+- **I43. The forms that add an event and a compo are at the foot of their pages.** Severity 1, open, seen in 3 of 3 runs (A14 twice, A13).
   - *What happened:* "The Schedule page opens on a long list and there's no add button in sight. The 'New event' form is at the very bottom, under all three days, so I had to scroll twice to find it" (A14, steps 2 and 3). "The admin Compos page had no add button in view. The 'New compo' form is at the bottom, under the long general rules text area, so I had to scroll to find it" (A13, step 2).
+  - *Again in A14, 2026-12-19:* "the Schedule page opens on a big editable table and nothing at the top says how to add an event. I had to guess it was below and scroll past all three days to reach the 'New event' form" (steps 2 and 3).
   - *Why:* `/admin/schedule` is a table for each day, then "New event". `/admin/compos` is the compos' table, then "Rules for every compo", then "New compo". Neither page has anything at its top that leads to its form.
   - *Change:* an "Add event" (and "Add compo") button by the page's heading that goes to the form.
   - *Belongs to:* app flow.
-- **I44. A new event comes filled with the party's last day and time, and its end keeps that day when the start changes.** Severity 2, open, seen in 1 of 1 runs, and in A54.
+- **I44. A new event comes filled with the party's last day and time, and its end keeps that day when the start changes.** Severity 2, open, seen in 2 of 2 runs, and in A54.
   - *What happened:* "The new event's day and time came filled in as Sunday 27.12.2026 at 14.00, the last event of the party. That's an easy trap: if I hadn't looked closely, the quiz would have gone on Sunday afternoon" (steps 4 and 6). "Changing the start day to Friday left the 'Ends' day on Sunday. … I paused, because it read as if the event ran from Friday to Sunday" (steps 6 to 8).
   - *Also in A54:* "The new event's day defaulted to Monday (the last day), and its 'Ends' day stayed on Monday after I picked Sunday for the start. I wasn't sure an empty end time with a Monday end day was harmless" (steps 12 and 13).
+  - *Again in A14, 2026-12-19:* "the new event's Day was set to Monday 28.12.2026, the last day, and the Time to 14:00. I had to change both. If I hadn't noticed, the quiz would have landed on Monday afternoon." And: "after I changed the start day to Saturday, Ends Day stayed Monday 28.12.2026. That made me pause" (steps 3 and 5).
   - *Why:* "New event" starts at the schedule's last event, and its Ends day is a field of its own that starts on that day too. An organiser who fills in only the name and the time adds the event to the party's last afternoon.
   - *Change:* the Ends day follows the Starts day until it is changed. The start day is empty, or the party's first day, so it has to be chosen.
   - *Belongs to:* app flow.
-- **I45. Adding an event or a compo, or saving a compo's settings, says nothing.** Severity 2, open, seen in 2 of 2 runs (A14, A13), and in A31, A7, A52, A54.
+- **I45. Adding an event or a compo, or saving a compo's settings, says nothing.** Severity 2, open, seen in 3 of 3 runs (A14 twice, A13), and in A31, A7, A52, A54.
   - *What happened:* "After 'Add event' the page jumped back to the top with no message. I had to find the new row in Friday's table myself to know it was saved" (A14, step 8). "After 'Add compo' I got no confirmation message. I had to spot the new row in the table myself" (A13, step 6). "After 'Save settings' the page jumped back to the top with no 'saved' message. I had to trust that the ticks were still there" (A13, step 12).
   - *Also in A31 and A7:* after "Set preview" "the page jumped back to the top, far from the Preview section, and said nothing" (A31, step 6), and the tester sent the file again. After "Show now", "I only knew it worked because I noticed the preview had changed" (A7, step 5).
   - *Again in A31, 2026-12-18 ([run](runs/2026-12-18-A31-2.md)), in part:* "Set preview" now says "Preview saved." (I52's attempt), but "the page jumped back to the top. 'Preview saved.' told me it worked, but I had to scroll down again to see the new picture" (step 8).
   - *Again in A13, 2026-12-18 ([run](runs/2026-12-18-A13-2.md)):* "After 'Add compo' no message appeared. Only the new row at the top of the table told me it worked" (step 4).
   - *Also in A52:* "after 'Save settings' there was no 'Saved' message. The page just jumped to the top. I had to go to the public Compos page to be sure the change was kept" (steps 8 to 11).
   - *Also in A54:* "After 'Add event' the page jumped to the top with no confirmation. I had to scroll to find out whether it was added" (steps 14 and 15). It then had to find the event again for its triggers: "I'd have liked to pick the trigger while making the event, or be taken to the new event's page."
+  - *Again in A14, 2026-12-19:* "after 'Add event' no message confirmed it, and the page jumped back to the top. I had to find the new row in the table myself" (step 7).
   - *Why:* these forms post and redirect to their page without a message, while the forms that save themselves on the same pages say "… saved." in the status line. The design system's note for an action that led to a page is there to say it.
   - *Change:* "Demoscene quiz added to Friday 25.12.2026 at 19:00.", "4k intro added.", "4k intro saved." as the note at the top of the page they lead to.
   - *Belongs to:* app copy.
@@ -693,7 +700,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. One organiser, once a party.
 - **Done when:** the settings hold the start date 2027-02-12 and a party length of 3 days (`SettingsService.partyStartDate`, `SettingsService.partyDays`).
 - **Touches:** `/`, `/admin/settings`, `/wizard`, `settings/`, `wizard/`, `templates/DsPage.kt`, `templates/Renderable.kt`
-- **Status:** tested. Changed on 2026-12-17 by the owner, before its first run: the first survey asked for the party's name too, but the name comes from the server's configuration (`INSTANCE_NAME`), and no page can change it. It starts at a new install, where it retests I10.
+- **Status:** retest: under each day that "Coming up" shows only in part, a link says how many of its events follow (2026-12-19, `ux-I34`). Changed on 2026-12-17 by the owner, before its first run: the first survey asked for the party's name too, but the name comes from the server's configuration (`INSTANCE_NAME`), and no page can change it. It starts at a new install, where it retests I10.
 
 **Runs**
 
@@ -963,7 +970,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 4. Most attendees, once, on arrival.
 - **Done when:** the tester names the network `harbourlights` and the password `byTheSea2026`, as the organisers' note "Wi-Fi and network" on the Info page has them.
 - **Touches:** `/`, `frontpage/`
-- **Status:** tested. Added on 2026-12-18, when the owner asked for every situation a participant meets.
+- **Status:** retest: under each day that "Coming up" shows only in part, a link says how many of its events follow (2026-12-19, `ux-I34`). Added on 2026-12-18, when the owner asked for every situation a participant meets.
 
 **Runs**
 
@@ -976,7 +983,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 4. Most entrants, for each compo they enter.
 - **Done when:** the tester names the party's second day at 21:30, the schedule's "Photo and wild deadline".
 - **Touches:** `/`, `/compos`, `/schedule`, `compos/ComposPage.kt`, `schedule/`, `frontpage/`
-- **Status:** tested. Added on 2026-12-18, when the owner asked for every situation a participant meets. I31 and I32 are on its way.
+- **Status:** retest: under each day that "Coming up" shows only in part, a link says how many of its events follow (2026-12-19, `ux-I34`). Added on 2026-12-18, when the owner asked for every situation a participant meets. I31 and I32 are on its way.
 
 **Runs**
 
@@ -1145,7 +1152,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **Done when:** Tsunami's vote on the entry the live vote has reached is 4.
 - **Touches:** `/`, `/vote`, `/vote/{entry}`, `voting/`, `frontpage/`
 - **Set up:** no stage holds a live vote, so the researcher starts one after the fixture, signed in as `admin`: the PC demo's run (`/admin/compos/{id}/run`), "Next" up to its second entry. "Starts now" opens the live vote, and each entry shown joins it. Then the browser signs in as `Tsunami`. After 22:00 (see the schedule's clock).
-- **Status:** tested. Added on 2026-12-18, when the owner asked for every situation a participant meets.
+- **Status:** retest: under each day that "Coming up" shows only in part, a link says how many of its events follow (2026-12-19, `ux-I34`). Added on 2026-12-18, when the owner asked for every situation a participant meets.
 
 **Runs**
 
@@ -1176,11 +1183,13 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 **Runs**
 
 - 2026-12-18 on `ux-I30` at `ee046de`, from the stage `voting`, with the mock email: success with trouble, 7 commands, 1 wrong turn: it looked for the deadline on the voting page first (I65). The researcher made the organisers' texts say Saturday, the third day at this stage. [Report](runs/2026-12-18-A36.md)
+- 2026-12-19 on `ux-I34` at `5e9a550` with changes, from the stage `voting`, with the mock email: success with trouble, 7 commands, 1 wrong turn: the voting page first, as before (I65). A retest watching I34: "7 more today" read as today's events, and the tester noted that the list never reaches the next day's deadline while today has more than three left. [Report](runs/2026-12-19-A36.md)
 
 **Insights**
 
-- **I65. The voting page doesn't say until when you can vote.** Severity 2, open, seen in 1 of 1 runs.
+- **I65. The voting page doesn't say until when you can vote.** Severity 2, open, seen in 2 of 2 runs.
   - *What happened:* "I expected the Voting page, where I actually vote, to tell me when voting closes, maybe at the top or under each compo's heading. It only says how to score. I had to leave the page I was voting on to find the deadline" (step 2). It found "Voting closes" in the schedule.
+  - *Again in A36, 2026-12-19:* "I expected the Voting page, the place where I vote, to tell me when voting ends, for example a line at the top such as 'Voting closes Sunday at 11:00'. It shows nothing about time. I scrolled through part of a very long page looking for it and then gave up on that page" (steps 2 to 4).
   - *Why:* the end of voting is an event in the schedule, "Voting closes". The voting page shows only the compos.
   - *Change:* the voting page's lead says "Voting closes on Saturday at 11:00", from the schedule's event that closes voting.
   - *Belongs to:* app flow.
@@ -1243,7 +1252,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 2. Some attendees, once a party.
 - **Done when:** the browser downloaded the calendar file (`/schedule.ics` in the browser's log).
 - **Touches:** `/`, `/schedule`, `/schedule.ics`, `schedule/`, `frontpage/`
-- **Status:** tested. Added on 2026-12-18, when the owner asked for every situation a participant meets.
+- **Status:** retest: under each day that "Coming up" shows only in part, a link says how many of its events follow (2026-12-19, `ux-I34`). Added on 2026-12-18, when the owner asked for every situation a participant meets.
 
 **Runs**
 
@@ -1332,7 +1341,7 @@ Surveyed at `5065c5e` on 2026-12-15, again at `91b852a` with the uncommitted cha
 - **How often:** 1. Rare, and it matters most when it happens.
 - **Done when:** the tester names anyone in an orange shirt, or the safety team's phone number +358 40 123 4567, as the organisers' note "Code of conduct" has them.
 - **Touches:** `/`, `frontpage/`
-- **Status:** tested. Added on 2026-12-18, when the owner asked for every situation a participant meets.
+- **Status:** retest: under each day that "Coming up" shows only in part, a link says how many of its events follow (2026-12-19, `ux-I34`). Added on 2026-12-18, when the owner asked for every situation a participant meets.
 
 **Runs**
 
