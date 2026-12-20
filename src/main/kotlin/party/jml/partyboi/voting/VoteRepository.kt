@@ -49,6 +49,16 @@ class VoteRepository(app: AppServices) : Service(app) {
         many(queryOf("SELECT * FROM vote").map(VoteRow.fromRow))
     }
 
+    /** Every vote on any of a compo's entries, the disqualified ones' too. */
+    suspend fun getCompoVotes(compoId: UUID): AppResult<List<VoteRow>> = db.use {
+        many(
+            queryOf(
+                "SELECT v.* FROM vote v JOIN entry e ON e.id = v.entry_id WHERE e.compo_id = ?",
+                compoId,
+            ).map(VoteRow.fromRow)
+        )
+    }
+
     suspend fun getResults(onlyPublic: Boolean): AppResult<List<CompoResult>> = db.use {
         // A voter who cast at least one vote in a compo is treated as voting MEAN_POINTS for
         // every other entry in that compo. This stops a voter from boosting one entry by

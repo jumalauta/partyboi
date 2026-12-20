@@ -8,6 +8,7 @@ import io.ktor.server.routing.*
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.auth.optionalUserSession
 import party.jml.partyboi.auth.publicRouting
+import party.jml.partyboi.data.parameterUUID
 import party.jml.partyboi.templates.respondEither
 import party.jml.partyboi.templates.respondPage
 
@@ -35,6 +36,15 @@ fun Application.configureComposRouting(app: AppServices) {
                     .map { it.id }
                     .toSet()
                 ResultsPage.render(user, ResultsPageData(results, previews, files, publicCompoIds))
+            }
+        }
+
+        // How the votes in one compo were given, without the voters: for everyone once its results are published
+        get("/results/{id}/votes") {
+            call.respondEither {
+                val user = call.optionalUserSession(app)
+                val ballots = app.votes.getBallots(call.parameterUUID("id").bind(), user).bind()
+                CompoVotesPage.render(ballots, isAdmin = user?.isAdmin == true)
             }
         }
 

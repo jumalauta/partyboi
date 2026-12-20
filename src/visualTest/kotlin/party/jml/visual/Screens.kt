@@ -211,6 +211,8 @@ object Screens {
             add(Screen("results", Who.NOBODY, "/results", enforced = true))
             add(Screen("results-admin", Who.ADMIN, "/results", enforced = true))
             add(Screen("results-preview", Who.NOBODY, "/results", enforced = true) { openPreview() })
+            add(Screen("results-votes", Who.NOBODY, enforced = true, pathOf = { "/results/${c.compo("Pixel graphics").id}/votes" }))
+            add(Screen("results-votes-admin", Who.ADMIN, enforced = true, pathOf = { "/results/${c.compo("Tracked music").id}/votes" }))
             add(Screen("schedule", Who.NOBODY, "/schedule", enforced = true))
             add(Screen("not-found", Who.ENTRANT, "/entries/0190f000-0000-7000-8000-000000000000", enforced = true, errorPage = true))
             add(Screen("no-page", Who.NOBODY, "/no-such-page", enforced = true, errorPage = true))
@@ -510,7 +512,7 @@ object Screens {
         }
         // The dark device: the screens that show the most of the app
         val dark = listOf(
-            "login-refused", "register", "home-entrant", "compos", "results", "entries", "entry-edit", "vote", "profile",
+            "login-refused", "register", "home-entrant", "compos", "results", "results-votes", "entries", "entry-edit", "vote", "profile",
             "admin-compos", "admin-compo-entries", "admin-screen",
         )
         return screens + dark.map { name -> screens.first { it.name == name }.dark() }

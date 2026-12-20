@@ -10,6 +10,7 @@ import party.jml.partyboi.Service
 import party.jml.partyboi.auth.User
 import party.jml.partyboi.compos.Compo
 import party.jml.partyboi.compos.ResultsFileGenerator
+import party.jml.partyboi.data.NotFound
 import party.jml.partyboi.data.Notice
 import party.jml.partyboi.data.Unauthorized
 import party.jml.partyboi.entries.Entry
@@ -18,6 +19,7 @@ import party.jml.partyboi.settings.AutomaticVoteKeys
 import party.jml.partyboi.signals.Signal
 import party.jml.partyboi.signals.SignalType
 import party.jml.partyboi.system.AppResult
+import java.security.SecureRandom
 import java.util.*
 
 class VoteService(app: AppServices) : Service(app) {
@@ -122,6 +124,31 @@ class VoteService(app: AppServices) : Service(app) {
         voteResults + manualResults
     }
 
+    /**
+     * How the votes in a compo were given: one ballot for each voter, with their points for each qualified entry in
+     * results order. As in the results, a voter who voted in the compo counts as giving [MEAN_POINTS] to an entry they
+     * skipped, so each column adds up to the entry's points. The ballots are shuffled on every request and carry no
+     * user: ids are time-ordered, so any order derived from them would give voters away.
+     *
+     * Anyone sees a compo's ballots once its results are published, and admins before that. Otherwise, and for a
+     * compo with results entered by hand, the compo isn't found.
+     */
+    suspend fun getBallots(compoId: UUID, user: User?): AppResult<CompoBallots> = either {
+        val compo = app.compos.getById(compoId).bind()
+        if (compo.manualResults || !(compo.publicResults || user?.isAdmin == true)) raise(NotFound())
+        val results = repository.getResults(onlyPublic = false).bind().filter { it.compoId == compoId }
+        val entries = CompoResult.groupResults(results).values.firstOrNull().orEmpty()
+            .flatMap { group -> group.results.map { group.place to it } }
+        val votes = repository.getCompoVotes(compoId).bind()
+        val byVoter = votes.groupBy { it.userId }.values.map { ballot -> ballot.associate { it.entryId to it.points } }
+        val ballots = byVoter.map { points ->
+            entries.map { (_, entry) ->
+                points[entry.entryId]?.let { Ballot(it, given = true) } ?: Ballot(MEAN_POINTS, given = false)
+            }
+        }
+        CompoBallots(compo, entries, ballots.shuffled(SecureRandom()))
+    }
+
     suspend fun getResultsForUser(user: User?): AppResult<List<CompoResult>> =
         either {
             val onlyPublic = user?.let { !it.isAdmin } ?: true
@@ -196,3 +223,13 @@ data class LiveVoteState(
         val Empty = LiveVoteState(false, Compo.Empty, emptyList())
     }
 }
+
+/** A compo's votes as ballots: its entries with their places, in results order, and each voter's points for them. */
+data class CompoBallots(
+    val compo: Compo,
+    val entries: List<Pair<Int, CompoResult>>,
+    val ballots: List<List<Ballot>>,
+)
+
+/** One voter's points for one entry. Not [given]: the voter skipped it, and it counts as the middle of the range. */
+data class Ballot(val points: Int, val given: Boolean)

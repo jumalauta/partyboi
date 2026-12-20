@@ -106,6 +106,15 @@ object ResultsPage {
                         }
                     }
                 }
+                // Every vote of the compo, without the voters
+                if (!isManual) {
+                    p {
+                        a(href = "/results/${compo.id}/votes") {
+                            dsIcon("table")
+                            +"How the votes were given"
+                        }
+                    }
+                }
             }
         }
     }
