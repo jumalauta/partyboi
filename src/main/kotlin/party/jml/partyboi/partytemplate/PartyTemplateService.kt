@@ -68,7 +68,7 @@ class PartyTemplateService(app: AppServices) : Service(app) {
         )
     }
 
-    // Slide sets with the slides a template can carry (text and QR code, not
+    // Slide sets with the slides a template can carry (text, QR code and Wi-Fi, not
     // generated). The ad hoc set is runtime state and never exported.
     suspend fun exportableSlideSets(): AppResult<List<Pair<SlideSetRow, List<TemplateSlide>>>> = either {
         app.screen.getSlideSets().bind()

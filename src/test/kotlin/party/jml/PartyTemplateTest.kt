@@ -14,6 +14,7 @@ import party.jml.partyboi.compos.GeneralRules
 import party.jml.partyboi.compos.NewCompo
 import party.jml.partyboi.entries.FileFormat
 import party.jml.partyboi.infoscreen.slides.QrCodeSlide
+import party.jml.partyboi.infoscreen.slides.WifiSlide
 import party.jml.partyboi.infoscreen.slides.ScheduleSlide
 import party.jml.partyboi.infoscreen.slides.TextSlide
 import party.jml.partyboi.partytemplate.*
@@ -65,6 +66,7 @@ class PartyTemplateTest : PartyboiTester {
                 slides = listOf(
                     TemplateTextSlide("Welcome", "Hello"),
                     TemplateQrCodeSlide("Website", "https://example.org", "Visit us"),
+                    TemplateWifiSlide("Wi-Fi", "Partynet", "secret123", hidden = true, description = "Join us"),
                 ),
             )
         ),
@@ -110,6 +112,7 @@ class PartyTemplateTest : PartyboiTester {
                 screen.setMaxImageSlides("default", 5).bind()
                 screen.addSlide("default", TextSlide("Welcome", "Hello"), makeVisible = true).bind()
                 screen.addSlide("default", QrCodeSlide("Website", "https://example.org", "Visit us")).bind()
+                screen.addSlide("default", WifiSlide("Wi-Fi", "Partynet", "secret123", hidden = true, description = "Join us")).bind()
                 // Schedule slides are never exported.
                 screen.addSlide("default", ScheduleSlide(), makeVisible = true).bind()
             }
@@ -167,7 +170,7 @@ class PartyTemplateTest : PartyboiTester {
         assertTrue(event.triggers.contains(TemplateCloseVotingForAllCompos), "triggers: ${event.triggers}")
         assertEquals(listOf(0), event.compos)
 
-        // Text and QR code slides are exported; the schedule slide is left out.
+        // Text, QR code and Wi-Fi slides are exported; the schedule slide is left out.
         assertEquals(1, template.slideSets.size)
         val slideSet = template.slideSets.first()
         assertEquals("default", slideSet.id)
@@ -176,6 +179,7 @@ class PartyTemplateTest : PartyboiTester {
             listOf(
                 TemplateTextSlide("Welcome", "Hello", visible = true),
                 TemplateQrCodeSlide("Website", "https://example.org", "Visit us", visible = false),
+                TemplateWifiSlide("Wi-Fi", "Partynet", "secret123", hidden = true, description = "Join us", visible = false),
             ),
             slideSet.slides,
         )
@@ -264,14 +268,15 @@ class PartyTemplateTest : PartyboiTester {
             .mapNotNull { it.getSlide() as? ScheduleSlide }
         assertEquals(listOf(ScheduleSlide()), scheduleSlides)
 
-        // The slide set was created with its text and QR code slides and its image
+        // The slide set was created with its text, QR code and Wi-Fi slides and its image
         // slide throttle setting.
         val infoSet = services.screen.getSlideSets().getOrNull()!!.find { it.id == "info" }
         assertEquals(4, infoSet?.maxImageSlides)
         val slides = services.screen.getSlideSet("info").getOrNull()!!.map { it.getSlide() }
-        assertEquals(2, slides.size)
+        assertEquals(3, slides.size)
         assertTrue(slides.any { it is TextSlide && it.title == "Welcome" && it.content == "Hello" })
         assertTrue(slides.any { it is QrCodeSlide && it.title == "Website" && it.qrcode == "https://example.org" })
+        assertTrue(slides.contains(WifiSlide("Wi-Fi", "Partynet", "secret123", hidden = true, description = "Join us")))
 
         // Importing the same template again flags everything as existing and creates nothing.
         val payload2 = it.post("/admin/settings/import", templateFilePart(json)) {
@@ -297,7 +302,7 @@ class PartyTemplateTest : PartyboiTester {
 
         assertEquals(1, services.compos.getAllCompos().getOrNull()!!.size)
         assertEquals(1, services.events.getAll().getOrNull()!!.size)
-        assertEquals(2, services.screen.getSlideSet("info").getOrNull()!!.size)
+        assertEquals(3, services.screen.getSlideSet("info").getOrNull()!!.size)
         assertEquals(
             1,
             services.screen.getSlideSet("default").getOrNull()!!.count { it.getSlide() is ScheduleSlide },

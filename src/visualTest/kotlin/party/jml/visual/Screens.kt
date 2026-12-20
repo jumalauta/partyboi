@@ -462,6 +462,11 @@ object Screens {
             add(Screen("admin-slide-new-qr-refused", Who.ADMIN, "/admin/screen/default/new/qrcodeslide", enforced = true) {
                 send("form[action$='/new/qrcodeslide']")
             })
+            add(Screen("admin-slide-new-wifi", Who.ADMIN, "/admin/screen/default/new/wifislide", enforced = true))
+            add(Screen("admin-slide-new-wifi-refused", Who.ADMIN, "/admin/screen/default/new/wifislide", enforced = true) {
+                fill("form[action$='/new/wifislide'] input[name=password]", "short")
+                send("form[action$='/new/wifislide']")
+            })
             add(Screen("admin-slide-new-images", Who.ADMIN, "/admin/screen/default/new/imageslide", enforced = true))
             add(Screen("admin-slide-new-images-picked", Who.ADMIN, "/admin/screen/default/new/imageslide", enforced = true) {
                 press("main tbody input[name=assetImage]")

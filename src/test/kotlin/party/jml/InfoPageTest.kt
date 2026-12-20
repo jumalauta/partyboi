@@ -14,7 +14,9 @@ import kotlin.time.Clock
 import party.jml.partyboi.schedule.NewEvent
 import party.jml.partyboi.system.displayDate
 import party.jml.partyboi.infoscreen.slides.TextSlide
+import party.jml.partyboi.infoscreen.slides.WifiSlide
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class InfoPageTest : PartyboiTester {
     @Test
@@ -41,6 +43,28 @@ class InfoPageTest : PartyboiTester {
             findFirst(".split > div .sheet > section") { text.toBe("Hello, world! Nice to be here!") }
             findAll(".split > div .sheet > section").size.toBe(1)
             findFirst("aside section > p") { text.toBe("The schedule will be published soon.") }
+        }
+    }
+
+    // A Wi-Fi slide on the info page gives the network's name and password in words
+    @Test
+    fun testWifiNugget() = test {
+        setupServices {
+            either {
+                val open = screen.addSlide("default", WifiSlide("Wi-Fi", "Winterfarjan", description = "Join us")).bind()
+                screen.showOnInfo(open.id, true).bind()
+                val locked = screen.addSlide("default", WifiSlide("Crew Wi-Fi", "Crewnet", "secret123")).bind()
+                screen.showOnInfo(locked.id, true).bind()
+            }
+        }
+
+        it.get("/") {
+            findAll(".split > div .sheet > section").size.toBe(2)
+            findFirst(".split > div .sheet > section h2") { text.toBe("Wi-Fi") }
+            assertEquals(
+                listOf("Winterfarjan", "None: the network is open", "Crewnet", "secret123"),
+                findAll(".split > div .sheet > section dd").map { it.text },
+            )
         }
     }
 

@@ -234,6 +234,7 @@ data class SlideRow(
         when (type) {
             TextSlide::class.qualifiedName -> Json.decodeFromString<TextSlide>(content)
             QrCodeSlide::class.qualifiedName -> Json.decodeFromString<QrCodeSlide>(content)
+            WifiSlide::class.qualifiedName -> Json.decodeFromString<WifiSlide>(content)
             ImageSlide::class.qualifiedName -> Json.decodeFromString<ImageSlide>(content)
             ScheduleSlide::class.qualifiedName -> Json.decodeFromString<ScheduleSlide>(content)
             TimerSlide::class.qualifiedName -> Json.decodeFromString<TimerSlide>(content)

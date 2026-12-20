@@ -5,7 +5,6 @@ import kotlinx.html.*
 import party.jml.partyboi.BuildInfo
 import party.jml.partyboi.assets.Asset
 import party.jml.partyboi.compos.Compo
-import party.jml.partyboi.data.AppError
 import party.jml.partyboi.data.nonEmptyString
 import party.jml.partyboi.form.*
 import party.jml.partyboi.templates.NavItem
@@ -15,6 +14,7 @@ import party.jml.partyboi.infoscreen.slides.Slide
 import party.jml.partyboi.infoscreen.slides.TextSlide
 import party.jml.partyboi.signals.SignalType
 import party.jml.partyboi.templates.DsPage
+import party.jml.partyboi.templates.Renderable
 import party.jml.partyboi.templates.dsIcon
 import party.jml.partyboi.templates.reorderHandle
 import party.jml.partyboi.triggers.TriggerRow
@@ -97,6 +97,7 @@ object AdminScreenPage {
             attributes["popover"] = "manual"
             a(href = "/admin/screen/${set.id}/new/textslide") { attributes["role"] = "menuitem"; +"Text slide" }
             a(href = "/admin/screen/${set.id}/new/qrcodeslide") { attributes["role"] = "menuitem"; +"QR code slide" }
+            a(href = "/admin/screen/${set.id}/new/wifislide") { attributes["role"] = "menuitem"; +"Wi-Fi slide" }
             a(href = "/admin/screen/${set.id}/new/imageslide") { attributes["role"] = "menuitem"; +"Image slides" }
         }
     }
@@ -460,25 +461,28 @@ object AdminScreenPage {
         }
     }
 
-    /** "New text slide", "New QR code slide": an initialism keeps its capitals. */
+    /** "New text slide", "New QR code slide", "New Wi-Fi slide": a word with capitals inside keeps them. */
     private fun newTitle(slide: Slide<*>): String {
         val kind = slide.getType().description
-        return "New " + if (kind.getOrNull(1)?.isUpperCase() == true) kind else kind.replaceFirstChar { it.lowercase() }
+        val keepsCapitals = kind.substringBefore(' ').drop(1).any { it.isUpperCase() }
+        return "New " + if (keepsCapitals) kind else kind.replaceFirstChar { it.lowercase() }
     }
 
-    fun renderNewSlideForm(set: SlideSetRow, slide: Slide<*>, errors: AppError? = null) =
-        DsPage(newTitle(slide)) {
+    /** The form for a new slide: [form] is an empty slide's, or one the admin sent that was refused. */
+    fun renderNewSlideForm(set: SlideSetRow, form: Form<*>): Renderable {
+        val slide = form.data as Slide<*>
+        return DsPage(newTitle(slide)) {
             breadcrumb(set)
             h1 { +newTitle(slide) }
-            val form = slide.getForm()
             @Suppress("UNCHECKED_CAST")
             dsForm(
                 url = "/admin/screen/${set.id}/new/${slide.javaClass.simpleName.lowercase()}",
-                form = (if (errors == null) form else form.with(errors)) as Form<TextSlide>,
+                form = form as Form<TextSlide>,
                 submitLabel = "Add slide",
                 errorSummary = "The slide can’t be added yet",
             )
         }
+    }
 
     fun renderNewSlideSetForm(form: Form<NewSlideSet>) = DsPage("New slide set", task = true) {
         h1 { +"New slide set" }
@@ -600,13 +604,14 @@ object AdminScreenPage {
         slide: SlideEditData,
         triggers: List<TriggerRow>,
         assetImages: List<Asset>,
-        errors: AppError? = null,
+        /** A form the admin sent that was refused, shown as they wrote it with its errors. */
+        refused: Form<*>? = null,
     ) = DsPage(slide.getName()) {
         breadcrumb(set)
         h1 { attributes["data-user-text"] = ""; +slide.getName() }
         div(classes = "split") {
             div {
-                val form = slide.slide.getForm()
+                val form = refused ?: slide.slide.getForm()
                 if (slide.readOnly) {
                     p { +"This slide is made from the party’s own data and changes with it, so it can’t be edited here." }
                     dl {
@@ -621,7 +626,7 @@ object AdminScreenPage {
                     @Suppress("UNCHECKED_CAST")
                     dsForm(
                         url = "/admin/screen/${set.id}/${slide.id}/${slide.slide.javaClass.simpleName.lowercase()}",
-                        form = (if (errors == null) form else form.with(errors)) as Form<TextSlide>,
+                        form = form as Form<TextSlide>,
                         submitLabel = "Save slide",
                         errorSummary = "The slide can’t be saved yet",
                         options = mapOf("assetImage" to assetImages.map(DropdownOption.fromAsset)),

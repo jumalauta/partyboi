@@ -14,6 +14,7 @@ import party.jml.partyboi.entries.FileFormat
 import party.jml.partyboi.infoscreen.slides.QrCodeSlide
 import party.jml.partyboi.infoscreen.slides.Slide
 import party.jml.partyboi.infoscreen.slides.TextSlide
+import party.jml.partyboi.infoscreen.slides.WifiSlide
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.system.LOCAL_TIME_FORMAT
 import party.jml.partyboi.triggers.Action
@@ -138,7 +139,7 @@ data class TemplateSlideSet(
     val slides: List<TemplateSlide> = emptyList(),
 )
 
-// Only text and QR code slides are carried in templates: image slides reference
+// Only text, QR code and Wi-Fi slides are carried in templates: image slides reference
 // asset files that are not part of the template, schedule slides are generated
 // from the events, and timer slides are runtime state.
 @Serializable
@@ -151,6 +152,9 @@ sealed interface TemplateSlide {
         fun fromSlide(slide: Slide<*>, visible: Boolean): TemplateSlide? = when (slide) {
             is TextSlide -> TemplateTextSlide(slide.title, slide.content, visible)
             is QrCodeSlide -> TemplateQrCodeSlide(slide.title, slide.qrcode, slide.description, visible)
+            is WifiSlide -> TemplateWifiSlide(
+                slide.title, slide.network, slide.password, slide.hidden, slide.description, visible
+            )
             else -> null
         }
     }
@@ -176,6 +180,20 @@ data class TemplateQrCodeSlide(
     override val visible: Boolean = true,
 ) : TemplateSlide {
     override fun toSlide() = QrCodeSlide(title, qrcode, description)
+    override fun slideName() = title
+}
+
+@Serializable
+@SerialName("wifi")
+data class TemplateWifiSlide(
+    val title: String,
+    val network: String = "",
+    val password: String = "",
+    val hidden: Boolean = false,
+    val description: String = "",
+    override val visible: Boolean = true,
+) : TemplateSlide {
+    override fun toSlide() = WifiSlide(title, network, password, hidden, description)
     override fun slideName() = title
 }
 

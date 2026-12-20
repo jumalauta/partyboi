@@ -7,6 +7,8 @@ import kotlinx.html.*
 import party.jml.partyboi.infoscreen.SlideRow
 import party.jml.partyboi.infoscreen.slides.QrCodeSlide
 import party.jml.partyboi.infoscreen.slides.TextSlide
+import party.jml.partyboi.infoscreen.slides.WifiSlide
+import party.jml.partyboi.infoscreen.slides.networkTerms
 import party.jml.partyboi.schedule.CompoTimes
 import party.jml.partyboi.schedule.Event
 import party.jml.partyboi.schedule.SCHEDULE_SOON
@@ -49,7 +51,7 @@ object FrontPage {
             }
         }
 
-        val slides = infoScreen.map { it.getSlide() }.filter { it is TextSlide || it is QrCodeSlide }
+        val slides = infoScreen.map { it.getSlide() }.filter { it is TextSlide || it is QrCodeSlide || it is WifiSlide }
         if (slides.isEmpty()) {
             // Nothing from the organisers yet: what's coming up is the page
             comingUpSection(events, now, times)
@@ -76,6 +78,15 @@ object FrontPage {
                                         div {
                                             markdown(slide.description, classes = "prose")
                                             p { a(href = slide.qrcode) { +slide.qrcode } }
+                                        }
+                                    }
+
+                                    // No code here: whoever reads this page has a network already
+                                    is WifiSlide -> {
+                                        h2 { id = headingId; attributes["data-user-text"] = ""; +slide.title }
+                                        div {
+                                            markdown(slide.description, classes = "prose")
+                                            networkTerms(slide)
                                         }
                                     }
 

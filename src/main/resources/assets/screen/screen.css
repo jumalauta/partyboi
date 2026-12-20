@@ -120,28 +120,44 @@ ul:first-child {
     }
 }
 
-/* QR CODE SLIDES */
+/* QR CODE AND WI-FI SLIDES */
 
-.QrCodeSlide {
+.QrCodeSlide, .WifiSlide {
     padding: var(--padding);
 }
 
-.QrCodeSlide .columns {
+.QrCodeSlide .columns, .WifiSlide .columns {
     display: flex;
     column-gap: 1rem;
 }
 
-.QrCodeSlide .qrcode {
+.QrCodeSlide .qrcode, .WifiSlide .qrcode {
     width: 35%;
 }
 
-.QrCodeSlide .qrcode img {
+.QrCodeSlide .qrcode img, .WifiSlide .qrcode img {
     width: 100%;
     height: auto;
 }
 
-.QrCodeSlide .description {
+.QrCodeSlide .description, .WifiSlide .description {
     width: 65%;
+}
+
+/* The network's name and password, to read from across the hall */
+.WifiSlide dl {
+    margin: 0 0 1em;
+}
+
+.WifiSlide dt {
+    font-size: 60%;
+    opacity: 0.75;
+}
+
+.WifiSlide dd {
+    margin: 0 0 0.5em;
+    font-size: 120%;
+    overflow-wrap: anywhere;
 }
 
 /* IMAGE SLIDES */

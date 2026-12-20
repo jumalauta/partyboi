@@ -21,6 +21,7 @@ import party.jml.partyboi.messages.MessageType
 import party.jml.partyboi.infoscreen.slides.QrCodeSlide
 import party.jml.partyboi.infoscreen.slides.Slide
 import party.jml.partyboi.infoscreen.slides.TextSlide
+import party.jml.partyboi.infoscreen.slides.WifiSlide
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.templates.DsPage
 import party.jml.partyboi.templates.Redirection
@@ -60,10 +61,11 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
         )
     }
 
+    // [refused] is a form the admin sent that was refused: it is shown again as they wrote it, with its errors.
     suspend fun renderSlideEdit(
         slideSetName: AppResult<String>,
         slideId: AppResult<UUID>,
-        errors: AppError? = null,
+        refused: Form<*>? = null,
     ) = either {
         val slide = app.screen.getSlide(slideId.bind()).bind()
         AdminScreenPage.renderSlideForm(
@@ -71,19 +73,18 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
             slide = SlideEditData.fromRow(slide),
             triggers = app.triggers.getTriggersForSignal(slide.whenShown()).bind(),
             assetImages = app.assets.getList(FileDesc.IMAGE),
-            errors = errors,
+            refused = refused,
         )
     }
 
-    // Render an empty edit form for creating a new slide of the given type. The slide
-    // isn't persisted yet; the matching POST handler does that only after the admin
+    // Render the form for creating a new slide: empty, or a refused one as the admin wrote it.
+    // The slide isn't persisted yet; the matching POST handler does that only after the admin
     // submits, so abandoning the form leaves no row behind.
     suspend fun renderNewSlideEdit(
         slideSetName: AppResult<String>,
-        template: Slide<*>,
-        errors: AppError? = null,
+        form: Form<*>,
     ) = either {
-        AdminScreenPage.renderNewSlideForm(slideSetRow(slideSetName.bind()).bind(), template, errors)
+        AdminScreenPage.renderNewSlideForm(slideSetRow(slideSetName.bind()).bind(), form)
     }
 
     // Render the image-slides picker: every image asset not already used by an
@@ -146,26 +147,36 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
             }
         }
 
-        // Create flow for text and QR-code slides: the menu links here, the form
+        // Create flow for text, QR code and Wi-Fi slides: the menu links here, the form
         // is rendered with an empty template, and only the POST persists the slide.
         get("/admin/screen/{slideSet}/new/textslide") {
             call.respondEither {
-                renderNewSlideEdit(call.parameterString("slideSet"), TextSlide.Empty).bind()
+                renderNewSlideEdit(call.parameterString("slideSet"), TextSlide.Empty.getForm()).bind()
             }
         }
 
         post("/admin/screen/{slideSet}/new/textslide") {
-            call.createSlide<TextSlide>(app) { s, e -> renderNewSlideEdit(s, TextSlide.Empty, e) }
+            call.createSlide<TextSlide>(app) { s, f -> renderNewSlideEdit(s, f) }
         }
 
         get("/admin/screen/{slideSet}/new/qrcodeslide") {
             call.respondEither {
-                renderNewSlideEdit(call.parameterString("slideSet"), QrCodeSlide.Empty).bind()
+                renderNewSlideEdit(call.parameterString("slideSet"), QrCodeSlide.Empty.getForm()).bind()
             }
         }
 
         post("/admin/screen/{slideSet}/new/qrcodeslide") {
-            call.createSlide<QrCodeSlide>(app) { s, e -> renderNewSlideEdit(s, QrCodeSlide.Empty, e) }
+            call.createSlide<QrCodeSlide>(app) { s, f -> renderNewSlideEdit(s, f) }
+        }
+
+        get("/admin/screen/{slideSet}/new/wifislide") {
+            call.respondEither {
+                renderNewSlideEdit(call.parameterString("slideSet"), WifiSlide.Empty.getForm()).bind()
+            }
+        }
+
+        post("/admin/screen/{slideSet}/new/wifislide") {
+            call.createSlide<WifiSlide>(app) { s, f -> renderNewSlideEdit(s, f) }
         }
 
         // Create flow for image slides: a picker for many at once. Each picked asset becomes
@@ -232,15 +243,19 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
         }
 
         post("/admin/screen/{slideSet}/{slideId}/textslide") {
-            call.updateSlide<TextSlide>(app) { s, i, e -> renderSlideEdit(s, i, e) }
+            call.updateSlide<TextSlide>(app) { s, i, f -> renderSlideEdit(s, i, f) }
         }
 
         post("/admin/screen/{slideSet}/{slideId}/qrcodeslide") {
-            call.updateSlide<QrCodeSlide>(app) { s, i, e -> renderSlideEdit(s, i, e) }
+            call.updateSlide<QrCodeSlide>(app) { s, i, f -> renderSlideEdit(s, i, f) }
+        }
+
+        post("/admin/screen/{slideSet}/{slideId}/wifislide") {
+            call.updateSlide<WifiSlide>(app) { s, i, f -> renderSlideEdit(s, i, f) }
         }
 
         post("/admin/screen/{slideSet}/{slideId}/imageslide") {
-            call.updateSlide<ImageSlide>(app) { s, i, e -> renderSlideEdit(s, i, e) }
+            call.updateSlide<ImageSlide>(app) { s, i, f -> renderSlideEdit(s, i, f) }
         }
 
         // Auto run, and showing one slide: forms that return to the set
@@ -366,10 +381,10 @@ fun Application.configureAdminScreenRouting(app: AppServices) {
 
 // Process a "create slide" form submission: persist a new slide of type T in the
 // given slide set (visible by default, matching the new dropdown flow) and redirect
-// back to the slide-set page. On validation errors, re-render the new-slide form.
+// back to the slide-set page. When it is refused, re-render the form as it was sent, with its errors.
 suspend inline fun <reified T> ApplicationCall.createSlide(
     app: AppServices,
-    crossinline onError: suspend (AppResult<String>, AppError?) -> AppResult<Renderable>
+    crossinline onError: suspend (AppResult<String>, Form<T>) -> AppResult<Renderable>
 ) where
         T : Slide<T>,
         T : Validateable<T> {
@@ -380,15 +395,15 @@ suspend inline fun <reified T> ApplicationCall.createSlide(
             userSession(app).getOrNull()?.let { app.messages.sendMessage(it.id, MessageType.SUCCESS, "${slide.getName().ifBlank { "Slide" }} added") }
             Redirection("/admin/screen/$slideSetName")
         },
-        { form ->
-            onError(parameterString("slideSet"), form.error).bind()
+        { refused ->
+            onError(parameterString("slideSet"), refused).bind()
         }
     )
 }
 
 suspend inline fun <reified T> ApplicationCall.updateSlide(
     app: AppServices,
-    crossinline onError: suspend (AppResult<String>, AppResult<UUID>, AppError?) -> AppResult<Renderable>
+    crossinline onError: suspend (AppResult<String>, AppResult<UUID>, Form<T>) -> AppResult<Renderable>
 ) where
         T : Slide<T>,
         T : Validateable<T> {
@@ -400,11 +415,11 @@ suspend inline fun <reified T> ApplicationCall.updateSlide(
             userSession(app).getOrNull()?.let { app.messages.sendMessage(it.id, MessageType.SUCCESS, "${slide.getName().ifBlank { "Slide" }} saved") }
             Redirection("/admin/screen/$slideSetName")
         },
-        { form ->
+        { refused ->
             onError(
                 parameterString("slideSet"),
                 parameterUUID("slideId"),
-                form.error,
+                refused,
             ).bind()
         }
     )

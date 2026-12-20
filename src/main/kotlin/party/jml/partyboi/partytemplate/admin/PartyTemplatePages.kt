@@ -49,11 +49,11 @@ object PartyTemplatePages {
             }
             fieldSet {
                 legend { +"Info screen" }
-                small { +"Text and QR code slides go in the template. Pictures and the schedule don’t." }
+                small { +"Text, QR code and Wi-Fi slides go in the template. Pictures and the schedule don’t." }
                 if (slideSets.isEmpty()) small { +"There are no slide sets yet." }
                 slideSets.forEach { (set, slides) ->
                     choice("slideSetIds", set.id, checked = slides.isNotEmpty(), set.name,
-                        if (slides.isEmpty()) "No text or QR code slides" else slideCount(slides.size),
+                        if (slides.isEmpty()) "No text, QR code or Wi-Fi slides" else slideCount(slides.size),
                         disabled = slides.isEmpty())
                 }
             }

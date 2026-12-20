@@ -16,6 +16,15 @@ import qrcode.QRCode
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
+/** How wide one square of a code is in its image. */
+const val QR_MODULE_PX = 25
+
+/**
+ * The margin around a code: four squares, as the QR standard asks. Without it, readers can't find a code on a dark
+ * background, such as the info screen's.
+ */
+const val QR_QUIET_ZONE_PX = 4 * QR_MODULE_PX
+
 fun Application.configureQrCodeRouting() {
     routing {
         get("/qrcode/{base64}") {
@@ -25,6 +34,8 @@ fun Application.configureQrCodeRouting() {
                 val colors =
                     if (call.request.queryParameters["theme"] == "screen") InfoScreenTheme.qrCode else AppTheme.qrCode
                 val code = QRCode.ofRoundedSquares()
+                    .withSize(QR_MODULE_PX)
+                    .withMargin(QR_QUIET_ZONE_PX)
                     .withColor(colors.front)
                     .withBackgroundColor(colors.back)
                     .build(content)

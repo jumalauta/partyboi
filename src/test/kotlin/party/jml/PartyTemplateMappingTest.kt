@@ -98,6 +98,7 @@ class PartyTemplateMappingTest {
                     slides = listOf(
                         TemplateTextSlide("Welcome", "Hello", visible = true),
                         TemplateQrCodeSlide("Website", "https://example.org", "Visit us", visible = false),
+                        TemplateWifiSlide("Wi-Fi", "Party; net", "secret:pass", hidden = true, description = "Join"),
                     ),
                 )
             ),

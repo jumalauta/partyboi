@@ -12,6 +12,7 @@ import party.jml.partyboi.infoscreen.SlideSetRow
 import party.jml.partyboi.infoscreen.slides.ImageSlide
 import party.jml.partyboi.infoscreen.slides.QrCodeSlide
 import party.jml.partyboi.infoscreen.slides.TextSlide
+import party.jml.partyboi.infoscreen.slides.WifiSlide
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -137,6 +138,80 @@ class AdminScreenTest : PartyboiTester {
         assertEquals("https://example.com", slide.qrcode)
         assertEquals("Scan me", slide.description)
         assertEquals(true, rows[0].visible)
+    }
+
+    // Same flow for Wi-Fi slides. Their title keeps the capitals of "Wi-Fi".
+    @Test
+    fun testCreateWifiSlide() = test {
+        var app: AppServices? = null
+        setupServices {
+            app = this
+            either { addTestAdmin(this@setupServices).bind() }
+        }
+        it.login("admin")
+
+        it.get("/admin/screen/default", HttpStatusCode.OK) {
+            relaxed = true
+            findFirst("a[href='/admin/screen/default/new/wifislide']") { text.toBe("Wi-Fi slide") }
+        }
+        it.get("/admin/screen/default/new/wifislide", HttpStatusCode.OK) {
+            relaxed = true
+            findFirst("h1") { text.toBe("New Wi-Fi slide") }
+        }
+
+        it.post("/admin/screen/default/new/wifislide", formData {
+            append("title", "Join the party")
+            append("network", "Winterfarjan")
+            append("password", "")
+            append("hidden", "on")
+            append("description", "Scan to join")
+        }) { _ -> }
+
+        val rows = app!!.screen.getSlideSet(SlideSetRow.DEFAULT).getOrNull()!!
+        assertEquals(1, rows.size)
+        assertEquals(WifiSlide("Join the party", "Winterfarjan", "", hidden = true, description = "Scan to join"), rows[0].getSlide())
+        assertEquals(true, rows[0].visible)
+    }
+
+    // A password too short to be a Wi-Fi password is refused beside its field, and nothing is added or changed.
+    // The form comes back as the admin wrote it.
+    @Test
+    fun testWifiSlideRefusesShortPassword() = test {
+        var app: AppServices? = null
+        val stored = WifiSlide("Crew Wi-Fi", "Crewnet", "secret123")
+        setupServices {
+            app = this
+            either {
+                addTestAdmin(this@setupServices).bind()
+                screen.addSlide(SlideSetRow.DEFAULT, stored).bind()
+            }
+        }
+        it.login("admin")
+        val id = app!!.screen.getSlideSet(SlideSetRow.DEFAULT).getOrNull()!!.single().id
+        val refusal = "Password needs 8 to 63 characters. Leave it empty for an open network."
+
+        it.post("/admin/screen/default/new/wifislide", formData {
+            append("title", "Join the party")
+            append("network", "Partynet")
+            append("password", "short")
+            append("description", "")
+        }) { _ ->
+            findFirst("h1") { text.toBe("New Wi-Fi slide") }
+            findFirst("#password-error") { text.toBe("Error: $refusal") }
+            findFirst("input[name=network]") { attribute("value").toBe("Partynet") }
+        }
+        assertEquals(1, app!!.screen.getSlideSet(SlideSetRow.DEFAULT).getOrNull()!!.size)
+
+        it.post("/admin/screen/default/$id/wifislide", formData {
+            append("title", "Crew Wi-Fi")
+            append("network", "Crewnet 2")
+            append("password", "short")
+            append("description", "")
+        }) { _ ->
+            findFirst("#password-error") { text.toBe("Error: $refusal") }
+            findFirst("input[name=network]") { attribute("value").toBe("Crewnet 2") }
+        }
+        assertEquals(stored, app!!.screen.getSlideSet(SlideSetRow.DEFAULT).getOrNull()!!.single().getSlide())
     }
 
     // The image slide throttle is saved as it changes: the field's form sends its value; an
