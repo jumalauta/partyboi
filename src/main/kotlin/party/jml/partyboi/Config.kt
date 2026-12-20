@@ -5,6 +5,7 @@ import io.ktor.server.config.*
 import io.ktor.util.*
 import party.jml.partyboi.data.Filesize
 import party.jml.partyboi.data.nonEmptyString
+import party.jml.partyboi.plugins.IpRange
 import java.nio.file.Path
 import java.nio.file.Paths
 
@@ -51,6 +52,11 @@ class ConfigReader(private val config: ApplicationConfig) {
 
     // Sessions
     val secretSignKey: ByteArray by lazy { hex(config.property("ktor.sessions.secretSignKey").getString()) }
+
+    // Reverse proxies whose X-Forwarded-For header names the visitor (see plugins/TrustedProxies.kt)
+    val trustedProxies: List<IpRange> by lazy {
+        IpRange.parseList(config.propertyOrNull("proxy.trusted")?.getString() ?: "")
+    }
 
     // Directories
     val filesDir: Path by lazy { config.propertyOrNull("files.path")?.getPath() ?: Path.of("data/files") }

@@ -7,6 +7,11 @@ ktor:
   sessions:
     secretSignKey: "$SESSION_SIGN_KEY:0123456789abcdef"
 
+# Reverse proxies in front of Partyboi: addresses or ranges (172.16.0.0/12), separated by commas.
+# Their X-Forwarded-For header names the visitor. Empty: the header is ignored, as anyone can write it.
+proxy:
+  trusted: "$TRUSTED_PROXIES:"
+
 instance:
   id: "$INSTANCE_ID:partyboi"
   name: "$INSTANCE_NAME:Partyboi"

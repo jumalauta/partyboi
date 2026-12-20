@@ -7,6 +7,10 @@ ktor:
   sessions:
     secretSignKey: "$SESSION_SIGN_KEY:0123456789abcdef"
 
+# The test engine's client stands in for a reverse proxy (TrustedProxiesTest)
+proxy:
+  trusted: "$TRUSTED_PROXIES:127.0.0.1"
+
 instance:
   id: "$INSTANCE_ID:partyboi-test"
   name: "$INSTANCE_NAME:Partyboi (test)"

@@ -122,6 +122,11 @@ Tests implement `PartyboiTester` interface which provides:
 
 YAML-based (`tests.yaml` for tests). Environment variables override config values (pattern: `$ENV_VAR:default`).
 
+Behind a reverse proxy, `TRUSTED_PROXIES` (`proxy.trusted`: addresses or ranges, separated by commas) names the
+proxies whose `X-Forwarded-For` is believed (`plugins/TrustedProxies.kt`). The visitor's address then reaches
+`call.request.origin`, which the login rate limit and the network-address voting rule read. Unset, the header is
+ignored, and everyone behind the proxy is one address to both. `tests.yaml` trusts the test engine's client.
+
 ### Background services
 
 Started in `Application.kt`: triggers, vote processing, and work queue.

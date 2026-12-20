@@ -26,6 +26,9 @@ services:
       INSTANCE_ID: "${INSTANCE_ID}"
       INSTANCE_NAME: "${INSTANCE_NAME}"
       HOST_ADDRESS: "${HOST_ADDRESS}"
+      # Caddy names the visitor in X-Forwarded-For. Believe it from Docker's address pools: with no
+      # published port, only Caddy and the database share a network with the app.
+      TRUSTED_PROXIES: "172.16.0.0/12,192.168.0.0/16"
       SESSION_SIGN_KEY: "${SESSION_SIGN_KEY}"
       ADMIN_USERNAME: "${ADMIN_USERNAME}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD}"

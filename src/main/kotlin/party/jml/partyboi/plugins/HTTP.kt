@@ -15,6 +15,8 @@ import kotlin.time.Duration.Companion.minutes
 val LoginRateLimit = RateLimitName("login")
 
 fun Application.configureHTTP() {
+    // First, so the rate limit below already sees the visitor's own address
+    configureTrustedProxies(config().trustedProxies)
     val hostName = config().hostName.removePrefix("https://").removePrefix("http://")
     install(CORS) {
         allowMethod(HttpMethod.Options)
