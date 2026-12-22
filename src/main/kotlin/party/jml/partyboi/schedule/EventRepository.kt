@@ -46,6 +46,7 @@ interface EventRepository {
     suspend fun setStartTime(eventId: UUID, startTime: Instant): AppResult<Unit>
     suspend fun setEndTime(eventId: UUID, endTime: Instant?): AppResult<Unit>
     suspend fun shiftFrom(threshold: Instant, delta: Duration): AppResult<Unit>
+    suspend fun reschedule(events: List<Event>): AppResult<Unit>
     suspend fun delete(eventId: UUID): AppResult<Unit>
     suspend fun deleteAll(): AppResult<Unit>
 }
@@ -178,6 +179,18 @@ class EventRepositoryImpl(app: AppServices) : EventRepository, Service(app) {
                     )
                 ).bind()
                 previous = event
+            }
+        }
+    }
+
+    // Each event to the times it carries, all or none.
+    override suspend fun reschedule(events: List<Event>): AppResult<Unit> = db.transaction {
+        either {
+            events.forEach { event ->
+                app.triggers.reset(event.signal(), this@transaction).bind()
+                updateOne(
+                    queryOf("UPDATE event SET time = ?, end_time = ? WHERE id = ?", event.startTime, event.endTime, event.id)
+                ).bind()
             }
         }
     }

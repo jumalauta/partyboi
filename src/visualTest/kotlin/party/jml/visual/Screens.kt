@@ -410,6 +410,21 @@ object Screens {
                 press("main button[aria-controls^='event-menu-']")
                 askToDelete("[role=menu]:popover-open a[data-ds-dialog^='delete-event']")
             })
+            // A day at sea in another time zone: each day says its own, and so does the note
+            val abroad: suspend AppServices.() -> Unit = {
+                time.timeZoneOverrides.set(mapOf(kotlinx.datetime.LocalDate(2026, 7, 25) to kotlinx.datetime.TimeZone.of("Europe/Stockholm"))).get()
+            }
+            val home: suspend AppServices.() -> Unit = { time.timeZoneOverrides.set(emptyMap()).get() }
+            add(Screen("time-zones-home", Who.NOBODY, "/", enforced = true, before = abroad, after = home))
+            add(Screen("time-zones-home-admin", Who.ADMIN, "/", enforced = true, before = abroad, after = home))
+            add(Screen("time-zones-schedule", Who.NOBODY, "/schedule", enforced = true, before = abroad, after = home))
+            add(Screen("time-zones-admin-schedule", Who.ADMIN, "/admin/schedule", enforced = true, before = abroad, after = home))
+            add(Screen("time-zones-admin", Who.ADMIN, "/admin/schedule/time-zones", enforced = true, before = abroad, after = home))
+            add(Screen("time-zones-admin-refused", Who.ADMIN, "/admin/schedule/time-zones", enforced = true) {
+                // A zone the list doesn't have, as from a page left open since before an update
+                page.locator("main select").first().evaluate("s => { s.selectedOptions[0].value = 'Europe/Atlantis' }")
+                send("form[action='/admin/schedule/time-zones']")
+            })
             add(Screen("admin-event", Who.ADMIN, enforced = true, pathOf = { "/admin/schedule/events/${c.events.getValue("Pixel graphics compo")}" }))
             add(Screen("admin-event-failed-trigger", Who.ADMIN, enforced = true, pathOf = { "/admin/schedule/events/${c.events.getValue("Pixel graphics voting closes")}" }))
             add(Screen("admin-event-pending-trigger", Who.ADMIN, enforced = true, pathOf = { "/admin/schedule/events/${c.events.getValue("Voting closes")}" }))

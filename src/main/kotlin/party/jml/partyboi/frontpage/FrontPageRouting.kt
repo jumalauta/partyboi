@@ -14,14 +14,14 @@ fun Application.configureFrontPageRouting(app: AppServices) {
         get("/") {
             // Picks up a change to the user's rights for the navigation, such as voting rights from confirming
             // their email address, whose link leads here
-            call.optionalUserSession(app)
+            val user = call.optionalUserSession(app)
             call.respondEither {
                 val events = app.events.getAll().bind().filter { it.visible }
                 val infoScreen = app.screen
                     .getSlideSet(SlideSetRow.DEFAULT).bind()
                     .filter { it.showOnInfoPage }
                 val liveVote = app.votes.getLiveVoteState()
-                FrontPage.render(events, infoScreen, liveVote, app.time.now(), CompoTimes.load(app).bind())
+                FrontPage.render(events, infoScreen, liveVote, app.time.now(), CompoTimes.load(app).bind(), user?.isAdmin == true)
             }
         }
     }

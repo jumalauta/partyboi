@@ -171,6 +171,17 @@ A user can vote when they hold a row in `votekey`. The settings on `/admin/votin
 - A user who can't vote still has Voting in the navigation. It leads to `/vote/register`, which says how to get the
   right (`HowToVote`, `voting/HowToVote.kt`) and shows the vote key form only while tickets are on.
 
+## Time zones of single days
+
+The party's time zone is in Settings (`TimeService.timeZone`). A day can have its own (`timeZoneOverrides`), for a party
+that travels. Organisers choose them at `/admin/schedule/time-zones`, which the note under each Schedule heading leads to
+(`timeZoneNote` in `schedule/SchedulePage.kt`).
+- Show an event's time in the zone of its own date: `Instant.toDate()`, then `TimeService.timeZoneAt(date)`, or
+  `toLocalTimeString()`. `Instant.dateIn` decides the date where the zone changes at midnight.
+- `ScheduleTimeZones.save` either keeps the events' clock times, which moves the events and resets their triggers, or
+  keeps their moments. Changing the party's zone in Settings always keeps the moments.
+- Party templates don't carry the days' zones.
+
 ## Info screen image slide throttling
 
 Image slides are low priority: `slideset.max_image_slides` (NULL = unlimited) caps how many image slides show

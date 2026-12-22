@@ -8,6 +8,9 @@ import party.jml.partyboi.form.dsForm
 import party.jml.partyboi.form.hasErrors
 import party.jml.partyboi.schedule.Event
 import party.jml.partyboi.schedule.NewEvent
+import party.jml.partyboi.schedule.timeZoneNote
+import party.jml.partyboi.schedule.timeZonesOf
+import party.jml.partyboi.system.TimeService
 import party.jml.partyboi.system.displayDate
 import party.jml.partyboi.system.toDate
 import party.jml.partyboi.system.toLocalTimeString
@@ -27,12 +30,14 @@ object AdminSchedulePage {
         dayOptions: Map<String, List<LocalDate>>,
     ) = DsPage("Schedule", error = newEventForm.hasErrors) {
         h1 { +"Schedule" }
+        timeZoneNote(events, canChange = true)
         div(classes = "split") {
             div {
                 if (events.isEmpty()) {
                     p { +"No events yet." }
                 } else {
-                    events.groupBy { it.startTime.toDate() }.forEach { (day, dayEvents) -> dayTable(day, dayEvents) }
+                    val showTimeZones = timeZonesOf(events).size > 1
+                    events.groupBy { it.startTime.toDate() }.forEach { (day, dayEvents) -> dayTable(day, dayEvents, showTimeZones) }
                 }
                 // A row's fields belong to its form, after the tables: a form can't hold a table row
                 events.forEach { event ->
@@ -82,11 +87,15 @@ object AdminSchedulePage {
      * One day's events, earliest first. The times and the name are edited in place and Shown is a tick box, all
      * saved row by row as soon as one changes. The rest of what can be done to an event is in its row's menu.
      */
-    private fun FlowContent.dayTable(day: LocalDate, events: List<Event>) {
+    private fun FlowContent.dayTable(day: LocalDate, events: List<Event>, showTimeZone: Boolean) {
         val dayId = "day-$day"
         section {
             attributes["aria-labelledby"] = dayId
-            h2 { id = dayId; +day.displayDate() }
+            h2 {
+                id = dayId
+                +day.displayDate()
+                if (showTimeZone) +" (${TimeService.timeZoneAt(day).id})"
+            }
             div {
                 attributes["role"] = "region"
                 attributes["aria-labelledby"] = dayId

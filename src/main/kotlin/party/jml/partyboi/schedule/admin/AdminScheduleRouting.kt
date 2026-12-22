@@ -17,21 +17,28 @@ import party.jml.partyboi.auth.userSession
 import party.jml.partyboi.data.ValidationError
 import party.jml.partyboi.templates.respondToForm
 import party.jml.partyboi.messages.MessageType
+import party.jml.partyboi.data.AppError
 import party.jml.partyboi.data.Notice
 import party.jml.partyboi.data.parameterUUID
 import party.jml.partyboi.data.processForm
 import party.jml.partyboi.form.Form
 import party.jml.partyboi.schedule.Event
+import party.jml.partyboi.schedule.EventsOnZoneChange
 import party.jml.partyboi.schedule.NewEvent
+import party.jml.partyboi.schedule.ScheduleTimeZones
+import party.jml.partyboi.schedule.TimeZoneChoices
 import party.jml.partyboi.schedule.ValidateableEvent
+import party.jml.partyboi.schedule.ZoneChange
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.system.toDate
+import party.jml.partyboi.system.toLocalTimeString
 import party.jml.partyboi.system.withTimeOfDay
 import party.jml.partyboi.templates.Redirection
 import party.jml.partyboi.templates.respondEither
 import party.jml.partyboi.triggers.NewScheduledTrigger
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 // Validate only the start/end ordering of an event, not its other fields, which a row checks itself.
 private fun Event.assertTimeOrder(): AppResult<Unit> =
@@ -65,6 +72,15 @@ fun Application.configureAdminScheduleRouting(app: AppServices) {
             newEventForm = form,
             events = events,
             dayOptions = eventFormDayOptions(events, form.data),
+        )
+    }
+
+    suspend fun renderTimeZones(choices: TimeZoneChoices, refusal: AppError? = null) = either {
+        val form = Form(ZoneChange::class, ZoneChange(choices.events), initial = true)
+        TimeZonesPage.render(
+            zones = choices.zones,
+            form = refusal?.let { form.with(it) } ?: form,
+            partyZone = app.time.timeZone.get().bind(),
         )
     }
 
@@ -108,6 +124,35 @@ fun Application.configureAdminScheduleRouting(app: AppServices) {
             )
         }
 
+        get(TimeZonesPage.PATH) {
+            call.respondEither { renderTimeZones(app.scheduleTimeZones.current().bind()).bind() }
+        }
+
+        post(TimeZonesPage.PATH) {
+            val params = call.receiveParameters()
+            call.respondEither {
+                val user = call.userSession(app).bind()
+                val current = app.scheduleTimeZones.current().bind()
+                // Only the days the page offers: a day left out of the form keeps what it has
+                val choices = TimeZoneChoices(
+                    zones = current.zones.mapValues { (day, zone) -> params[ScheduleTimeZones.fieldName(day)] ?: zone },
+                    events = EventsOnZoneChange.entries.find { it.name == params["events"] } ?: current.events,
+                )
+                app.scheduleTimeZones.save(choices).fold(
+                    { renderTimeZones(choices, it).bind() },
+                    { moved ->
+                        val said = when (moved) {
+                            0 -> "Time zones saved"
+                            1 -> "Time zones saved. 1 event moved."
+                            else -> "Time zones saved. $moved events moved."
+                        }
+                        app.messages.sendMessage(user.id, MessageType.SUCCESS, said).bind()
+                        redirectionToSchedules
+                    },
+                )
+            }
+        }
+
         get("/admin/schedule/events/{id}") {
             call.respondEither { renderEditSchedulePage(call.parameterUUID("id")).bind() }
         }
@@ -137,9 +182,12 @@ fun Application.configureAdminScheduleRouting(app: AppServices) {
                 if (name.isEmpty()) raise(Notice("Give the event a name"))
                 val start = params["startTime"]?.takeIf { it.isNotBlank() }
                     ?: raise(Notice("Give the event a start time"))
-                val startTime = event.startTime.withTimeOfDay(start.take(5))
+                // A time that is as it was shown stays the moment it was, also in the hours where the time zone
+                // changes, when a time of day and a date don't give the moment back
+                fun Instant.at(time: String) = if (time == toLocalTimeString()) this else withTimeOfDay(time)
+                val startTime = event.startTime.at(start.take(5))
                 val endTime = params["endTime"]?.takeIf { it.isNotBlank() }
-                    ?.let { (event.endTime ?: startTime).withTimeOfDay(it.take(5)) }
+                    ?.let { (event.endTime ?: startTime).at(it.take(5)) }
                 val visible = params["visible"] != null
                 val changed = event.copy(name = name, startTime = startTime, endTime = endTime, visible = visible)
                 changed.assertTimeOrder().mapLeft { Notice("An event can’t end before it starts") }.bind()

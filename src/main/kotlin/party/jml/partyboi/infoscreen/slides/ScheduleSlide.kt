@@ -11,6 +11,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.datetime.serializers.LocalDateIso8601Serializer
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toJavaDayOfWeek
@@ -24,12 +25,11 @@ import party.jml.partyboi.form.Form
 import party.jml.partyboi.infoscreen.NonEditable
 import party.jml.partyboi.infoscreen.SlideType
 import party.jml.partyboi.system.AppResult
-import party.jml.partyboi.system.displayTime
+import party.jml.partyboi.system.toLocalTimeString
 import party.jml.partyboi.system.toDate
 import party.jml.partyboi.validation.Validateable
 import java.time.format.TextStyle
 import java.util.*
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 // The stored row is dateless (date = null): the slide decides at display time which
@@ -40,17 +40,17 @@ data class ScheduleSlide(
     val date: LocalDate? = null,
 ) : Slide<ScheduleSlide>, Validateable<ScheduleSlide>, NonEditable {
     override suspend fun render(ctx: FlowContent, app: AppServices) {
-        val tz = app.time.timeZone.get().getOrNull()!!
-        val day = date ?: firstRelevantDay(app, tz) ?: return
-        val from = LocalDateTime(day, SplitDateAt).toInstant(tz)
-        val eventsE = app.events.getBetween(from, from.plus(1.days))
+        val day = date ?: firstRelevantDay(app, app.time.timeZone()) ?: return
+        // Each day in its own time zone, as on the info page
+        suspend fun startOf(day: LocalDate) = LocalDateTime(day, SplitDateAt).toInstant(app.time.timeZoneAt(day))
+        val eventsE = app.events.getBetween(startOf(day), startOf(day.plus(1, DateTimeUnit.DAY)))
         with(ctx) {
             h1 { +"${day.dayOfWeek.toJavaDayOfWeek().getDisplayName(TextStyle.FULL, Locale.UK)}" }
             eventsE.map { events ->
                 table {
                     events.forEach { event ->
                         tr {
-                            th { +event.startTime.displayTime(tz) }
+                            th { +event.startTime.toLocalTimeString() }
                             td { +event.name }
                         }
                     }

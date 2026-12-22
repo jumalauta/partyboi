@@ -43,10 +43,11 @@ class TimeService(app: AppServices) : Service(app) {
     suspend fun isoLocalTime(): String =
         localTime().format(LocalDateTime.Formats.ISO)
 
-    // Resolved against the base configured timezone (not timeZoneAt, which would
-    // need today's date and recurse through timeZone()).
-    suspend fun today(): LocalDate =
-        app.clock.todayIn(timeZone.getOrNull() ?: TimeZone.currentSystemDefault())
+    suspend fun today(): LocalDate {
+        val overrides = timeZoneOverrides.getOrNull().orEmpty()
+        val base = timeZone.getOrNull() ?: TimeZone.currentSystemDefault()
+        return now().dateIn { overrides[it] ?: base }
+    }
 
     suspend fun timeZone(): TimeZone =
         timeZoneAt(today())
@@ -107,14 +108,25 @@ fun Instant.displayDuration(): String {
     return TimeService.now().minus(this).displayDuration()
 }
 
-fun Instant.toDate(): LocalDate = toLocalDateTime(TimeService.timeZone()).date
+/**
+ * The date this moment belongs to when each date has a time zone of its own ([zoneAt]). Where the zone changes at
+ * midnight, an hour can be on both dates, and is the earlier one's: the evening goes on until its own midnight. Or it
+ * can be on neither, and is still the earlier one's, past its midnight, since the next date hasn't begun.
+ */
+fun Instant.dateIn(zoneAt: (LocalDate) -> TimeZone): LocalDate {
+    val utc = toLocalDateTime(TimeZone.UTC).date
+    // No zone is more than a day from UTC
+    val near = (-1..1).map { utc.plus(it, DateTimeUnit.DAY) }
+    return near.firstOrNull { toLocalDateTime(zoneAt(it)).date == it }
+        ?: near.last { it.atStartOfDayIn(zoneAt(it)) <= this }
+}
+
+fun Instant.toDate(): LocalDate = dateIn(TimeService::timeZoneAt)
 
 fun Instant.toIsoString(): String = format(DateTimeComponents.Formats.ISO_DATE_TIME_OFFSET)
 
-fun Instant.toLocalIsoString(): String {
-    val date = toLocalDateTime(TimeService.timeZone()).date
-    return toLocalDateTime(TimeService.timeZoneAt(date)).format(LOCAL_ISO_DATETIME_FORMAT)
-}
+fun Instant.toLocalIsoString(): String =
+    toLocalDateTime(TimeService.timeZoneAt(toDate())).format(LOCAL_ISO_DATETIME_FORMAT)
 
 // Parse a wall-clock datetime string (no offset, e.g. "2026-07-15T22:00:00") into an
 // Instant using the timezone effective on that date, so DST is handled correctly.
@@ -124,15 +136,13 @@ fun parseLocalDateTime(value: String): Instant {
 }
 
 // The time of day (e.g. "18:30") in the timezone effective on this instant's date.
-fun Instant.toLocalTimeString(): String {
-    val date = toLocalDateTime(TimeService.timeZone()).date
-    return toLocalDateTime(TimeService.timeZoneAt(date)).time.format(LOCAL_TIME_FORMAT)
-}
+fun Instant.toLocalTimeString(): String =
+    toLocalDateTime(TimeService.timeZoneAt(toDate())).time.format(LOCAL_TIME_FORMAT)
 
 // Keep this instant's calendar date but replace its time of day (e.g. "18:30").
 // Used by inline time-only editing, where the date must not change by accident.
 fun Instant.withTimeOfDay(time: String): Instant {
-    val date = toLocalDateTime(TimeService.timeZone()).date
+    val date = toDate()
     val tz = TimeService.timeZoneAt(date)
     return LocalDateTime(date, LocalTime.parse(time, LOCAL_TIME_FORMAT)).toInstant(tz)
 }

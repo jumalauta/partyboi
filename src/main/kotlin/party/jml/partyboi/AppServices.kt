@@ -30,6 +30,7 @@ import party.jml.partyboi.partytemplate.PartyTemplateService
 import party.jml.partyboi.schedule.EventRepository
 import party.jml.partyboi.schedule.EventRepositoryImpl
 import party.jml.partyboi.schedule.EventSignalEmitter
+import party.jml.partyboi.schedule.ScheduleTimeZones
 import party.jml.partyboi.settings.SettingsService
 import party.jml.partyboi.signals.SignalService
 import party.jml.partyboi.sync.ReconciliationService
@@ -66,6 +67,7 @@ interface AppServices {
     val countdown: CountdownService
     val previews: PreviewRepository
     val events: EventRepository
+    val scheduleTimeZones: ScheduleTimeZones
     val triggers: TriggerRepository
     val signals: SignalService
     val assets: AssetsRepository
@@ -105,6 +107,7 @@ class AppServicesImpl(
     override val resultsRun = ResultsRunService(this)
     override val previews = PreviewRepository(this)
     override val events = EventRepositoryImpl(this)
+    override val scheduleTimeZones = ScheduleTimeZones(this)
     override val triggers = TriggerRepository(this)
     override val signals = SignalService(this)
     override val screen = InfoScreenService(this)

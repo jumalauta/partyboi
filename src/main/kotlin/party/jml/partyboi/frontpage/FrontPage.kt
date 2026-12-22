@@ -15,6 +15,8 @@ import party.jml.partyboi.schedule.SCHEDULE_SOON
 import party.jml.partyboi.schedule.calendarLink
 import party.jml.partyboi.schedule.dayAnchor
 import party.jml.partyboi.schedule.schedule
+import party.jml.partyboi.schedule.timeZoneNote
+import party.jml.partyboi.schedule.timeZonesOf
 import party.jml.partyboi.signals.SignalType
 import party.jml.partyboi.system.displayDate
 import party.jml.partyboi.system.toDate
@@ -35,7 +37,7 @@ object FrontPage {
     /** How many of the next events the page shows. */
     const val COMING_UP = 3
 
-    fun render(events: List<Event>, infoScreen: List<SlideRow>, liveVote: LiveVoteState?, now: Instant, times: CompoTimes) = DsPage(
+    fun render(events: List<Event>, infoScreen: List<SlideRow>, liveVote: LiveVoteState?, now: Instant, times: CompoTimes, canChangeTimeZones: Boolean = false) = DsPage(
         "Info",
         mainAttributes = mapOf("data-ds-refresh" to "/signals/${SignalType.event}"),
     ) {
@@ -56,7 +58,7 @@ object FrontPage {
         val slides = infoScreen.map { it.getSlide() }.filter { it is TextSlide || it is QrCodeSlide || it is WifiSlide }
         if (slides.isEmpty()) {
             // Nothing from the organisers yet: the schedule is the page
-            scheduleSection(events, times)
+            scheduleSection(events, times, canChangeTimeZones)
         } else {
             div(classes = "split text") {
                 // Shown only while the schedule is not beside the articles
@@ -103,7 +105,7 @@ object FrontPage {
                 }
                 aside {
                     attributes["aria-labelledby"] = SCHEDULE_TITLE_ID
-                    scheduleSection(events, times)
+                    scheduleSection(events, times, canChangeTimeZones)
                 }
             }
         }
@@ -114,7 +116,7 @@ object FrontPage {
     private const val SCHEDULE_TITLE_ID = "schedule-title"
 
     /** The whole schedule, with the way to take it along. */
-    private fun FlowContent.scheduleSection(events: List<Event>, times: CompoTimes) {
+    private fun FlowContent.scheduleSection(events: List<Event>, times: CompoTimes, canChangeTimeZones: Boolean) {
         section {
             id = SCHEDULE_ID
             attributes["aria-labelledby"] = SCHEDULE_TITLE_ID
@@ -122,7 +124,12 @@ object FrontPage {
                 h2 { id = SCHEDULE_TITLE_ID; +"Schedule" }
                 if (events.isNotEmpty()) calendarLink()
             }
-            if (events.isEmpty()) p { +SCHEDULE_SOON } else schedule(events, dayHeading = 3, eventNote = times::describe)
+            if (events.isEmpty()) {
+                p { +SCHEDULE_SOON }
+            } else {
+                timeZoneNote(events, canChangeTimeZones)
+                schedule(events, dayHeading = 3, eventNote = times::describe)
+            }
         }
     }
 
@@ -138,7 +145,15 @@ object FrontPage {
             if (next.isEmpty()) {
                 p { +"Nothing more on the schedule." }
             } else {
-                schedule(next, dayHeading = 3, dayTitle = { dayOf(it, now) }, eventNote = times::describe, dayId = { "next-${dayAnchor(it)}" }) { date ->
+                schedule(
+                    next,
+                    dayHeading = 3,
+                    dayTitle = { dayOf(it, now) },
+                    eventNote = times::describe,
+                    dayId = { "next-${dayAnchor(it)}" },
+                    // These days may share a time zone that the rest of the schedule doesn't
+                    showTimeZones = timeZonesOf(events).size > 1,
+                ) { date ->
                     // A day shown only in part says how much of it follows, and leads to it in the whole schedule
                     val more = events.count { it.startTime.toDate() == date && it !in next && (it.endTime ?: it.startTime) >= now }
                     if (more > 0) p { a(href = "#${dayAnchor(date)}") { +"$more more ${onDay(date, now)}" } }
