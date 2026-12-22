@@ -5,6 +5,7 @@ import io.ktor.client.request.forms.*
 import io.ktor.http.*
 import it.skrape.core.htmlDocument
 import it.skrape.matchers.toBe
+import kotlinx.coroutines.delay
 import party.jml.partyboi.auth.User
 import party.jml.partyboi.auth.UserCredentials
 import party.jml.partyboi.users.UserEditPage
@@ -37,6 +38,15 @@ class VotingRightsTest : PartyboiTester {
 
     private suspend fun TestHtmlClient.canVote(): Boolean =
         get("/") { relaxed = true; findAll("a[href='/vote']").isNotEmpty() }
+
+    /** Saving a rule answers before the rights are given: VoteService gives them in the background, on a signal. */
+    private suspend fun TestHtmlClient.canVoteSoon(): Boolean {
+        repeat(100) {
+            if (canVote()) return true
+            delay(50)
+        }
+        return false
+    }
 
     @Test
     fun `without tickets, their pages and the vote key form are gone`() = test {
@@ -111,7 +121,7 @@ class VotingRightsTest : PartyboiTester {
         }
 
         it.login(john.name)
-        assertTrue(it.canVote(), "a confirmed address")
+        assertTrue(it.canVoteSoon(), "a confirmed address")
         it.login(jane.name)
         assertFalse(it.canVote(), "an address not confirmed")
     }
@@ -136,7 +146,7 @@ class VotingRightsTest : PartyboiTester {
         }
 
         it.login(jane.name)
-        assertTrue(it.canVote(), "a listed, confirmed address")
+        assertTrue(it.canVoteSoon(), "a listed, confirmed address")
         it.login(john.name)
         assertFalse(it.canVote(), "a listed address not confirmed")
     }
