@@ -551,7 +551,7 @@ object Screens {
     private suspend fun AppServices.publish(shown: Boolean) {
         val hidden = setOf("Organisers set up the hall and the network", "Pixel graphics voting closes")
         events.getAll().get().filter { it.name !in hidden }.forEach { events.setVisible(it.id, shown).get() }
-        listOf("Welcome to Harbour Lights 2026", "Wi-Fi and network", "Vote from your phone", "Code of conduct")
+        listOf("Welcome to Harbour Lights 2026", "Wi-Fi and wired network in the hall and the sleeping area", "Vote from your phone", "Code of conduct")
             .forEach { screen.showOnInfo(c.slides.getValue(it), shown).get() }
     }
 

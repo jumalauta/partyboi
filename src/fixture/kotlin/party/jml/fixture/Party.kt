@@ -414,7 +414,7 @@ object Party {
         assets.filter { it.first.startsWith("sponsors/") }.forEach { app.screen.addSlide("sponsors", ImageSlide(it.first), makeVisible = true).get() }
         app.screen.addSlide(SlideSetRow.DEFAULT, ImageSlide("harbour-lights-poster.png"), makeVisible = true).get()
         val slides = app.screen.getAllSlides().get().associate { it.getSlide().getName() to it.id }
-        listOf("Welcome to Harbour Lights 2026", "Wi-Fi and network", "Vote from your phone", "Code of conduct")
+        listOf("Welcome to Harbour Lights 2026", "Wi-Fi and wired network in the hall and the sleeping area", "Vote from your phone", "Code of conduct")
             .forEach { app.screen.showOnInfo(slides.getValue(it), true).get() }
         app.screen.setVisible(slides.getValue("Party chat"), false).get()
         app.screen.addAdHoc(TextSlide("Lost and found", "A blue backpack with a Commodore sticker was found by the sauna. Ask at the info desk.")).get()

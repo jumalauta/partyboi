@@ -24,6 +24,9 @@ object SchedulePage {
 
 const val SCHEDULE_SOON = "The schedule will be published soon."
 
+/** The id of a day in the whole schedule, for links to it. */
+fun dayAnchor(date: LocalDate) = "day-$date"
+
 /** The link that downloads the schedule for a calendar app. */
 fun FlowOrPhrasingContent.calendarLink() {
     a(href = "/schedule.ics", classes = "button") {
@@ -35,18 +38,16 @@ fun FlowOrPhrasingContent.calendarLink() {
 /**
  * The schedule as the design system's sheet: a row for each day, its date as the row's name and its events beside
  * it as terms, the time beside each event. [dayHeading] is the level of a day's heading, and [dayTitle] names a day
- * other than by its date.
- */
-/**
- * The schedule as a sheet of days, each with its events. [eventNote] says more on an event under its name, such as
- * what it does to the compos. [dayEnd] adds what goes under a day's events, such as a word on what the list leaves out
- * of it.
+ * other than by its date. [eventNote] says more on an event under its name, such as what it does to the compos.
+ * [dayEnd] adds what goes under a day's events, such as a word on what the list leaves out of it. A day's heading has
+ * the id [dayId] gives it, which links lead to: a page with two lists gives one of them ids of its own.
  */
 fun FlowContent.schedule(
     events: List<Event>,
     dayHeading: Int,
     dayTitle: (LocalDate) -> String = { it.displayDate() },
     eventNote: (Event) -> String? = { null },
+    dayId: (LocalDate) -> String = ::dayAnchor,
     dayEnd: FlowContent.(LocalDate) -> Unit = {},
 ) {
     val eventsByDate = events.groupBy { it.startTime.toDate() }
@@ -56,7 +57,7 @@ fun FlowContent.schedule(
     div(classes = "sheet") {
         eventsByDate.forEach { (date, events) ->
             val timeZone = timeZones[date]!!
-            val headingId = "day-$date"
+            val headingId = dayId(date)
             section {
                 attributes["aria-labelledby"] = headingId
                 val title = if (showTimeZones) "${dayTitle(date)} ($timeZone)" else dayTitle(date)

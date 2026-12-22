@@ -12,6 +12,8 @@ import party.jml.partyboi.infoscreen.slides.networkTerms
 import party.jml.partyboi.schedule.CompoTimes
 import party.jml.partyboi.schedule.Event
 import party.jml.partyboi.schedule.SCHEDULE_SOON
+import party.jml.partyboi.schedule.calendarLink
+import party.jml.partyboi.schedule.dayAnchor
 import party.jml.partyboi.schedule.schedule
 import party.jml.partyboi.signals.SignalType
 import party.jml.partyboi.system.displayDate
@@ -23,11 +25,11 @@ import party.jml.partyboi.voting.LiveVoteState
 import kotlin.time.Instant
 
 /**
- * The info page: what's coming up next on the schedule, with the way to the whole schedule, and what the organisers
- * show on it, as a sheet of text. What's coming up comes first, so on a phone it is in the first screen, and it is
- * the top of the side column in an extra-large window. Before the organisers have written anything it is the page.
- * A day it shows only in part says how many of its events follow, with the way to them. The page refreshes itself
- * when an event starts.
+ * The info page: what the organisers show on it, as articles, and the whole schedule. From 1200 px the schedule is the
+ * side column. In a narrower window the page is one column with the schedule last, so what's coming up next comes
+ * first, in the first screen of a phone, with links to the schedule further down. A day it shows only in part says how
+ * many of its events follow, with the way to them. Before the organisers have written anything the schedule is the
+ * page. The page refreshes itself when an event starts.
  */
 object FrontPage {
     /** How many of the next events the page shows. */
@@ -53,16 +55,19 @@ object FrontPage {
 
         val slides = infoScreen.map { it.getSlide() }.filter { it is TextSlide || it is QrCodeSlide || it is WifiSlide }
         if (slides.isEmpty()) {
-            // Nothing from the organisers yet: what's coming up is the page
-            comingUpSection(events, now, times)
+            // Nothing from the organisers yet: the schedule is the page
+            scheduleSection(events, times)
         } else {
-            div(classes = "split") {
-                aside {
-                    attributes["aria-labelledby"] = "coming-up-title"
-                    comingUpSection(events, now, times)
+            div(classes = "split text") {
+                // Shown only while the schedule is not beside the articles
+                if (events.isNotEmpty()) {
+                    aside(classes = "brief") {
+                        attributes["aria-labelledby"] = "coming-up-title"
+                        comingUpSection(events, now, times)
+                    }
                 }
                 div {
-                    div(classes = "sheet") {
+                    div(classes = "sheet stack") {
                         slides.forEachIndexed { index, slide ->
                             val headingId = "info-$index"
                             section {
@@ -96,28 +101,47 @@ object FrontPage {
                         }
                     }
                 }
+                aside {
+                    attributes["aria-labelledby"] = SCHEDULE_TITLE_ID
+                    scheduleSection(events, times)
+                }
             }
         }
     }
 
-    /** What's coming up, with the way to the whole schedule. */
+    /** The whole schedule on this page, which "Full schedule" leads to. */
+    private const val SCHEDULE_ID = "schedule"
+    private const val SCHEDULE_TITLE_ID = "schedule-title"
+
+    /** The whole schedule, with the way to take it along. */
+    private fun FlowContent.scheduleSection(events: List<Event>, times: CompoTimes) {
+        section {
+            id = SCHEDULE_ID
+            attributes["aria-labelledby"] = SCHEDULE_TITLE_ID
+            header {
+                h2 { id = SCHEDULE_TITLE_ID; +"Schedule" }
+                if (events.isNotEmpty()) calendarLink()
+            }
+            if (events.isEmpty()) p { +SCHEDULE_SOON } else schedule(events, dayHeading = 3, eventNote = times::describe)
+        }
+    }
+
+    /** What's coming up, with the way to the whole schedule further down the page. */
     private fun FlowContent.comingUpSection(events: List<Event>, now: Instant, times: CompoTimes) {
         section {
             attributes["aria-labelledby"] = "coming-up-title"
             header {
                 h2 { id = "coming-up-title"; +"Coming up" }
-                if (events.isNotEmpty()) {
-                    a(href = "/schedule", classes = "button") { dsIcon("calendar"); +"Full schedule" }
-                }
+                a(href = "#$SCHEDULE_ID", classes = "button") { dsIcon("calendar"); +"Full schedule" }
             }
             val next = comingUp(events, now)
-            when {
-                events.isEmpty() -> p { +SCHEDULE_SOON }
-                next.isEmpty() -> p { +"Nothing more on the schedule." }
-                else -> schedule(next, dayHeading = 3, dayTitle = { dayOf(it, now) }, eventNote = times::describe) { date ->
+            if (next.isEmpty()) {
+                p { +"Nothing more on the schedule." }
+            } else {
+                schedule(next, dayHeading = 3, dayTitle = { dayOf(it, now) }, eventNote = times::describe, dayId = { "next-${dayAnchor(it)}" }) { date ->
                     // A day shown only in part says how much of it follows, and leads to it in the whole schedule
                     val more = events.count { it.startTime.toDate() == date && it !in next && (it.endTime ?: it.startTime) >= now }
-                    if (more > 0) p { a(href = "/schedule#day-$date") { +"$more more ${onDay(date, now)}" } }
+                    if (more > 0) p { a(href = "#${dayAnchor(date)}") { +"$more more ${onDay(date, now)}" } }
                 }
             }
         }
