@@ -464,7 +464,11 @@ object Screens {
                 "/admin/screen/sponsors/${c.slides.entries.first { it.key.contains("byte-bakery", ignoreCase = true) || it.key.contains("Byte bakery", ignoreCase = true) }.value}"
             }))
             add(Screen("admin-slide-new-text", Who.ADMIN, "/admin/screen/default/new/textslide", enforced = true))
-            // A slide has no required field, so a new one is never refused: the state after adding one is shown instead
+            add(Screen("admin-slide-new-text-refused", Who.ADMIN, "/admin/screen/default/new/textslide", enforced = true) {
+                fill("form[action$='/new/textslide'] input[name=title]", "Lost and found")
+                fill("form[action$='/new/textslide'] textarea[name=content]", (1..9).joinToString("\n") { "- Blue backpack $it" })
+                send("form[action$='/new/textslide']")
+            })
             var slidesBefore = emptySet<java.util.UUID>()
             add(Screen("admin-slide-added", Who.ADMIN, "/admin/screen/default/new/textslide", enforced = true,
                 before = { slidesBefore = screen.getAllSlides().get().map { it.id }.toSet() },

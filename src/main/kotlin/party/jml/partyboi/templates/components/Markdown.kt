@@ -15,16 +15,19 @@ import org.jsoup.safety.Safelist
 fun FlowContent.markdown(source: String, classes: String? = null) {
     div(classes = classes) {
         attributes["data-user-text"] = ""
-        unsafe {
-            val fixedSource = source.replace("\r\n", "\n").trim()
-            val flavour = CommonMarkFlavourDescriptor()
-            val parser = MarkdownParser(flavour)
-            val ast = parser.buildMarkdownTreeFromString(fixedSource)
-            val html = HtmlGenerator(fixedSource, ast, flavour).generateHtml()
-            val safelist = Safelist.relaxed()
-                .addAttributes("a", "target")
-                .removeProtocols("a", "href", "ftp", "javascript")
-            raw(Jsoup.clean(html, safelist))
-        }
+        unsafe { raw(markdownToHtml(source)) }
     }
+}
+
+/** Markdown as HTML that is safe to show, whoever wrote it. */
+fun markdownToHtml(source: String): String {
+    val fixedSource = source.replace("\r\n", "\n").trim()
+    val flavour = CommonMarkFlavourDescriptor()
+    val parser = MarkdownParser(flavour)
+    val ast = parser.buildMarkdownTreeFromString(fixedSource)
+    val html = HtmlGenerator(fixedSource, ast, flavour).generateHtml()
+    val safelist = Safelist.relaxed()
+        .addAttributes("a", "target")
+        .removeProtocols("a", "href", "ftp", "javascript")
+    return Jsoup.clean(html, safelist)
 }

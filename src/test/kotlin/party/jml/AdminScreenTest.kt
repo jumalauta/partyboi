@@ -312,4 +312,41 @@ class AdminScreenTest : PartyboiTester {
             header("DS-Autosave", "true")
         }.apply { assertEquals(expectedStatus, status) }
     }
+
+    // Too much text is refused beside its field with the text as it was written, and nothing is added or changed
+    @Test
+    fun testSlidesWithTooMuchTextAreRefused() = test {
+        var app: AppServices? = null
+        val stored = TextSlide("Welcome", "Hello")
+        setupServices {
+            app = this
+            either {
+                addTestAdmin(this@setupServices).bind()
+                screen.addSlide(SlideSetRow.DEFAULT, stored).bind()
+            }
+        }
+        it.login("admin")
+        val id = app!!.screen.getSlideSet(SlideSetRow.DEFAULT).getOrNull()!!.single().id
+        val list = (1..9).joinToString("\n") { n -> "- Item $n" }
+        val refusal = "takes about 9 lines on the big screen, and 8 fit. Shorten it."
+
+        listOf("default/new/textslide", "default/$id/textslide", "adhoc").forEach { path ->
+            it.post("/admin/screen/$path", formData {
+                append("title", "Long")
+                append("content", list)
+            }) { _ ->
+                findFirst("#content-error") { text.toBe("Error: Content $refusal") }
+                findFirst("textarea[name=content]") { assertTrue(text.contains("Item 9")) }
+            }
+        }
+        it.post("/admin/screen/default/new/qrcodeslide", formData {
+            append("title", "Long")
+            append("qrcode", "https://example.com")
+            append("description", list)
+        }) { _ ->
+            findFirst("#description-error") { text.toBe("Error: Description $refusal") }
+        }
+
+        assertEquals(listOf(stored), app!!.screen.getSlideSet(SlideSetRow.DEFAULT).getOrNull()!!.map { row -> row.getSlide() })
+    }
 }

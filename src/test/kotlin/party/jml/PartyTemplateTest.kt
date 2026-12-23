@@ -488,4 +488,44 @@ class PartyTemplateTest : PartyboiTester {
             }
         }
     }
+
+    @Test
+    fun testImportLeavesOutSlidesWithTooMuchText() = test {
+        var app: AppServices? = null
+        setupServices {
+            app = this
+            either {
+                addTestAdmin(this@setupServices).bind()
+                settings.partyStartDate.set(LocalDate(2026, 7, 15)).bind()
+            }
+        }
+        it.login("admin")
+        val template = PartyTemplate(
+            partyboiTemplate = PARTY_TEMPLATE_VERSION,
+            slideSets = listOf(
+                TemplateSlideSet(
+                    id = "default", name = "Default", icon = "tv",
+                    slides = listOf(
+                        TemplateTextSlide("Wall", (1..9).joinToString("\n") { n -> "- Item $n" }),
+                        TemplateTextSlide("Fits", "Hello"),
+                    ),
+                ),
+            ),
+        )
+        val payload = it.post("/admin/settings/import", templateFilePart(TemplateJson.encodeToString(template))) {
+            findFirst("input[name=payload]") { attribute("value") }
+        }
+        it.post("/admin/settings/import/confirm", formData {
+            append("payload", payload)
+            append("slideSets", "0")
+        }) {
+            findAll("dt") {
+                assertTrue(any { it.text == "Slides left out: too much text for the screen" })
+            }
+        }
+        assertEquals(
+            listOf("Fits"),
+            app!!.screen.getSlideSet("default").getOrNull()!!.map { row -> row.getSlide().getName() },
+        )
+    }
 }

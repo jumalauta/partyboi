@@ -197,16 +197,10 @@ class InfoScreenService(app: AppServices) : Service(app) {
     suspend fun showNext() {
         val current = state.value
         val slideSet = current.slideSet ?: return
-        // Mid-schedule: advance to the next remaining party day on the same row before
-        // handing control back to the rotation. `it > shownDay` also skips a day that
-        // rolled into the past while it was on screen.
-        val shownDay = (current.slide as? ScheduleSlide)?.date
-        if (shownDay != null) {
-            val nextDay = scheduleDays().getOrNull()?.firstOrNull { it > shownDay }
-            if (nextDay != null) {
-                state.emit(current.copy(slide = ScheduleSlide(nextDay)))
-                return app.signals.emit(Signal.slideShown(current.id))
-            }
+        val nextSchedule = (current.slide as? ScheduleSlide)?.let { nextScheduleSlide(it) }
+        if (nextSchedule != null) {
+            state.emit(current.copy(slide = nextSchedule))
+            return app.signals.emit(Signal.slideShown(current.id))
         }
         nextSlide(slideSet, current.id).fold(
             { stopSlideSet() },
@@ -214,6 +208,17 @@ class InfoScreenService(app: AppServices) : Service(app) {
                 showSlide(it)
             }
         )
+    }
+
+    // Mid-schedule: the shown day's next page, then the next remaining party day, all on the
+    // same row, before control goes back to the rotation (null). `it > shownDay` also skips a
+    // day that rolled into the past while it was on screen.
+    private suspend fun nextScheduleSlide(shown: ScheduleSlide): ScheduleSlide? {
+        val shownDay = shown.date ?: return null
+        val days = scheduleDays().getOrNull().orEmpty()
+        val pageCount = if (shownDay in days) ScheduleSlide.pages(app, shownDay).getOrNull()?.size ?: 0 else 0
+        return if (shown.page + 1 < pageCount) shown.copy(page = shown.page + 1)
+        else days.firstOrNull { it > shownDay }?.let { ScheduleSlide(it) }
     }
 
     suspend fun showNextSlideFromSet(slideSetName: String): AppResult<Unit> =

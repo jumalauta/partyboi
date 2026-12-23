@@ -1,5 +1,6 @@
 package party.jml.partyboi.infoscreen.slides
 
+import arrow.core.Option
 import kotlinx.html.FlowContent
 import kotlinx.html.h1
 import kotlinx.html.h2
@@ -8,12 +9,15 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import party.jml.partyboi.AppServices
 import party.jml.partyboi.compos.withCompoSuffix
+import party.jml.partyboi.data.ValidationError
 import party.jml.partyboi.entries.Entry
+import party.jml.partyboi.form.Description
 import party.jml.partyboi.form.Form
 import party.jml.partyboi.form.Hidden
 import party.jml.partyboi.form.Label
 import party.jml.partyboi.form.Large
 import party.jml.partyboi.infoscreen.AutoRunHalting
+import party.jml.partyboi.infoscreen.SlideSpace
 import party.jml.partyboi.infoscreen.SlideType
 import party.jml.partyboi.templates.components.markdown
 import party.jml.partyboi.validation.Validateable
@@ -23,6 +27,7 @@ data class TextSlide(
     @Label("Title")
     val title: String,
     @Label("Content")
+    @Description("Up to ${SlideSpace.TEXT_LINES} lines on the big screen, about ${SlideSpace.FULL_WIDTH} characters each.")
     @Large
     val content: String,
     @Label("Variant")
@@ -45,6 +50,13 @@ data class TextSlide(
         }
     }
 
+    override fun spaceErrors(): List<Option<ValidationError.Message>> = listOf(
+        problem("title", title, SlideSpace.titleProblem(title)),
+        problem("content", content, SlideSpace.textProblem("Content", content, title = title)),
+    )
+
+    override fun validationErrors(): List<Option<ValidationError.Message>> = spaceErrors()
+
     override fun variant(): String? = variant
 
     override fun getForm(): Form<TextSlide> = Form(TextSlide::class, this, true)
@@ -65,12 +77,12 @@ data class TextSlide(
                 "#${index + 1} ${entry.title}",
                 entry.screenComment ?: "",
                 CompoEntryVariant,
-                chips = listOfNotNull(
-                    "AI".takeIf { entry.aiGenerated },
-                    "Remote".takeIf { entry.remote },
-                ).ifEmpty { null },
+                chips = entryChips(aiGenerated = entry.aiGenerated, remote = entry.remote).ifEmpty { null },
                 author = if (hideAuthor) null else entry.author,
             )
+
+        fun entryChips(aiGenerated: Boolean, remote: Boolean): List<String> =
+            listOfNotNull("AI".takeIf { aiGenerated }, "Remote".takeIf { remote })
 
         fun compoStartsSoon(compoName: String): TextSlide =
             TextSlide("${compoName.withCompoSuffix()} starts soon", "", CompoInfoVariant)

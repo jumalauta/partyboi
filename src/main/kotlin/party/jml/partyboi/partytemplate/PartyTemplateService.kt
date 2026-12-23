@@ -218,6 +218,7 @@ class PartyTemplateService(app: AppServices) : Service(app) {
 
                 val createdSlides = mutableListOf<String>()
                 val skippedSlides = mutableListOf<String>()
+                val tooLongSlides = mutableListOf<String>()
 
                 template.slideSets.forEachIndexed { index, templateSet ->
                     if (templateSet.id == SlideSetRow.ADHOC) return@forEachIndexed
@@ -240,6 +241,9 @@ class PartyTemplateService(app: AppServices) : Service(app) {
                             seenNames.contains(name) ->
                                 skippedSlides.add("${templateSet.name}: ${slide.slideName()}")
 
+                            selected && slide.toSlide().spaceErrors().any { it.isSome() } ->
+                                tooLongSlides.add("${templateSet.name}: ${slide.slideName()}")
+
                             selected -> {
                                 seenNames.add(name)
                                 app.screen.addSlide(
@@ -260,6 +264,7 @@ class PartyTemplateService(app: AppServices) : Service(app) {
                     droppedTriggers = droppedTriggers,
                     createdSlides = createdSlides,
                     skippedSlides = skippedSlides,
+                    tooLongSlides = tooLongSlides,
                     generalRulesImported = false,
                     importedSettings = emptyList(),
                 )
@@ -422,6 +427,7 @@ data class ImportReport(
     val droppedTriggers: List<String>,
     val createdSlides: List<String>,
     val skippedSlides: List<String>,
+    val tooLongSlides: List<String>,
     val generalRulesImported: Boolean,
     val importedSettings: List<String>,
 )

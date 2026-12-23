@@ -262,4 +262,28 @@ class CountdownTimerTest : PartyboiTester {
         assertEquals("default", screenState.slideSet)
         assertTrue(isRunning, "Autorun should be restored after stopping the timer")
     }
+
+    @Test
+    fun testMessageTooLongForTheScreenIsRefused() = test {
+        var app: AppServices? = null
+        setupServices {
+            app = this
+            either {
+                countdown.stop().bind()
+                addTestAdmin(this@setupServices).bind()
+            }
+        }
+        it.login("admin")
+        app!!.countdown.start(15, "Original", emptyList()).getOrNull()!!
+
+        it.post("/admin/screen/timer/message", formData {
+            append("message", (1..5).joinToString("\n") { n -> "- Item $n" })
+        }) { _ ->
+            findFirst("#timer-message-error") {
+                text.toBe("Error: Message takes about 5 lines on the big screen, and 4 fit. Shorten it.")
+            }
+        }
+        assertEquals("Original", app!!.countdown.currentState().message)
+        app!!.countdown.stop().getOrNull()
+    }
 }

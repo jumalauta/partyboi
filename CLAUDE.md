@@ -193,6 +193,20 @@ The setting is edited on `/admin/screen/{slideSet}` (Images per round, a form th
 Manual paths (show-this-slide, presentation stepping) bypass the throttle on purpose. Note: `upsertSlideSet`
 deliberately does not touch `max_image_slides` (it re-runs on every boot for the builtin sets).
 
+## Text limits on info screen slides
+
+`infoscreen/SlideSpace.kt` calculates how many lines a slide's text takes, and `spaceErrors()` of a slide refuses a
+save that takes too many: 8 lines on text and QR code slides and in an entry's message to the audience, 4 in a Wi-Fi
+slide's description and a timer's message. A long title or author leaves fewer. The limit is for reading across the
+hall, stricter than what overflows.
+- The measures are the default theme's, whatever theme is in use, so the limit doesn't change with the theme. If
+  `screen.css` changes its sizes or padding, measure them again. `/screen/examples` shows the fullest slides allowed, for
+  theme authors, and `SlideSpaceTest` checks that every example passes.
+- Forms check it as validation. Slides the app makes itself aren't checked, stored longer ones still show, and a party
+  template's import leaves out slides that are too long and says so.
+- A schedule day isn't limited but split into pages of 12 lines (`ScheduleSlide.page`). `InfoScreenService.showNext`
+  steps through a day's pages, then the days.
+
 ## Sync reconciliation
 
 Sync (`sync/`) merges whole tables by primary key with last-writer-wins and never propagates deletions. When two

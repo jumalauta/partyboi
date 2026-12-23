@@ -16,6 +16,7 @@ import party.jml.partyboi.form.Description
 import party.jml.partyboi.form.Form
 import party.jml.partyboi.form.Label
 import party.jml.partyboi.form.Large
+import party.jml.partyboi.infoscreen.SlideSpace
 import party.jml.partyboi.infoscreen.SlideType
 import party.jml.partyboi.qrcode.QrCode
 import party.jml.partyboi.templates.components.markdown
@@ -36,6 +37,7 @@ data class WifiSlide(
     @Label("Hidden network")
     val hidden: Boolean = false,
     @Label("Description")
+    @Description("Up to ${SlideSpace.WIFI_LINES} lines beside the code, about ${SlideSpace.BESIDE_CODE_WIDTH} characters each.")
     @Large
     val description: String = "",
 ) : Slide<WifiSlide>, Validateable<WifiSlide> {
@@ -68,6 +70,13 @@ data class WifiSlide(
         append(';')
     }
 
+    override fun spaceErrors(): List<Option<ValidationError.Message>> = listOf(
+        problem("title", title, SlideSpace.titleProblem(title)),
+        problem("description", description, SlideSpace.textProblem(
+            "Description", description, SlideSpace.WIFI_LINES, SlideSpace.BESIDE_CODE_WIDTH, title,
+        )),
+    )
+
     override fun validationErrors(): List<Option<ValidationError.Message>> = listOf(
         // The limit of a network's name is in bytes, not in letters
         cond(
@@ -78,7 +87,7 @@ data class WifiSlide(
             "password", password, !isValidPassword(password),
             "Password needs 8 to 63 characters. Leave it empty for an open network.",
         ),
-    )
+    ) + spaceErrors()
 
     override fun getForm(): Form<WifiSlide> = Form(WifiSlide::class, this, initial = true)
     override fun toJson(): String = Json.encodeToString(this)

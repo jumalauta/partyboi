@@ -1,5 +1,6 @@
 package party.jml.partyboi.entries
 
+import arrow.core.Option
 import arrow.core.flatMap
 import arrow.core.left
 import arrow.core.raise.either
@@ -19,6 +20,8 @@ import party.jml.partyboi.entries.NewEntry.Companion.MAX_TITLE_LENGTH
 import party.jml.partyboi.form.Field
 import party.jml.partyboi.form.FieldPresentation
 import party.jml.partyboi.form.FileUpload
+import party.jml.partyboi.infoscreen.SlideSpace
+import party.jml.partyboi.infoscreen.slides.TextSlide
 import party.jml.partyboi.signals.Signal
 import party.jml.partyboi.system.AppResult
 import party.jml.partyboi.validation.MaxLength
@@ -436,7 +439,7 @@ data class NewEntry(
     @MaxLength(128)
     val file: FileUpload,
     @MaxLength(MAX_SCREEN_COMMENT_LENGTH)
-    @Field("Message to the audience", presentation = FieldPresentation.large, description = "Shown on the big screen, on the voting page and in the results.")
+    @Field("Message to the audience", presentation = FieldPresentation.large, description = "Shown on the big screen, on the voting page and in the results. Up to ${SlideSpace.TEXT_LINES} lines on the big screen.")
     val screenComment: String,
     @Field("Message to the organizers", presentation = FieldPresentation.large)
     val orgComment: String,
@@ -446,6 +449,9 @@ data class NewEntry(
     @Field("AI generated content")
     val aiGenerated: Boolean = false,
 ) : Validateable<NewEntry> {
+    override fun validationErrors(): List<Option<ValidationError.Message>> =
+        listOf(problem("screenComment", screenComment, screenCommentProblem(title, author, screenComment, remote, aiGenerated)))
+
     companion object {
         val Empty = NewEntry(
             title = "",
@@ -488,7 +494,7 @@ data class EntryUpdate(
     @Field(presentation = FieldPresentation.hidden)
     val userId: UUID,
 
-    @Field("Message to the audience", presentation = FieldPresentation.large, description = "Shown on the big screen, on the voting page and in the results.")
+    @Field("Message to the audience", presentation = FieldPresentation.large, description = "Shown on the big screen, on the voting page and in the results. Up to ${SlideSpace.TEXT_LINES} lines on the big screen.")
     @MaxLength(MAX_SCREEN_COMMENT_LENGTH)
     val screenComment: String,
 
@@ -501,6 +507,9 @@ data class EntryUpdate(
     @Field("AI generated content")
     val aiGenerated: Boolean = false,
 ) : Validateable<EntryUpdate> {
+    override fun validationErrors(): List<Option<ValidationError.Message>> =
+        listOf(problem("screenComment", screenComment, screenCommentProblem(title, author, screenComment, remote, aiGenerated)))
+
     companion object {
         fun fromEntry(e: Entry) = EntryUpdate(
             id = e.id,
@@ -516,6 +525,11 @@ data class EntryUpdate(
         )
     }
 }
+
+// A message over the character limit is refused for that alone, with one error
+private fun screenCommentProblem(title: String, author: String, message: String, remote: Boolean, aiGenerated: Boolean): String? =
+    if (message.length > MAX_SCREEN_COMMENT_LENGTH) null
+    else SlideSpace.entryProblem(title, author, message, TextSlide.entryChips(aiGenerated = aiGenerated, remote = remote))
 
 data class VotableEntry(
     override val compoId: UUID,

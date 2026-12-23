@@ -6,6 +6,7 @@ import io.ktor.client.request.forms.*
 import io.ktor.http.*
 import it.skrape.matchers.toBe
 import it.skrape.selects.text
+import party.jml.partyboi.AppServices
 import party.jml.partyboi.compos.NewCompo
 import party.jml.partyboi.data.UUIDv7
 import party.jml.partyboi.entries.Entry
@@ -293,5 +294,50 @@ class SubmitEntryPageTest : PartyboiTester {
             val titles = findAll("main tbody tr th a").map { link -> link.text }
             assertEquals(listOf("Zebra Crossing", "Afterglow", "Midnight Ferry"), titles)
         }
+    }
+
+    // An entry whose message was written before the limit is refused until the message is shortened
+    @Test
+    fun testMessageTooLongForTheScreenIsRefused() = test {
+        var app: AppServices? = null
+        var entry: Entry? = null
+        val list = (1..9).joinToString("\n") { n -> "- Item $n" }
+        setupServices {
+            app = this
+            either {
+                val user = addTestUser(this@setupServices).bind()
+                val compo = compos.add(NewCompo("Wild", "")).bind()
+                compos.update(compo.copy(requireFile = false)).bind()
+                compos.allowSubmit(compo.id, true).bind()
+                compos.setVisible(compo.id, true).bind()
+                entry = entries.add(
+                    NewEntry(
+                        title = "Old",
+                        author = "Matt Current",
+                        file = FileUpload.Empty,
+                        compoId = compo.id,
+                        screenComment = list,
+                        orgComment = "",
+                        userId = user.id,
+                    )
+                ).bind()
+            }
+        }
+        it.login()
+        val refusal = "Error: Message to the audience takes about 9 lines on the big screen, and 8 fit. Shorten it."
+        val update = EntryUpdate.fromEntry(entry!!).copy(title = "New")
+
+        it.post("/entries/${entry!!.id}", update) { _ ->
+            findFirst("#screenComment-error") { text.toBe(refusal) }
+        }
+        assertEquals("Old", app!!.entries.getById(entry!!.id).getOrNull()!!.title)
+
+        it.post("/entries/${entry!!.id}", update.copy(screenComment = "Short")) { _ -> }
+        assertEquals("New", app!!.entries.getById(entry!!.id).getOrNull()!!.title)
+
+        it.post("/entries", NewEntry.Empty.copy(title = "Another", author = "Me", compoId = entry!!.compoId, screenComment = list)) { _ ->
+            findFirst("#screenComment-error") { text.toBe(refusal) }
+        }
+        assertEquals(1, app!!.entries.getAllEntries().getOrNull()!!.size)
     }
 }

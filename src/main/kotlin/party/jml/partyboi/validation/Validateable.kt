@@ -22,6 +22,10 @@ interface Validateable<T : Validateable<T>> {
     fun expectEqual(name: String, value: String, expected: String, message: String) =
         cond(name, value, value != expected, message)
 
+    /** An error when there is a [problem], in its words. */
+    fun problem(target: String, value: String, problem: String?): Option<ValidationError.Message> =
+        cond(target, value, problem != null, problem.orEmpty())
+
     fun cond(target: String, value: String, errorCondition: Boolean, message: String): Option<ValidationError.Message> =
         if (errorCondition) Some(ValidationError.Message(target, message, value)) else None
 }

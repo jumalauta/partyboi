@@ -179,6 +179,7 @@ object PartyTemplatePages {
             "Compos already here" to report.skippedCompos,
             "Events already here" to report.skippedEvents,
             "Slides already here" to report.skippedSlides,
+            "Slides left out: too much text for the screen" to report.tooLongSlides,
             "Triggers whose compo isn’t here" to report.droppedTriggers,
         ).filter { it.second.isNotEmpty() }
         if (imported.isEmpty() && leftOut.isEmpty()) p { +"Nothing was chosen, so nothing was imported." }

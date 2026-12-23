@@ -11,6 +11,7 @@ import party.jml.partyboi.data.ValidationError
 import party.jml.partyboi.data.processForm
 import party.jml.partyboi.form.DropdownOption
 import party.jml.partyboi.form.Field
+import party.jml.partyboi.infoscreen.SlideSpace
 import party.jml.partyboi.form.Form
 import party.jml.partyboi.form.Large
 import party.jml.partyboi.signals.Signal
@@ -98,7 +99,7 @@ data class StartTimer(
     @Field("Minutes")
     @Min(1)
     val minutes: Int,
-    @Field("Message", description = "Shown on the screen with the time left.")
+    @Field("Message", description = "Shown on the screen with the time left. Up to ${SlideSpace.TIMER_LINES} lines, about ${SlideSpace.FULL_WIDTH} characters each.")
     @Large
     val message: String,
     @Field("When it ends")
@@ -119,6 +120,7 @@ data class StartTimer(
             endAction == EndAction.CLOSE_SUBMITTING.name && compoId == UUIDv7.Empty,
             "Choose the compo to close",
         ),
+        problem("message", message, messageProblem(message)),
     )
 
     fun toActions(): List<Action> = when (EndAction.valueOf(endAction)) {
@@ -141,7 +143,13 @@ data class StartTimer(
 }
 
 data class TimerMessage(
-    @Field("Message", description = "Shown on the screen with the time left.")
+    @Field("Message", description = "Shown on the screen with the time left. Up to ${SlideSpace.TIMER_LINES} lines, about ${SlideSpace.FULL_WIDTH} characters each.")
     @Large
     val message: String,
-) : Validateable<TimerMessage>
+) : Validateable<TimerMessage> {
+    override fun validationErrors(): List<Option<ValidationError.Message>> =
+        listOf(problem("message", message, messageProblem(message)))
+}
+
+private fun messageProblem(message: String): String? =
+    SlideSpace.textProblem("Message", message, SlideSpace.TIMER_LINES)
