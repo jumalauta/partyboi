@@ -111,6 +111,29 @@ fun getExampleSlides() = listOf(
         )
     ),
     ExampleSlide(
+        "Wi-Fi",
+        WifiSlide(
+            title = "Party Wi-Fi",
+            network = "PartyWifi",
+            password = "hunter22",
+            description = "Scan the code to join."
+        )
+    ),
+    ExampleSlide(
+        "Wi-Fi & text",
+        WifiSlide(
+            title = "Lorem ipsum dolor sit amet",
+            network = "Lorem Ipsum Dolor Sit Amet 2000",
+            password = "consectetur-adipiscing-elit-quisque-faucibus",
+            description = """
+                Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae 
+                pellentesque sem placerat. In id cursus mi pretium tellus duis convallis.
+
+                Ad litora torquent per conubia nostra inceptos himenaeos.
+            """.trimIndent()
+        )
+    ),
+    ExampleSlide(
         "Schedule",
         ScheduleSlide(LocalDate.fromEpochDays(0))
     ),

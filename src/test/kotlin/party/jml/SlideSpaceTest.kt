@@ -71,6 +71,7 @@ class SlideSpaceTest {
         val fullest = getExampleSlides().associate { it.name to it.slide }
         assertEquals(8, SlideSpace.markdownLines((fullest.getValue("Wall of text") as TextSlide).content))
         assertEquals(8, SlideSpace.markdownLines((fullest.getValue("QR Code & text") as QrCodeSlide).description, SlideSpace.BESIDE_CODE_WIDTH))
+        assertEquals(4, SlideSpace.markdownLines((fullest.getValue("Wi-Fi & text") as WifiSlide).description, SlideSpace.BESIDE_CODE_WIDTH))
         assertEquals(8, SlideSpace.markdownLines((fullest.getValue("Compo entry") as TextSlide).content))
     }
 
