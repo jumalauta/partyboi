@@ -254,7 +254,7 @@ object Screens {
             add(Screen("vote-live", Who.ENTRANT, "/vote", enforced = true, before = { liveVote("PC demo", 3) }, after = { votes.closeLiveVoting() }))
             add(Screen("vote-live-soon", Who.ENTRANT, "/vote", enforced = true, before = { liveVote("PC demo", 0) }, after = { votes.closeLiveVoting() }))
             add(Screen("vote-preview", Who.ENTRANT, "/vote", enforced = true) { openPreview() })
-            // A vote saved by choosing points: another value, then the one the entrant had, so the fixture stays as it was.
+            // A vote saved by choosing a rating: another value, then the one the entrant had, so the fixture stays as it was.
             // The second vote's words stay in the status line for the picture.
             add(Screen("vote-saved", Who.ENTRANT, "/vote", enforced = true) {
                 val row = page.locator(".sheet > section:has(input:checked)").first()
@@ -262,13 +262,13 @@ object Screens {
                 val other = if (had == "1") "2" else "1"
                 for (points in listOf(other, had)) {
                     val option = "#${row.getAttribute("id")} input[value='$points']"
-                    // Each vote names its points and entry, so the second doesn't read as the first
+                    // Each vote names its rating and entry, so the second doesn't read as the first
                     val said = page.locator(option).getAttribute("data-ds-autosave-saved") ?: ""
-                    if (!said.startsWith("$points point")) notes += Finding("screen", message = "the option for $points points would say “$said”")
+                    if (!said.startsWith("$points star")) notes += Finding("screen", message = "the option for $points stars would say “$said”")
                     page.evaluate("() => { const s = document.querySelector('[data-ds-status] [role=status]'); if (s) s.textContent = '' }")
                     press(option)
                     runCatching { page.waitForFunction("(said) => document.querySelector('[data-ds-status] [role=status]')?.textContent.trim() === said", said, Page.WaitForFunctionOptions().setTimeout(5_000.0)) }
-                        .onFailure { notes += Finding("screen", message = "choosing $points points didn’t say “$said”") }
+                        .onFailure { notes += Finding("screen", message = "choosing $points stars didn’t say “$said”") }
                 }
             })
             // A live vote that shows its next entry while the page is open: the page refreshes itself, and focus stays.

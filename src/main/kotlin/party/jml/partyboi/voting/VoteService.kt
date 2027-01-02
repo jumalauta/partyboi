@@ -180,7 +180,7 @@ class VoteService(app: AppServices) : Service(app) {
 
     private fun validatePoints(points: Int): AppResult<Int> =
         if (points < MIN_POINTS || points > MAX_POINTS) {
-            Notice("Points are from $MIN_POINTS to $MAX_POINTS").left()
+            Notice("Rating is from $MIN_POINTS to $MAX_POINTS stars").left()
         } else {
             points.right()
         }
@@ -195,8 +195,8 @@ class VoteService(app: AppServices) : Service(app) {
         const val MEAN_POINTS = (MIN_POINTS + MAX_POINTS) / 2
         val POINT_RANGE = MIN_POINTS..MAX_POINTS
 
-        /** What a saved vote says: its points and its entry, so each vote is told from the one before it. */
-        fun saved(points: Int, title: String) = "$points ${if (points == 1) "point" else "points"} to $title."
+        /** What a saved vote says: its rating and its entry, so each vote is told from the one before it. */
+        fun saved(points: Int, title: String) = "$points ${if (points == 1) "star" else "stars"} for $title."
 
         /** The settings that decide who gets voting rights by email. */
         private val EMAIL_RULE_PROPERTIES = setOf(

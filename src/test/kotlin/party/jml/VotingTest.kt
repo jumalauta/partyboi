@@ -53,7 +53,7 @@ class VotingTest : PartyboiTester {
             }
         }
 
-        // Test that the voting form is visible: the compo, its entry and the points from 1 to 5
+        // Test that the voting form is visible: the compo, its entry and the star rating from 1 to 5
         it.login()
         it.get("/vote") {
             findFirst("main section h2") { text.toBe("Demo") }
@@ -61,8 +61,13 @@ class VotingTest : PartyboiTester {
             findFirst(".sheet small") { text.toBe("Friction") }
             findAll(".sheet input[type=radio]").map { it.attribute("value") }.joinToString(" ").toBe("1 2 3 4 5")
             // Each option says what it saves, so one vote is told from the next
-            findAll(".sheet input[type=radio]").map { it.attribute("data-ds-autosave-saved") }.first().toBe("1 point to fr004: action.")
-            findAll(".sheet input[type=radio]").map { it.attribute("data-ds-autosave-saved") }.last().toBe("5 points to fr004: action.")
+            findAll(".sheet fieldset.rating").size.toBe(1)
+            findAll(".sheet fieldset.rating label > span.visually-hidden").map { it.text }.joinToString(" ").toBe("1 star 2 stars 3 stars 4 stars 5 stars")
+            assertFalse(text.contains("Give each entry"))
+            findAll(".sheet .rating-outline").size.toBe(5)
+            findAll(".sheet .rating-filled").size.toBe(5)
+            findAll(".sheet input[type=radio]").map { it.attribute("data-ds-autosave-saved") }.first().toBe("1 star for fr004: action.")
+            findAll(".sheet input[type=radio]").map { it.attribute("data-ds-autosave-saved") }.last().toBe("5 stars for fr004: action.")
         }
 
         // Test that vote casting works
@@ -88,7 +93,7 @@ class VotingTest : PartyboiTester {
             setBody(FormDataContent(parameters { append("points", "9") }))
         }.apply {
             assertEquals(HttpStatusCode.BadRequest, status)
-            assertEquals("Points are from 1 to 5", bodyAsText())
+            assertEquals("Rating is from 1 to 5 stars", bodyAsText())
         }
 
         // With scripts off the Save vote button posts it, and the page comes back at the entry
@@ -99,10 +104,10 @@ class VotingTest : PartyboiTester {
             assertEquals("/vote#entry-$entryId", headers[HttpHeaders.Location])
         }
         it.get("/vote") {
-            findFirst("main > [role=note]") { text.toBe("5 points to fr004: action.") }
+            findFirst("main > [role=note]") { text.toBe("5 stars for fr004: action.") }
         }
 
-        // Casting invalid points fails
+        // Casting an invalid rating fails
         it.buttonClickFails("/vote/$entryId/-1")
         it.buttonClickFails("/vote/$entryId/6")
         it.buttonClickFails("/vote/$entryId/foo")

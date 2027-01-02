@@ -10,9 +10,9 @@ import party.jml.partyboi.templates.components.dsPreview
 import party.jml.partyboi.templates.dsIcon
 
 /**
- * Voting, on the design system: each compo open for voting as a sheet of its entries, under a line that says the
- * scale, with the points as a row of chips that saves as soon as one is chosen. The page refreshes itself when
- * voting opens or closes, or a live vote shows a new entry, keeping the voter's place.
+ * Voting, on the design system: each compo open for voting as a sheet of its entries, with a star rating that
+ * saves as soon as one is chosen. The page refreshes itself when voting opens or closes, or a live vote shows a
+ * new entry, keeping the voter's place.
  */
 object UserVotingPage {
     fun render(
@@ -48,9 +48,6 @@ object UserVotingPage {
                     section {
                         attributes["aria-labelledby"] = "compo-$compoId"
                         h2 { id = "compo-$compoId"; attributes["data-user-text"] = ""; +compoName }
-                        // The scale where each compo's voting starts, wherever the voter lands. A party's results are
-                        // places, where 1 is the best, so the chips alone can read the wrong way round.
-                        p { +"Give each entry ${VoteService.MIN_POINTS} (worst) to ${VoteService.MAX_POINTS} (best) points." }
                         div(classes = "sheet") {
                             compoEntries.forEachIndexed { index, entry ->
                                 val number = if (isLiveVote) compoEntries.size - index else index + 1
@@ -95,8 +92,8 @@ object UserVotingPage {
             div {
                 form(method = FormMethod.post, action = "/vote/${entry.entryId}") {
                     attributes["data-ds-autosave"] = "send"
-                    fieldSet(classes = "row") {
-                        legend(classes = "visually-hidden") { attributes["data-user-text"] = ""; +"Points for ${entry.title}" }
+                    fieldSet(classes = "rating") {
+                        legend(classes = "visually-hidden") { attributes["data-user-text"] = ""; +"Rating for ${entry.title}" }
                         for (points in VoteService.POINT_RANGE) {
                             label {
                                 input(type = InputType.radio, name = "points") {
@@ -106,7 +103,9 @@ object UserVotingPage {
                                     // Each option says what it saved, so a second vote doesn't read as the first
                                     attributes["data-ds-autosave-saved"] = VoteService.saved(points, entry.title)
                                 }
-                                span { +"$points" }
+                                dsIcon("star", "rating-outline")
+                                dsIcon("star-filled", "rating-filled")
+                                span(classes = "visually-hidden") { +"$points ${if (points == 1) "star" else "stars"}" }
                             }
                         }
                     }

@@ -43,7 +43,7 @@ fun Application.configureVotingRouting(app: AppServices) {
             val result = either {
                 val user = call.userSession(app).bind()
                 val points = call.receiveParameters()["points"]?.toIntOrNull()
-                    ?: raise(Notice("Choose the points"))
+                    ?: raise(Notice("Choose a rating"))
                 app.votes.castVote(user, entryId.bind(), points).bind()
                 VoteService.saved(points, app.entries.getById(entryId.bind()).bind().title)
             }
